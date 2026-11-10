@@ -612,10 +612,18 @@ export function buildRelationshipLine({ relationship, events, children = [], peo
     marks.push({ id: ev.id, year: y, kind, glyph: REL_GLYPH[kind], title: ev.title, date: ev.date, precision: ev.date ? (ev.date_precision || 'day') : 'year', event: ev });
   }
   const isSpouse = relationship.kind === 'spouse';
-  const startKind = isSpouse ? 'married' : 'met';
+  // a couple who never married starts when they got together: kind 'dating',
+  // the same kind a "Started dating" milestone uses and the same one each
+  // person's own life line synthesises (line ~170). It was 'met', so a real
+  // "Started dating" milestone in the start year never matched and a second
+  // "Together" card repeated it (found 2026-11-10 on Bindi Irwin & Chandler
+  // Powell, her "put the 2015 start year back"). A "Met" that year still
+  // covers it too, as before.
+  const startKind = isSpouse ? 'married' : 'dating';
+  const covers = isSpouse ? new Set(['married']) : new Set(['dating', 'met']);
   const startTitle = isSpouse ? 'Married' : 'Together';
   const sy = yearOf(relationship.start_date), ey = yearOf(relationship.end_date);
-  if (sy && !marks.some((m) => m.kind === startKind && m.year === sy)) marks.push({ id: `rel:${relationship.id}:start`, year: sy, kind: startKind, glyph: REL_GLYPH[startKind], title: startTitle, date: relationship.start_date, precision: 'year', event: null });
+  if (sy && !marks.some((m) => covers.has(m.kind) && m.year === sy)) marks.push({ id: `rel:${relationship.id}:start`, year: sy, kind: startKind, glyph: REL_GLYPH[startKind], title: startTitle, date: relationship.start_date, precision: 'year', event: null });
   // an ending in the year one of the two died is an ending by a death (her
   // pick "Two kinds": a quiet candle, never the broken heart)
   const deathYears = new Set(people.map((p) => yearOf(p?.death_date)).filter(Boolean));

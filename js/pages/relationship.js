@@ -344,7 +344,7 @@ function renderEditYear(body, ctx, rel, kind, onDone) {
   const field = kind === 'separated' ? 'end_date' : 'start_date';
   const current = rel[field] ? rel[field].slice(0, 4) : '';
   body.innerHTML = `
-    <h3 class="title" style="margin-bottom:16px">${kind === 'separated' ? 'Year separated' : 'Year married'}</h3>
+    <h3 class="title" style="margin-bottom:16px">${rel.kind === 'spouse' ? (kind === 'separated' ? 'Year separated' : 'Year married') : (kind === 'separated' ? 'Year it ended' : 'Year together')}</h3>
     <div class="field"><input type="number" id="ey-year" value="${current}" placeholder="2005" style="max-width:120px"></div>
     <div class="row" style="gap:8px">
       <button class="btn btn-primary" id="ey-save">Save</button>
