@@ -16,7 +16,7 @@
 // time — it looked like the update mechanism worked because it happens
 // to also fire whenever a deploy happens to touch the SHELL array below
 // (a new page file), which masked how dead it otherwise was.
-// build: c7-v228
+// build: c7-v229
 importScripts('js/version.js'); // the single version number; bump it there
 const CACHE_VERSION = self.C7_VERSION;
 
@@ -88,7 +88,12 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_VERSION).then((c) => c.addAll(SHELL)));
+  // cache: 'reload' skips the browser's own HTTP cache: GitHub Pages sends
+  // max-age=600, so without it a new version installed within ten minutes of
+  // the last visit stored the OLD copy of a changed file under the new
+  // version name and served it until the next release (found 2026-11-11:
+  // her Chrome on v228 still ran v227's lifemap.js)
+  e.waitUntil(caches.open(CACHE_VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))));
   // do NOT skipWaiting here — the app shows an "Update ready" chip and the
   // user chooses when to switch. Never reload over her work.
 });
