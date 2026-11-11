@@ -630,7 +630,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (syncDrawerBody && drawer.classList.contains('open') && drawer.contains(syncDrawerBody)) renderSyncDrawer(syncDrawerBody);
   };
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
-  navigator.serviceWorker.register('sw.js').then((reg) => {
+  // updateViaCache 'none': sw.js reads C7_VERSION through importScripts, and
+  // by default an imported script comes from the browser's HTTP cache
+  // (GitHub Pages: max-age=600) — so a new worker could name its cache after
+  // the PREVIOUS version (found 2026-11-11: v229's worker made 'c7-v228')
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
     if (reg.waiting) noteUpdate(reg.waiting); // an update already downloaded earlier
     reg.addEventListener('updatefound', () => {
       const fresh = reg.installing;
