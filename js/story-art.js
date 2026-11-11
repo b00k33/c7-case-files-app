@@ -158,9 +158,9 @@ const SCENES = {
   // a little apart, a letter going back and forth between them
   friends: { tint: '#5cb87a', svg: () => `
     <line x1="14" y1="78" x2="146" y2="78" stroke="#c9ced6" stroke-width="1.4" stroke-linecap="round"/>
-    ${person(46, '#2f8a7c')}${person(114, '#c2487f', { hair: '#7a4a2a' })}
-    <g class="a-letter"><rect x="72" y="40" width="16" height="11" rx="1.6" fill="#fff" stroke="#9aa3ae" stroke-width=".9"/><path d="M72.6 41 L80 46.6 L87.4 41" fill="none" stroke="#9aa3ae" stroke-width=".9"/></g>
-    ${spark(80, 26, .55)}${spark(30, 34, .5, 'd2')}${spark(130, 32, .5, 'd3')}` },
+    ${person(38, '#2f8a7c')}${person(100, '#c2487f', { hair: '#7a4a2a' })}
+    <g class="a-letter"><rect x="61" y="40" width="16" height="11" rx="1.6" fill="#fff" stroke="#9aa3ae" stroke-width=".9"/><path d="M61.6 41 L69 46.6 L76.4 41" fill="none" stroke="#9aa3ae" stroke-width=".9"/></g>
+    ${spark(69, 26, .55)}${spark(20, 30, .5, 'd2')}${spark(124, 70, .5, 'd3')}` },
   dating: { tint: '#ec86b4', svg: () => `
     <g class="a-orbit"><g transform="translate(-20 0)">${heartAt(80, 50, .4, 'url(#st-heart)', 'a-beat')}</g><g transform="translate(20 0)">${heartAt(80, 50, .4, '#f7a9c6', 'a-beat')}</g></g>
     ${spark(40, 24, .7)}${spark(124, 66, .55, 'd2')}` },
