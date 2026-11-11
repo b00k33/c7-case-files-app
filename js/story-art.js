@@ -154,6 +154,13 @@ const SCENES = {
     <line x1="14" y1="78" x2="146" y2="78" stroke="#c9ced6" stroke-width="1.4" stroke-linecap="round"/>
     <g class="a-walk-l">${person(64, '#2f8a7c')}</g><g class="a-walk-r">${person(96, '#c2487f', { hair: '#7a4a2a' })}</g>
     <g class="a-pop">${heartAt(80, 24, .3)}</g>` },
+  // her 2026-11-11 ask: becoming friends is its own milestone — two friends
+  // a little apart, a letter going back and forth between them
+  friends: { tint: '#5cb87a', svg: () => `
+    <line x1="14" y1="78" x2="146" y2="78" stroke="#c9ced6" stroke-width="1.4" stroke-linecap="round"/>
+    ${person(46, '#2f8a7c')}${person(114, '#c2487f', { hair: '#7a4a2a' })}
+    <g class="a-letter"><rect x="72" y="40" width="16" height="11" rx="1.6" fill="#fff" stroke="#9aa3ae" stroke-width=".9"/><path d="M72.6 41 L80 46.6 L87.4 41" fill="none" stroke="#9aa3ae" stroke-width=".9"/></g>
+    ${spark(80, 26, .55)}${spark(30, 34, .5, 'd2')}${spark(130, 32, .5, 'd3')}` },
   dating: { tint: '#ec86b4', svg: () => `
     <g class="a-orbit"><g transform="translate(-20 0)">${heartAt(80, 50, .4, 'url(#st-heart)', 'a-beat')}</g><g transform="translate(20 0)">${heartAt(80, 50, .4, '#f7a9c6', 'a-beat')}</g></g>
     ${spark(40, 24, .7)}${spark(124, 66, .55, 'd2')}` },
@@ -207,6 +214,7 @@ export function sceneSvg(kind) {
 
 const MINI = {
   met: () => `${heartAt(20, 21, .34, 'url(#st-heart)', 'a-beat')}`,
+  friends: () => `<g class="a-beat"><rect x="9" y="12" width="22" height="16" rx="2" fill="#fff" stroke="#5cb87a" stroke-width="1.4"/><path d="M10 13.4 L20 21 L30 13.4" fill="none" stroke="#5cb87a" stroke-width="1.4"/></g>`,
   dating: () => `<g class="a-orbit-mini"><g transform="translate(-6 0)">${heartAt(20, 20, .2, 'url(#st-heart)')}</g><g transform="translate(6 0)">${heartAt(20, 20, .2, '#f7a9c6')}</g></g>`,
   engaged: () => `<circle cx="20" cy="24" r="8" fill="none" stroke="url(#st-gold)" stroke-width="3"/><path d="M14.6 15 L20 8 L25.4 15 L20 20 Z" fill="#cdeeff" stroke="#7fb7d8" stroke-width=".9"/>${spark(31, 9, .55)}`,
   married: () => `<g class="a-bell"><line x1="15" y1="6" x2="15" y2="11" stroke="#9a6a17" stroke-width="1.2"/><path d="M8.6 22 Q 8.6 11 15 11 Q 21.4 11 21.4 22 Z" fill="url(#st-gold)" stroke="#b9881a" stroke-width=".6"/><circle cx="15" cy="23" r="1.7" fill="#9a6a17"/></g><g class="a-bell b2"><line x1="25" y1="8" x2="25" y2="13" stroke="#9a6a17" stroke-width="1.2"/><path d="M18.6 24 Q 18.6 13 25 13 Q 31.4 13 31.4 24 Z" fill="url(#st-gold)" stroke="#b9881a" stroke-width=".6"/><circle cx="25" cy="25" r="1.7" fill="#9a6a17"/></g>`,

@@ -591,6 +591,7 @@ const KIND_GUESS = [
   [/engag/i, 'engaged'],
   [/\b(?:begins?|starts?|started)?\s*dating\b/i, 'dating'],
   [/divorce|separat|restraining|split up|broke up/i, 'separated'],
+  [/\bfriends?(?:hip)?\b|\bpen[ -]?pals?\b/i, 'friends'],
   [/\bmeets?\b|\bmet\b/i, 'met'],
 ];
 function guessMilestoneKind(text) {
@@ -606,7 +607,7 @@ const PRECISION_RANK = { unknown: 0, year: 1, month: 2, day: 3 };
 // separated/reunited/other can legitimately repeat (a couple can break up
 // and get back together more than once), so those only match a specific
 // year, never a bare kind.
-const SINGLE_KINDS = new Set(['met', 'dating', 'engaged', 'married']);
+const SINGLE_KINDS = new Set(['met', 'friends', 'dating', 'engaged', 'married']);
 
 /** Her ask, 2026-09-27: "when i paste info that is duplicate, update the
  * missing info. dont add it as new" — found live from running "Paste many"

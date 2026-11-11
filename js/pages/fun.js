@@ -9,6 +9,7 @@ import { sceneSvg, playOnArrival, zodiacSvg } from '../story-art.js';
 // Their Story milestone scene in one place, the same drawings the timeline uses
 const SCENE_GALLERY = [
   ['met', 'Met', 'two people walk together, a heart pops up'],
+  ['friends', 'Became friends', 'two friends wave, letters fly between them'],
   ['dating', 'Started dating', 'two hearts circle each other'],
   ['engaged', 'Engaged', 'the ring box opens, the diamond sparkles'],
   ['married', 'Married', 'bells swing under the arch, confetti falls'],

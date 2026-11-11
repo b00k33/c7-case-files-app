@@ -2407,6 +2407,9 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 @keyframes st-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(104px) rotate(320deg); opacity: 0; } }
 :is(.st-run, .st-card:hover) .a-fly { animation: st-fly 4s ease-in-out infinite; }
 @keyframes st-fly { 0% { transform: translateX(-80px); } 45%, 60% { transform: translateX(0) translateY(2px); } 100% { transform: translateX(0); } }
+/* Became friends: the letter goes from one friend to the other and back (2026-11-11) */
+:is(.st-run, .st-card:hover) .a-letter { transform-box: fill-box; transform-origin: center; animation: st-letter 2.4s ease-in-out infinite alternate; }
+@keyframes st-letter { from { transform: translate(-22px, 4px) rotate(-8deg); } 50% { transform: translate(0, -6px) rotate(0); } to { transform: translate(22px, 4px) rotate(8deg); } }
 :is(.st-run, .st-card:hover) .a-flap { transform-origin: 30% 100%; animation: st-flap .35s ease-in-out infinite alternate; }
 @keyframes st-flap { to { transform: scaleY(-.6); } }
 :is(.st-run, .st-card:hover) .a-rock { transform-box: view-box; transform-origin: 80px 74px; animation: st-rock 1.6s ease-in-out infinite alternate; }

@@ -82,8 +82,8 @@ export function elementPair(signA, signB) {
 
 // ---- marks: what a dated event is, as one glyph ----
 const MILESTONE = new Set(['chart', 'certification', 'award', 'deal']);
-export const MARK_GLYPH = { release: '♪', marriage: '♥', divorce: '✕', death: '✝', milestone: '★', trial: '⚖', crisis: '⚠', move: '⌂', business: '▣', birth: '●', other: '◆', met: '☆', dating: '♡', engaged: '◈', reunited: '↻' };
-export const MARK_LABEL = { release: 'release', marriage: 'married', divorce: 'ended', death: 'died', milestone: 'milestone', trial: 'trial', crisis: 'crisis', move: 'moved', business: 'business', other: 'event', met: 'met', dating: 'started dating', engaged: 'engaged', reunited: 'reunited' };
+export const MARK_GLYPH = { release: '♪', marriage: '♥', divorce: '✕', death: '✝', milestone: '★', trial: '⚖', crisis: '⚠', move: '⌂', business: '▣', birth: '●', other: '◆', met: '☆', friends: '✉', dating: '♡', engaged: '◈', reunited: '↻' };
+export const MARK_LABEL = { release: 'release', marriage: 'married', divorce: 'ended', death: 'died', milestone: 'milestone', trial: 'trial', crisis: 'crisis', move: 'moved', business: 'business', other: 'event', met: 'met', friends: 'became friends', dating: 'started dating', engaged: 'engaged', reunited: 'reunited' };
 export function markKind(ev) {
   const t = String(ev.title || '').toLowerCase();
   const k = ev.kind || 'other';
@@ -95,6 +95,7 @@ export function markKind(ev) {
   // relationship-timeline detail — met, started dating — now read on the
   // person's own Life Line too, not just Their Story)
   if (k === 'met') return 'met';
+  if (k === 'friends') return 'friends'; // her 2026-11-11 ask: becoming friends is its own milestone
   if (k === 'dating') return 'dating';
   if (k === 'engaged') return 'engaged';
   if (k === 'reunited') return 'reunited';
@@ -120,6 +121,9 @@ export function eventYear(ev) {
 function fmtWhen(m) {
   if (m.precision === 'day' && m.date && /^\d{4}-\d{2}-\d{2}/.test(m.date)) return new Date(`${String(m.date).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   if (m.precision === 'month' && m.date && /^\d{4}-\d{2}/.test(m.date)) return new Date(`${String(m.date).slice(0, 7)}-01T00:00:00`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  // a span of years ("friends by letter, 2013–2015") reads as the span, not just its first year (2026-11-11)
+  const ev = m.event;
+  if (ev && ev.date_precision === 'range' && ev.date_year_max && +ev.date_year_max > +m.year) return `${m.year}–${ev.date_year_max}`;
   return String(m.year);
 }
 
@@ -308,7 +312,7 @@ function itemQidFromComposite(wid) {
  */
 async function resolveMarkPicture(m, { people, store }) {
   if (m.cluster) return null; // stands for several — no one picture is honest
-  if ((m.kind === 'marriage' || m.kind === 'dating' || m.kind === 'divorce' || m.kind === 'death' || m.kind === 'met' || m.kind === 'engaged' || m.kind === 'reunited') && m.spouseId) {
+  if ((m.kind === 'marriage' || m.kind === 'dating' || m.kind === 'divorce' || m.kind === 'death' || m.kind === 'met' || m.kind === 'friends' || m.kind === 'engaged' || m.kind === 'reunited') && m.spouseId) {
     const spouse = (people || []).find((p) => p.id === m.spouseId);
     if (!spouse) return null;
     const src = spouse.photo_path ? await resolveAssetUrl(spouse.photo_path, 'image/jpeg') : spouse.photo_url;
@@ -560,6 +564,7 @@ export async function renderLifeLine(el, data, { onPick, onAdd = null, store = n
 // spouse's face or a Wikidata fetch.
 export const REL_KINDS = [
   ['met', 'Met', '☆'],
+  ['friends', 'Became friends', '✉'],
   ['dating', 'Started dating', '♡'],
   ['engaged', 'Engaged', '◈'],
   ['married', 'Married', '♥'],
