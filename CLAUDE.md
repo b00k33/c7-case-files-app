@@ -332,7 +332,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Relationship direction is picked as a full sentence with both real names, never abstract "parent/child"; `a_id` is the parent of `b_id`. A wrong link must be fixable in place (`Family table`, two-tap Remove). (v179, v180)
 - Parent/sibling never get a "Met" milestone; the date fills the new person's birth date only if empty. Partner/spouse quick-add creates "Met". (v158, v183)
 - Pictures: paste goes to what is in front of her (open item, else Inbox; Fashion: the active person chip, else untagged). (v85, v167, v219)
-- People › Animals: a body picture is always her own pick (an automatic pick got 3 of 11 wrong); a person is placed only when the birth date settles the animal, the rest sit in "Can't place" with the reason. A box opened from a tile goes on the line under that tile. (v232)
+- People › Animals: a body picture is always her own pick (an automatic pick got 3 of 11 wrong); a person is placed only when the birth date settles the animal, the rest sit in "Can't place" with the reason. A box opened from a tile goes on the line under that tile. Her word on the live build: "i like it" (2026-12-06), so keep its shape: one scroll of animal bands, jump pills, one Face | Body switch, boxes under the tapped tile. (v232)
 - Milestone photos are paste-only (several allowed). The plain event edit form has a pick-a-file Picture box. (v166, v181)
 - Fashion: tab inside each person's file plus the all-people gallery; an unmatched name when retagging leaves it untagged, never creates a person. (v168, v219)
 - Event video is link-only: a direct file URL, never downloaded, no embeds, tap a poster to play. Only `Learn` embeds YouTube/Vimeo. (v187, v196)
