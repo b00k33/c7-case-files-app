@@ -14,6 +14,7 @@ import { markOpened } from './cases.js';
 import { createCaseOfKind } from './dashboard.js';
 import { armNewPersonFlow } from '../new-person-flow.js';
 import { searchPeople, fillFromWikidata, fetchItemPhoto, savePhotoFromUrl } from '../lookup.js';
+import { renderAnimals, animalsCount } from './people-animals.js';
 
 const FILTER_KEY = 'c7-people-filter'; // the People filter tab she last picked
 let peopleSeen = false; // the page rises in when she arrives, not on a redraw after an edit
@@ -401,12 +402,17 @@ export async function render(root, ctx) {
     ['nophoto', 'No photo', (p) => !p.photo_path && !p.photo_url],
     ['nocase', 'Not in a case', (p) => !p.case_id],
   ].map(([k, l, fn]) => ({ k, l, fn, n: sorted.filter(fn).length })).filter((f) => f.k === 'all' || f.n);
+  // People › Animals (her ask, 2026-12-06): everyone by their Chinese zodiac
+  // animal, Rat to Pig, men and women — its own view, not a filter of the tiles
+  const animalsN = animalsCount(people);
+  if (animalsN) FILTERS.push({ k: 'animals', l: 'Animals', fn: () => false, n: animalsN });
   let filter = 'all';
   try { filter = localStorage.getItem(FILTER_KEY) || 'all'; } catch { /* private window */ }
   if (!FILTERS.some((f) => f.k === filter)) filter = 'all';
   const tabs = root.querySelector('#people-filter');
   const paint = async (animate) => {
     tabs.innerHTML = FILTERS.map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter ? 'active' : ''}">${f.l} <span class="zd-cnt${f.k === 'dups' ? ' pink' : ''}">${f.n}</span></a>`).join('');
+    if (filter === 'animals') { await renderAnimals(body, ctx, { animate }); return; }
     const shown = sorted.filter(FILTERS.find((f) => f.k === filter).fn);
     // every tile is built (faces decoded) before any of them is shown
     const list = document.createElement('div');

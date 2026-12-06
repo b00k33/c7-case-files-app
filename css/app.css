@@ -2861,3 +2861,77 @@ button.chip:disabled { cursor: default; opacity: .55; }
   button.chip:hover:not(:disabled), button.chip:active:not(:disabled), .zb-inspo:hover .zd-ic { transform: none; }
   .q-opt.chosen, .shelf-card.fresh { animation: none; }
 }
+
+/* People › Animals (her ask, 2026-12-06): everyone by their Chinese zodiac
+   animal, Rat → Pig, a band each with Men / Women / Not set rows, one Face |
+   Body switch. Tokens only; no side lines (a tint or a dashed box instead). */
+.an-wait { padding: 14px 20px; color: var(--text-3); font-size: 13px; }
+.an-bar { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.an-jumps { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.an-jump { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--text-2); }
+.an-jump b { font: 600 11px var(--font-mono); color: var(--text-3); }
+.an-jump:hover .chip-icon { filter: brightness(1.06); box-shadow: var(--lift-btn); }
+.an-seg { flex: none; width: auto; }
+.an-band { display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 16px; scroll-margin-top: 8px; }
+.an-band + .an-band { border-top: 1px solid var(--line); }
+.an-head { display: flex; align-items: center; gap: 8px; }
+.an-head small { font: 600 12px var(--font-mono); color: var(--text-3); }
+.an-cant-word { font: 700 12px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); }
+.an-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; }
+.an-lab { padding-top: 4px; font: 700 11px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); }
+.an-lab b { display: block; font: 600 11px var(--font-mono); letter-spacing: 0; color: var(--text-3); }
+.an-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
+.an-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.an-pic { width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--text-3) 14%, var(--ink-2)); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease; }
+.an-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.an-pic:hover { transform: translateY(-2px); box-shadow: var(--lift-2); }
+.an-pic:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.an-mode-body .an-band:not(.an-cant) .an-pic { aspect-ratio: 3 / 5; }
+.an-ini { font: 700 15px var(--font-body); color: var(--text-3); }
+.an-pic.empty { background: transparent; border: 1.5px dashed color-mix(in srgb, var(--text-3) 50%, transparent); }
+.an-pick { font: 700 10.5px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--brass); }
+.an-nm { font-size: 11px; line-height: 1.25; font-weight: 600; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.an-yr { font: 500 11px var(--font-mono); color: var(--text-3); }
+/* Man | Woman: one joined box, the two halves split by a hairline (like .zd-seg) */
+.an-mf { display: flex; margin-top: 4px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--ink-2); }
+.an-mf button { flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 2px; border: 0; background: transparent; color: var(--brass); font: 600 11px var(--font-body); cursor: pointer; }
+.an-mf button + button { border-left: 1px solid var(--line); }
+.an-mf button:hover { background: color-mix(in srgb, var(--brass) 8%, var(--ink-2)); }
+.an-mf button:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+.an-cant { background: color-mix(in srgb, var(--text-3) 5%, transparent); }
+.an-tiles > .an-picker, .an-tiles > .an-date { grid-column: 1 / -1; min-width: 0; }
+.an-tiles > .an-date { justify-self: start; max-width: 100%; }   /* as wide as what it holds */
+.an-picker, .an-date { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--ink-2); box-shadow: var(--lift-1); }
+.an-picker-top, .an-date { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.an-picker-top b, .an-date b { font-size: 13px; }
+.an-sp { flex: 1; }
+.an-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.an-cand { flex: none; width: 84px; height: 140px; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--text-3) 14%, var(--ink-2)); cursor: pointer; }
+.an-cand img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.an-cand:hover, .an-cand.on { box-shadow: 0 0 0 2px var(--brass); }
+.an-picker.busy { opacity: .6; pointer-events: none; }
+.an-date .an-date-in, .an-date input { height: 34px; }
+.an-err { font-size: 12px; color: var(--red); }
+.an-t.fresh .an-pic { animation: an-glow 1.6s ease both; }
+@keyframes an-glow { from { box-shadow: 0 0 0 3px var(--brass); } to { box-shadow: 0 0 0 3px transparent; } }
+.an-in .an-band { animation: zd-rise .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.shot-view .bar .label { flex: 1 1 auto; min-width: 0; color: #fff; font-size: 13px; }
+.shot-view .bar .label[hidden], .shot-view .bar input[hidden] { display: none; }
+.shot-view .bar .act { flex: none; border: 1px solid rgba(255,255,255,.3); border-radius: var(--r-sm); background: transparent; color: #fff; font: 700 11px var(--font-body); letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; cursor: pointer; }
+.shot-view .bar .act:hover { background: rgba(255,255,255,.12); }
+@media (max-width: 640px) {
+  .an-bar, .an-band { padding-left: 12px; padding-right: 12px; }
+  /* the switch on top, then the twelve animals as one line that slides sideways */
+  .an-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .an-seg { order: -1; }
+  .an-jumps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .an-jumps::-webkit-scrollbar { display: none; }
+  .an-jump { flex: none; }
+  .an-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .an-lab b { display: inline; margin-left: 6px; }
+  .an-tiles { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .an-pic, .an-pic:hover { transition: none; transform: none; }
+  .an-t.fresh .an-pic, .an-in .an-band { animation: none; }
+}

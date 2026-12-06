@@ -391,6 +391,7 @@ const ADDED_COLUMNS = [
   ['case_file', 'franchise_year_min', 'INTEGER'], ['case_file', 'franchise_year_max', 'INTEGER'],
   ['inspo_person', 'photo_path', 'TEXT'], ['inspo_person', 'photo_url', 'TEXT'], ['inspo_person', 'wikidata_id', 'TEXT'], ['inspo_person', 'person_id', 'TEXT'], // Inspo Board photo / Wikidata match / link to a C7 person (2026-10-08)
   ['event', 'city', 'TEXT'], ['event', 'country', 'TEXT'], // a company case's Locations tab only — see schema.sql's event note
+  ['person', 'body_photo_path', 'TEXT'], ['person', 'body_photo_url', 'TEXT'], // People › Animals (2026-12-06): the full-length picture she chose, beside the face (photo_path)
 ];
 function applyMigrations() {
   for (const sql of MIGRATIONS) db.run(sql);

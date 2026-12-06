@@ -318,6 +318,42 @@ export async function fetchStylePhotos(qid, { maxImages = 40, maxSubcats = 15 } 
   return { category, photos: photos.slice(0, maxImages) };
 }
 
+/**
+ * People › Animals' body picker (her pick, 2026-12-06): every picture in the
+ * person's Commons category (and a few of its sub-categories), tallest first,
+ * since a full-length picture is taller than it is wide. Candidates only, for
+ * her to choose from: an automatic pick by shape and file name got 3 of 11
+ * wrong on her Rat people (another man called Potter, a husband, wax figures
+ * share a category too). `thumb` is the API's own 480px rendering.
+ */
+export async function fetchTallPhotos(qid, { maxSubcats = 8, max = 36 } = {}) {
+  const category = await commonsCategoryFor(qid);
+  if (!category) return [];
+  const members = async (title, type, limit) => {
+    const cat = title.replace(/^Category:/, '');
+    const data = await getJSON(`${COMMONS}?action=query&generator=categorymembers&gcmtitle=${encodeURIComponent(`Category:${cat}`)}&gcmtype=${type}&gcmlimit=${limit}&prop=imageinfo&iiprop=url|size&iiurlwidth=480&format=json&origin=*`);
+    return data.query && data.query.pages ? Object.values(data.query.pages) : [];
+  };
+  const list = [];
+  const seen = new Set();
+  const take = (pages) => {
+    for (const pg of pages) {
+      const i = pg && pg.imageinfo && pg.imageinfo[0];
+      if (!i || !i.url || !i.width || !i.height || seen.has(i.url) || !/\.(jpe?g|png|webp)(\?|$)/i.test(i.url)) continue;
+      seen.add(i.url);
+      list.push({ thumb: i.thumburl || i.url, ratio: i.height / i.width, sourceUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(pg.title)}` });
+    }
+  };
+  take(await members(category, 'file', 50));
+  if (list.length < 24) {
+    for (const sc of await members(category, 'subcat', maxSubcats)) {
+      if (list.length >= max * 2) break;
+      if (sc.title) take(await members(sc.title, 'file', 20));
+    }
+  }
+  return list.sort((a, b) => b.ratio - a.ratio).slice(0, max);
+}
+
 /** Download a remote picture into the asset store and set it as the person's photo. */
 export async function savePhotoFromUrl(store, personId, url) {
   if (!url) return false;

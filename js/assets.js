@@ -94,7 +94,10 @@ export function preloadImage(src, ms = 800) {
     const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
     const timer = setTimeout(() => finish(true), ms);
     const img = new Image();
-    img.onload = () => { clearTimeout(timer); (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => finish(true)); };
+    // the time limit stays on through decode(): a page the browser is not
+    // drawing (a hidden window) never settles decode(), and clearing the limit
+    // at onload left a whole list waiting for it (found 2026-12-06, v232)
+    img.onload = () => { (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => { clearTimeout(timer); finish(true); }); };
     img.onerror = () => { clearTimeout(timer); finish(false); };
     img.src = src;
   });

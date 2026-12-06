@@ -1495,6 +1495,22 @@ anything the stamp's uppercase, wide-letter-spaced brass box looks more
 like an official rubber stamp in a grotesque sans than it did in a serif.
 44/44 in `tests/browser-tests.html`.
 
+## 116. People › Animals — everyone by their Chinese zodiac animal, face or body (v232, 2026-12-06)
+
+Her ask: "make a feature to view people by image based on their animal e.g. rat men, rat women, face and body", then "do that for all animals from rat to pig"; her 8 picks (each the recommended option). A tab on People, `Animals N` (N = people placed), drawn by `js/pages/people-animals.js`; the grouping is pure and tested, in `js/animal-groups.js`.
+
+- **Placing** (`animalOf`): a full date uses `signFor()` (exact at the lunar new year); a month-only date from March on settles the year's animal (the lunar new year is never after 20 Feb). A year alone, a range, a Jan/Feb month, or a date `signFor()` calls unsure goes to "Can't place" with its reason: `no date`, `year only`, `month only`, `new year?`.
+- **Bands:** one scroll Rat → Pig (an empty animal is left out), each a band with rows Men / Women / any other word as written / Not set (`sexRow`: male, man, trans man → Men; female, woman, trans woman → Women), each row oldest first; "Can't place" last, A–Z. One person once: records sharing a `wikidata_id` are one tile (the best-dated record leads and borrows face, body and sex from the others; `_ids` keeps every record).
+- **Top bar:** the 12 animal pills with counts, which jump to the band (a `nav`; on a phone one line that slides sideways, under the switch), and one Face | Body switch (`aria-pressed`, remembered in `c7-animals-mode`).
+- **Tiles:** picture, name, birth year (in Can't place: the reason). Face = the profile photo; Body = `person.body_photo_path` (new columns `body_photo_path`, `body_photo_url`); an empty body is a dashed "+ Choose" box. The whole tile taps. Tiles fill each row (grid, `minmax(80px, 1fr)`; 68px on a phone).
+- **Body pictures, chosen by her:** an empty body, or Change in the big view, opens a box on the line under that person: her Fashion pictures of them first, then their Wikimedia Commons pictures, tallest first (`fetchTallPhotos`, lookup.js: the item's Commons category, its subcategories when it holds under 24), or Paste / Ctrl+V. The pick is stored as an asset (synced like any picture); a Commons pick keeps its file page in `body_photo_url`. Never an automatic pick: one got 3 of 11 wrong on her Rat people.
+- **Sex:** an empty sex is filled from Wikidata P21 (blanks only, never overwritten; an accepted claim cites the item). Each item is asked once per device (`c7-animals-sex-tried`); "Reading Wikipedia…" shows only while there is something to ask, at most 5 s, then the page draws and redraws when the answer comes. The rest show Man | Woman (a joined pair, `role=radiogroup`) on their tile; a tap sets every record that is that person.
+- **Can't place:** a tap opens a date box under that person; a full date saves (day precision, the year range cleared) and they move to their animal with a glow (a far move jumps rather than glides, so the glow is still on).
+- **Big view:** a picture opens the shared picture viewer, ← → through that row's pictures, labelled "Name · 14 Nov 1948 · Earth Rat", with Open profile and, in Body, Change. No Remove.
+- **Motion:** the bands rise in when the tab is opened or picked, never on a redraw after a change; a moved tile glows; reduced motion turns both off. A redraw (a switch, a save) always re-reads the people first.
+
+Also in this build: `preloadImage` (assets.js) keeps its time limit on through `decode()`; a page the browser is not drawing never settled `decode()`, and the limit cleared at `onload` left a whole list waiting.
+
 ## 115. Dead code out (v224, 2026-10-28)
 
 Her ask: "audit the claude folder and codes to reduce redundant or stale work and codes". Nothing she sees and nothing stored changes: only code that nothing can reach was removed. Found by a transitive dead-function scan over every tracked .html/.js/.css/.mjs file outside `vendor/`, a per-file pass (file-local functions, arrow consts, names defined twice), an unused-import pass, and a whole-repo grep of each name (strings, HTML, SQL, tests, docs).

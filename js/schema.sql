@@ -62,6 +62,7 @@ CREATE TABLE person (
   gender TEXT, nationality TEXT,           -- profile basics (2026-09-02), free text
   marital_status TEXT,                     -- override only; normally derived from spouse relationships
   photo_path TEXT, photo_url TEXT,         -- profile picture: stored asset + where it came from
+  body_photo_path TEXT, body_photo_url TEXT, -- People › Animals (2026-12-06): the full-length picture she chose + its Commons page
   wikidata_id TEXT,                        -- 'Q38370': the item a lookup matched; relatives match on this before the name
   occupation TEXT, status TEXT DEFAULT 'active',    -- active|watch|cold|archived
   notes TEXT,

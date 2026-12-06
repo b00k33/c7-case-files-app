@@ -268,11 +268,15 @@ export function duplicateNameBlock(anchorEl, matches, onUse) {
  * Follows the full-tree overlay: appended to <body>, Escape closes, the
  * page underneath is frozen while it is up and restored exactly on close.
  */
-export function openShotViewer({ pictures, index = 0, onCaption, onRemove, onReassignPerson, people = [], onClosed }) {
+export function openShotViewer({ pictures, index = 0, onCaption, onRemove, onReassignPerson, people = [], onClosed, actions = [] }) {
   if (!pictures.length || document.querySelector('.shot-view')) return;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   let list = pictures.slice();
   let i = Math.max(0, Math.min(index, list.length - 1));
+  // People › Animals (2026-12-06): a read-only viewer can carry a line of
+  // words per picture (`label`) instead of the caption box, and buttons
+  // (`actions`: { label, onClick(picture, close) }) beside it
+  const labelled = !onCaption && list.some((p) => p.label);
 
   const overlay = document.createElement('div');
   overlay.className = 'shot-view';
@@ -284,7 +288,9 @@ export function openShotViewer({ pictures, index = 0, onCaption, onRemove, onRea
     <button class="nav next" type="button" aria-label="Next picture">›</button>
     <div class="bar">
       <span class="count"></span>
-      <input type="text" class="cap-input" placeholder="What does this picture show? (optional)" ${onCaption ? '' : 'disabled'}>
+      <span class="label" ${labelled ? '' : 'hidden'}></span>
+      <input type="text" class="cap-input" placeholder="What does this picture show? (optional)" ${onCaption ? '' : 'disabled'} ${labelled ? 'hidden' : ''}>
+      ${actions.map((a, k) => `<button type="button" class="act" data-k="${k}">${String(a.label).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</button>`).join('')}
     </div>
     <div class="bar" ${onReassignPerson ? '' : 'hidden'}>
       <input type="text" class="person-input" list="shot-view-people" placeholder="Tag a person — type a name already in the app, or clear it for Inspiration">
@@ -310,6 +316,12 @@ export function openShotViewer({ pictures, index = 0, onCaption, onRemove, onRea
   const prev = overlay.querySelector('.prev');
   const next = overlay.querySelector('.next');
   const dropBtn = overlay.querySelector('.drop');
+  const labelEl = overlay.querySelector('.bar .label');
+  // `close` is declared further down; these only run on a tap, by which time it exists
+  overlay.querySelectorAll('.bar .act').forEach((b) => b.addEventListener('click', () => {
+    const a = actions[Number(b.dataset.k)];
+    if (a && a.onClick) a.onClick(list[i], close);
+  }));
   let armed = false, armTimer = null;
   const disarm = () => {
     armed = false;
@@ -320,6 +332,7 @@ export function openShotViewer({ pictures, index = 0, onCaption, onRemove, onRea
   const paint = () => {
     const p = list[i];
     img.src = p.url;
+    if (labelled) labelEl.textContent = p.label || '';
     cap.value = p.caption || '';
     // the cover picture has no caption of its own to save into — say so
     // rather than letting her type into a box that quietly forgets

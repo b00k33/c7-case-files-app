@@ -16,7 +16,7 @@
 // time — it looked like the update mechanism worked because it happens
 // to also fire whenever a deploy happens to touch the SHELL array below
 // (a new page file), which masked how dead it otherwise was.
-// build: c7-v231
+// build: c7-v232
 importScripts('js/version.js'); // the single version number; bump it there
 const CACHE_VERSION = self.C7_VERSION;
 
@@ -63,6 +63,8 @@ const SHELL = [
   'js/pages/cases.js',
   'js/pages/family.js',
   'js/pages/people.js',
+  'js/pages/people-animals.js',
+  'js/animal-groups.js',
   'js/pages/fashion.js',
   'js/pages/shelf.js',
   'js/pages/inspo.js',

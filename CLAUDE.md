@@ -242,7 +242,7 @@ now. New build entries go in `HISTORY.md`; only a rule that still binds is added
 
 **Where a section above is older than a rule below, the newer rule wins.** Lines above known to be out of date: the
 phone tab order and home page (People is first since v213); "Contradictions" and "Dashboard (old)" were removed
-(v186); Import left the person tabs (v226); the test suite is 48/48, not 44/44.
+(v186); Import left the person tabs (v226); the test suite is 51/51, not 44/44.
 **Open, her word needed:** "anything visible gets a mock first" (code6 section) against "always push live" and the
 lively pages built without mocks (v205–v211). Until she says, show a mock for a new visible design.
 
@@ -332,6 +332,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Relationship direction is picked as a full sentence with both real names, never abstract "parent/child"; `a_id` is the parent of `b_id`. A wrong link must be fixable in place (`Family table`, two-tap Remove). (v179, v180)
 - Parent/sibling never get a "Met" milestone; the date fills the new person's birth date only if empty. Partner/spouse quick-add creates "Met". (v158, v183)
 - Pictures: paste goes to what is in front of her (open item, else Inbox; Fashion: the active person chip, else untagged). (v85, v167, v219)
+- People › Animals: a body picture is always her own pick (an automatic pick got 3 of 11 wrong); a person is placed only when the birth date settles the animal, the rest sit in "Can't place" with the reason. A box opened from a tile goes on the line under that tile. (v232)
 - Milestone photos are paste-only (several allowed). The plain event edit form has a pick-a-file Picture box. (v166, v181)
 - Fashion: tab inside each person's file plus the all-people gallery; an unmatched name when retagging leaves it untagged, never creates a person. (v168, v219)
 - Event video is link-only: a direct file URL, never downloaded, no embeds, tap a poster to play. Only `Learn` embeds YouTube/Vimeo. (v187, v196)
@@ -407,6 +408,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - SVG: no CSS animation/transform on an element with its own `transform` attribute (wrap in `<g>`); `pathLength` rescales dashed lines. (v209, v210, v225)
 - Lines drawn between animating elements measure layout offsets, not screen rects; arrival fill `backwards`, not `both`. (v212)
 - Never wait for an image's `load` to un-hide its own container (lazy images never load): `preloadImage()` first. (v85)
+- A time limit must stay on until the slow step ends: `preloadImage` once cleared its limit at `onload`, and `decode()` never settles in a window the browser is not drawing, so a whole list waited forever. (v232)
 - A document listener added in `render()` needs a certain removal on every exit path; only one listener should decide where a paste goes. (v84, v85)
 - `twoTapConfirm` only on a button whose target never changes; otherwise reset arm + label together. Destructive actions are two-tap. (v85, v176)
 - Drawer Enter clicks the first `.btn-primary` in DOM order, even hidden: keep one, give fields their own Enter handlers; reordering is a regression risk. (v113, v171)
@@ -434,9 +436,11 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Verify in the real UI by clicking through, and read saved rows / computed styles / `getBoundingClientRect()`, not screenshots alone. (v88, v106, v179)
 - Test with real, varied, event-rich data (real Wikidata pulls, multi-marriage cases), at phone width too. (v92, v99)
 - Use disposable test cases in browser storage and remove all test data. (v121, v225)
+- To test on real data without touching it: in the local test browser (no sign-in there, so nothing syncs) fetch `data/c7.db` and `data/assets/*` from the preview server into the app's IndexedDB (`files`/`c7.db`, `assets`/<file name>) from a page that is not the app, then load the app; delete that copy when done. (v232)
 - Setting `c7-current-case` in localStorage does not switch case; use `ctx.setCaseId`. (v225)
 - The hidden pane freezes animations/lazy images at frame one, never fires `ResizeObserver`, reports a touch pointer, can't fake hover; folder mode and real sync can't be tested. Report these as not seen. (v189, v205–v225)
-- `tests/browser-tests.html` (48/48 at `v228`) does not cover case routing or Wikidata modules. (v121, v228)
+- In the hidden pane `img.decode()` never settles and a smooth scroll never moves: for a test, patch `Element.prototype.scrollIntoView` to `behavior: 'auto'` in that tab only, and add a style turning animation off to see the settled page. (v232)
+- `tests/browser-tests.html` (51/51 at `v232`) does not cover case routing or Wikidata modules. (v121, v228, v232)
 - Interconnected or data-merge changes get an adversarial multi-lens review before push (ask what happens when merged things reference each other). (v86, v112)
 - A failed agent's "not confirmed" is not a refutation; re-check. Re-run coverage searches wider (e.g. `createPerson(` including `store.js`) and grep for reachability after removals. (v87, v89, v186)
 
@@ -455,8 +459,9 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Collapsible season cards. (v135)
 - Icon-only nav was deliberately never mocked. (v159)
 
-### Open items (at newest entry, `v231`; local refs show `v231` on both remotes)
+### Open items (at newest entry, `v232`)
 
+- People › Animals never seen in folder mode, with real sync, or with its motion running (tested on a copy in a hidden test window). (v232)
 - `v189` sync fix never confirmed on her account ("waiting to upload: 471" should drain to 0). (v189)
 - "When I add someone it keeps changing Manuel's name": paused at her "wait for next instruction", unresolved. (v180)
 - Paste-facts parser (`profile-parse.js`) ignores birth time; flagged, not built. (v169)

@@ -318,6 +318,36 @@ test('parseLectureUrl: YouTube watch / youtu.be / shorts, Vimeo, and anything el
   eq(parseLectureUrl('not a url at all'), null);
 });
 
+// --- People › Animals (2026-12-06) ---
+const { animalOf, sexRow, animalGroups } = await import('../js/animal-groups.js');
+test('animalOf: a full date goes through the lunar new year; March-on months settle it; a year alone never does', () => {
+  eq(animalOf({ birth_precision: 'day', birth_date: '1984-09-15' }), { animal: 'Rat', element: 'Wood' });
+  eq(animalOf({ birth_precision: 'day', birth_date: '1985-02-10' }).animal, 'Rat');        // before 20 Feb 1985's new year
+  eq(animalOf({ birth_precision: 'month', birth_date: '2011-07-01' }).animal, 'Rabbit');
+  eq(animalOf({ birth_precision: 'month', birth_date: '2011-02-01' }), { cant: 'month only' });
+  eq(animalOf({ birth_precision: 'year', birth_year_min: 1501 }), { cant: 'year only' });
+  eq(animalOf({ birth_precision: 'day', birth_date: '1492-01-10' }), { cant: 'near new year' }); // no CNY table that far back
+  eq(animalOf({ birth_precision: 'unknown' }), { cant: 'no date' });
+});
+test('sexRow: men / women (trans included by their gender), another word keeps its own row, blank is unset', () => {
+  eq([sexRow('Male'), sexRow('female'), sexRow('Trans woman'), sexRow('Genderfluid'), sexRow(''), sexRow(null)], ['men', 'women', 'women', 'Genderfluid', 'unset', 'unset']);
+});
+test('animalGroups: one person on file twice shows once, rows oldest first, can\'t-place A–Z', () => {
+  const g = animalGroups([
+    { id: 'a', display_name: 'Charles III', wikidata_id: 'Q43274', birth_precision: 'day', birth_date: '1948-11-14', gender: 'Male', photo_path: 'x.jpg' },
+    { id: 'b', display_name: 'King Charles', wikidata_id: 'Q43274', birth_precision: 'year', birth_year_min: 1948 },
+    { id: 'c', display_name: 'Prince Harry', birth_precision: 'day', birth_date: '1984-09-15', gender: 'Male' },
+    { id: 'd', display_name: 'Lily Potter', birth_precision: 'day', birth_date: '1960-01-30' },
+    { id: 'e', display_name: 'Zed', birth_precision: 'year', birth_year_min: 1990 },
+    { id: 'f', display_name: 'Anne Boleyn', birth_precision: 'year', birth_year_min: 1501 },
+  ]);
+  const rat = g.bands.find((b) => b.animal === 'Rat');
+  eq(rat.rows.map((r) => [r.key, r.people.map((p) => p.id)]), [['men', ['a', 'c']], ['unset', ['d']]]);
+  eq(rat.rows[0].people[0]._ids, ['a', 'b']);
+  eq(g.cant.map((p) => p.display_name), ['Anne Boleyn', 'Zed']);
+  eq(g.placed, 3);
+});
+
 const pass = results.filter(r => r.pass).length;
 const fail = results.filter(r => !r.pass);
 const lines = results.map(r => (r.pass ? `PASS  ${r.name}` : `FAIL  ${r.name}\n      ${r.error}`));
