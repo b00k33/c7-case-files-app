@@ -11,7 +11,7 @@ import { fetchWorks, addWorks, WORK_GROUPS, countByFamily } from '../works.js';
 import { isCommercialRelevant } from '../milestone-kinds.js';
 import { fetchLifeEvents, addLifeEvents, alreadyHere, LIFE_GROUPS, countByGroup } from '../life-events.js';
 import { compressImage, queueUpload, resolveAssetUrl, flushUploads } from '../assets.js';
-import { inlineNote, clearInlineNote, twoTapConfirm, inlineNameForm, openShotViewer, videoPosterTile, renderWikiFeed, zdIcon } from '../ui.js';
+import { inlineNote, clearInlineNote, twoTapConfirm, inlineNameForm, openShotViewer, videoPosterTile, renderWikiFeed, zdIcon, wireMenu } from '../ui.js';
 import { buildLifeLine, renderLifeLine, renderWhyCard, tokensHtml, collectEventPictures, buildRelationshipLine, coupleChildIds } from '../lifemap.js';
 import { miniSvg, zodiacSvg, sceneKind } from '../story-art.js';
 import { autoCaseName, looksHurried } from '../names.js';
@@ -196,9 +196,16 @@ function chartPanel(person, status) {
 // 2026-09-26 — "too many options... too hard to navigate", nine tabs down
 // to three). Landing on a hidden tab (from a link, a search hit) shows them
 // all so the strip never hides the tab she is on.
+// the tree first (her ask, 2026-12-22: "i want relationship tree to be front
+// and centre ... its the primary thing i want to see"): a person opens on
+// their tree; someone alone in their case (nothing to draw yet) opens on
+// Profile, and so does a person just created (the new-person steps live there)
 const TABS = [
-  ['profile', 'Profile'], ['relations', 'Relations'], ['evidence', 'Evidence'],
+  ['relations', 'Tree'], ['profile', 'Profile'], ['evidence', 'Evidence'],
 ];
+// the note every Wikidata pick writes ("Wikidata https://…/Q7207"): the
+// Wikidata link in ⋯ already says it, so the bare address isn't shown twice
+const AUTO_WIKIDATA_NOTE = /^Wikidata https?:\/\/www\.wikidata\.org\/wiki\/Q\d+$/;
 const TABS_MORE = [
   ['board', 'Board'], ['commercial', 'Commercial'], ['review', 'Review'], ['questions', 'Questions'], ['fashion', 'Fashion'],
 ];
@@ -211,12 +218,12 @@ const TAB_MODULES = {
   fashion: () => import('./fashion.js'), // their own style page, inside their file (her 2026-10-25 ask)
 };
 
-export async function render(root, ctx, personId, tab = 'profile') {
+export async function render(root, ctx, personId, tab = null) {
   const { store } = ctx;
   // the Import tab folded into the profile's own Paste (her pick, 2026-10-29):
   // an old #/subject/<id>/import link opens the profile with the paste box
   if (tab === 'import') sessionStorage.setItem('c7-open-add', 'paste');
-  if (!TAB_MODULES[tab]) tab = 'profile';
+  if (tab && !TAB_MODULES[tab]) tab = 'profile';
 
   if (!personId || !ctx.caseId) {
     const people = ctx.caseId ? await store.listPeople(ctx.caseId) : [];
@@ -258,6 +265,18 @@ export async function render(root, ctx, personId, tab = 'profile') {
     store.getCase(person.case_id),
     store.listPeople(person.case_id),
   ]);
+  // no tab asked for: the tree, unless there is no family to draw yet (a Fun
+  // person, someone just added), a paste box is waiting, or the new-person
+  // steps are about to run (both live on Profile)
+  if (!tab) {
+    const hasFamily = rels.some((r) => !r.theory_id && ['parent', 'spouse', 'partner', 'sibling'].includes(r.kind));
+    const profileWaiting = sessionStorage.getItem('c7-open-add') || sessionStorage.getItem('c7-new-person-flow') === person.id;
+    tab = hasFamily && !profileWaiting ? 'relations' : 'profile';
+    // written into the address (no new history entry, no hashchange), so a
+    // later re-render of this page (a save, a Look up, a sync pull) stays on
+    // this tab instead of choosing again (review, 2026-12-23)
+    if (location.hash.replace(/\/+$/, '') === `#/subject/${personId}`) history.replaceState(history.state, '', `#/subject/${personId}/${tab}`);
+  }
   // Their Story's own milestones (met, started dating, engaged, married,
   // separated, reunited — relationship_id-scoped, never person_id) now
   // also read on this person's own Life Line (her ask, 2026-09-27, after
@@ -323,36 +342,40 @@ export async function render(root, ctx, personId, tab = 'profile') {
   root.innerHTML = `
     <div class="subject-layout zd${zdEnter ? ' zd-enter' : ''}">
       <div class="zd-head">
-        <div class="zd-top">
-          ${sincePill ? `<span class="zd-since">${zdIcon('clock')}${esc(sincePill)}</span>` : '<span></span>'}
-          <label class="zd-status" title="Case status"><i class="zd-dot s-${esc(person.status || 'active')}"></i><select id="status-select">${['active', 'watch', 'cold', 'archived'].map((s) => `<option value="${s}" ${s === (person.status || 'active') ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></label>
-        </div>
+        <!-- one slim band (2026-12-22, the tree first): photo, name, the facts
+             line, and the few doors she uses; Edit, Inspo, Wikidata and the
+             case status wait in ⋯ -->
         <div class="zd-who">
           <div class="avatar zd-face" id="avatar" title="${person.photo_path || person.photo_url ? 'Change picture' : 'Add a picture'}">
             <span class="initials">${person.display_name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>
             <span class="hint">${person.photo_path || person.photo_url ? 'change' : '+ picture'}</span>
           </div>
           <div class="zd-id">
-            <div class="zd-name">${esc(person.display_name)}${person.ref_code ? ` <small>${esc(person.ref_code)}</small>` : ''}${person.kind !== 'person' ? ` <small>· ${esc(person.kind)}</small>` : ''}</div>
+            <div class="zd-name">${esc(person.display_name)}${person.ref_code ? ` <small>${esc(person.ref_code)}</small>` : ''}${person.kind !== 'person' ? ` <small>· ${esc(person.kind)}</small>` : ''}${sincePill ? ` <span class="zd-since">${esc(sincePill)}</span>` : ''}</div>
             <div class="zd-meta">${metaBits.join('')}</div>
-            ${aliases.length ? `<div class="row wrap" style="margin-top:6px;gap:6px">${aliases.map((a) => `<span class="chip">${a.alias} · ${a.kind}</span>`).join('')}</div>` : ''}
+            ${aliases.length ? `<div class="row wrap" style="margin-top:6px;gap:6px">${aliases.map((a) => `<span class="chip">${esc(a.alias)} · ${esc(a.kind)}</span>`).join('')}</div>` : ''}
           </div>
-        </div>
-        <div class="zd-btns">
-          ${tab === 'profile' ? `<button class="zb zb-fill" id="add-btn" title="Paste facts, look them up, insert family, add works">${zdIcon('plus')}Add</button>` : ''}
-          ${tab === 'profile' ? `<button class="zb" id="paste-btn" title="Straight to the paste box — no lookup, no forms">${zdIcon('clip')}Paste</button>` : ''}
-          <button class="zb" id="edit-person-btn">${zdIcon('pen')}Edit</button>
-          <button class="zb zb-inspo" id="inspo-btn" title="Put them on your Inspo board">${zdIcon('star')}Inspo</button>
-          <span class="zd-sp"></span>
-          ${toReview && tab !== 'review' ? `<a class="zb zb-pink" href="#/subject/${person.id}/review" title="Facts waiting for your accept or reject">${zdIcon('check')}${toReview} to review</a>` : ''}
-          ${movedToPeople ? '<span class="chip" title="This case no longer shows on the Cases grid">In People</span><button class="zb" id="unmove-person-btn">Move back to Cases</button>' : ''}
-          ${couples.length === 1 ? `<a class="zb zb-story" href="#/relationship/${couples[0].rel.id}" title="Their milestones, timeline and photos together">${zdIcon('heart')}Their story · ${esc(couples[0].other.display_name.split(/\s+/)[0])}</a>` : ''}
-          ${couples.length > 1 ? `<span class="zd-menu"><button type="button" class="zb zb-story" id="story-menu-btn" aria-expanded="false">${zdIcon('heart')}Their story <span class="zb-car">▾</span></button><span class="zd-menu-list" id="story-menu" hidden>${couples.map((c) => `<a href="#/relationship/${c.rel.id}">♥ ${esc(c.other.display_name)}${c.rel.start_date ? ` <small>${c.rel.start_date.slice(0, 4)}</small>` : ''}</a>`).join('')}</span></span>` : ''}
-          ${person.wikidata_id ? `<a class="zb" href="https://www.wikidata.org/wiki/${esc(person.wikidata_id)}" target="_blank" rel="noopener" title="This person's Wikidata record">${zdIcon('ext')}Wikidata</a>` : ''}
+          <div class="zd-btns">
+            ${tab === 'profile' ? `<button class="zb zb-fill" id="add-btn" title="Paste facts, look them up, insert family, add works">${zdIcon('plus')}Add</button>` : ''}
+            ${tab === 'profile' ? `<button class="zb" id="paste-btn" title="Straight to the paste box — no lookup, no forms">${zdIcon('clip')}Paste</button>` : ''}
+            ${toReview && tab !== 'review' ? `<a class="zb zb-pink" href="#/subject/${person.id}/review" title="Facts waiting for your accept or reject">${zdIcon('check')}${toReview} to review</a>` : ''}
+            ${couples.length === 1 ? `<a class="zb zb-story" href="#/relationship/${couples[0].rel.id}" title="Their milestones, timeline and photos together">${zdIcon('heart')}Their story · ${esc(couples[0].other.display_name.split(/\s+/)[0])}</a>` : ''}
+            ${couples.length > 1 ? `<span class="zd-menu"><button type="button" class="zb zb-story" id="story-menu-btn" aria-expanded="false">${zdIcon('heart')}Their story <span class="zb-car">▾</span></button><span class="zd-menu-list" id="story-menu" hidden>${couples.map((c) => `<a href="#/relationship/${c.rel.id}">♥ ${esc(c.other.display_name)}${c.rel.start_date ? ` <small>${c.rel.start_date.slice(0, 4)}</small>` : ''}</a>`).join('')}</span></span>` : ''}
+            <span class="zd-menu">
+              <button type="button" class="zb zb-more" id="more-btn" aria-label="More for ${esc(person.display_name)}" aria-expanded="false" aria-haspopup="true">⋯</button>
+              <span class="zd-menu-list" id="more-menu" hidden>
+                <button type="button" id="edit-person-btn">${zdIcon('pen')}Edit</button>
+                <button type="button" id="inspo-btn" title="Put them on your Inspo board">${zdIcon('star')}Inspo</button>
+                ${person.wikidata_id ? `<a href="https://www.wikidata.org/wiki/${esc(person.wikidata_id)}" target="_blank" rel="noopener" title="This person's Wikidata record">${zdIcon('ext')}Wikidata</a>` : ''}
+                ${movedToPeople ? `<button type="button" id="unmove-person-btn" title="This case is in People, not on the Cases grid">${zdIcon('list')}Move back to Cases</button>` : ''}
+                <label class="zd-status" title="Case status"><i class="zd-dot s-${esc(person.status || 'active')}"></i><select id="status-select" aria-label="Case status">${['active', 'watch', 'cold', 'archived'].map((s) => `<option value="${s}" ${s === (person.status || 'active') ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></label>
+              </span>
+            </span>
+          </div>
         </div>
         <div id="inspo-slot"></div>
         <div class="zd-pickrow" id="traits-row"></div>
-        <div class="zd-two">
+        <div id="zd-two-home"><div class="zd-two">
           <div class="zd-box">
             <h4>Demographics</h4>
             <div class="profile-grid" id="basics-strip"></div>
@@ -361,12 +384,12 @@ export async function render(root, ctx, personId, tab = 'profile') {
             <h4>Numerology &amp; zodiac</h4>
             <div class="lm-tokens sh-numerology" id="lm-tokens">${tokensHtml(person)}</div>
           </div>
-        </div>
-        ${person.notes ? `<p class="sh-notes">${person.notes}</p>` : ''}
+        </div></div>
+        ${person.notes && !AUTO_WIKIDATA_NOTE.test(person.notes.trim()) ? `<p class="sh-notes">${esc(person.notes)}</p>` : ''}
       </div>
 
       <div class="zd-card">
-      <div class="tab-strip zd-tabs" id="tab-strip">${[...tabs, ...(moreOpen ? tabsMore : [])].map(([k, l]) => `<a href="${'#/subject/' + person.id + (k === 'profile' ? '' : '/' + k)}" class="${k === tab ? 'active' : ''}">${l}${tabCounts[k] ? ` <span class="zd-cnt${k === 'review' ? ' pink' : ''}">${tabCounts[k]}</span>` : ''}</a>`).join('')}<button type="button" class="tab-more" id="tab-more" title="${moreOpen ? 'Fewer tabs' : tabsMore.map(([, l]) => l).join(' · ')}">${moreOpen ? '‹ Less' : 'More ▾'}</button>${tab === 'profile' ? `<button type="button" class="zd-arrange" id="arrange-btn" title="Reorder or hide the panels on this page">${zdIcon('cog')}Arrange</button>` : ''}</div>
+      <div class="tab-strip zd-tabs" id="tab-strip">${[...tabs, ...(moreOpen ? tabsMore : [])].map(([k, l]) => `<a href="${'#/subject/' + person.id + '/' + k}" class="${k === tab ? 'active' : ''}">${l}${tabCounts[k] ? ` <span class="zd-cnt${k === 'review' ? ' pink' : ''}">${tabCounts[k]}</span>` : ''}</a>`).join('')}<button type="button" class="tab-more" id="tab-more" title="${moreOpen ? 'Fewer tabs' : tabsMore.map(([, l]) => l).join(' · ')}">${moreOpen ? '‹ Less' : 'More ▾'}</button>${tab === 'profile' ? `<button type="button" class="zd-arrange" id="arrange-btn" title="Reorder or hide the panels on this page">${zdIcon('cog')}Arrange</button>` : ''}</div>
 
       <div class="subject-main stack">
       ${tab !== 'profile' ? '<div id="tab-body"></div>' : `
@@ -566,17 +589,19 @@ export async function render(root, ctx, personId, tab = 'profile') {
     await store.updatePerson(person.id, { status: e.target.value });
     root.querySelector('.zd-dot').className = `zd-dot s-${e.target.value}`;
   });
+  // ⋯ : Edit, Inspo, Wikidata, Move back to Cases and the case status (2026-12-22)
+  const closeMore = wireMenu(root.querySelector('#more-btn'), root.querySelector('#more-menu'));
+  // an item does its job and the menu folds away (the status picker stays open while she picks)
+  root.querySelectorAll('#more-menu button, #more-menu a').forEach((el) => el.addEventListener('click', () => closeMore()));
+  // ⋯ → Inspo on every tab: the Tree is where a person opens now (review, 2026-12-23)
+  root.querySelector('#inspo-btn').addEventListener('click', () => {
+    const slot = root.querySelector('#inspo-slot');
+    if (slot.childElementCount) { slot.innerHTML = ''; return; }
+    paintInspo();
+  });
   // several partners: one Their story button opens a small list of them
   const storyBtn = root.querySelector('#story-menu-btn');
-  if (storyBtn) {
-    const menu = root.querySelector('#story-menu');
-    const close = (ev) => { if (!ev || !storyBtn.parentElement.contains(ev.target)) { menu.hidden = true; storyBtn.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', close); } };
-    storyBtn.addEventListener('click', () => {
-      menu.hidden = !menu.hidden;
-      storyBtn.setAttribute('aria-expanded', String(!menu.hidden));
-      if (!menu.hidden) setTimeout(() => document.addEventListener('click', close));
-    });
-  }
+  if (storyBtn) wireMenu(storyBtn, root.querySelector('#story-menu'));
   root.querySelector('#unmove-person-btn')?.addEventListener('click', async () => {
     await store.updateCase(kase.id, { hidden: 0 });
     render(root, ctx, personId, tab);
@@ -609,8 +634,11 @@ export async function render(root, ctx, personId, tab = 'profile') {
     { k: 'Marital', text: marital, missing: 'marital status' },
   ];
   const strip = root.querySelector('#basics-strip');
-  strip.innerHTML = basics.map((b) => `<div class="k">${b.k}</div><div class="v${b.text ? '' : ' missing'}" ${b.text ? '' : 'title="Tap to fill in"'}>${b.text || `— <span style="font-size:10px">${b.missing}</span>`}</div>`).join('');
-  strip.querySelectorAll('.v.missing').forEach((el) => el.addEventListener('click', openEdit));
+  strip.innerHTML = basics.map((b) => `<div class="k">${b.k}</div><div class="v ${b.text ? 'set' : 'missing'}" title="${b.text ? 'Tap to edit' : 'Tap to fill in'}">${b.text ? esc(b.text) : `— <span style="font-size:10px">${b.missing}</span>`}</div>`).join('');
+  // every fact opens Edit in one tap: Edit itself moved into ⋯ (her pick,
+  // 2026-12-23), so the facts are the writer beside what she reads (review,
+  // 2026-12-23). A Their story chip under Marital still goes to the story.
+  strip.querySelectorAll('.v').forEach((el) => el.addEventListener('click', (ev) => { if (!ev.target.closest('a')) openEdit(); }));
   // A: a Their story chip under the Marital row — one per partner, named
   // only when there's more than one to tell apart
   if (couples.length) {
@@ -622,7 +650,9 @@ export async function render(root, ctx, personId, tab = 'profile') {
   if (tab !== 'profile') {
     const mod = await TAB_MODULES[tab]();
     // a tab page may hand back an unmount (Review's key handler) — pass it up so the router calls it on leave
-    const unmount = await mod.render(root.querySelector('#tab-body'), ctx, personId);
+    // the Tree tab sets Demographics and Numerology & zodiac beside the tree
+    const tabOpts = tab === 'relations' ? { side: root.querySelector('.zd-two'), sideHome: root.querySelector('#zd-two-home') } : undefined;
+    const unmount = await mod.render(root.querySelector('#tab-body'), ctx, personId, tabOpts);
     ctx.setTitle(person.display_name);
     return typeof unmount === 'function' ? unmount : undefined;
   }
@@ -845,12 +875,10 @@ export async function render(root, ctx, personId, tab = 'profile') {
   // ---- ★ Inspo and traits, from the person's own page (her picks,
   // 2026-10-29: the Inspo board and Patterns sat almost unused, because a
   // person had to be retyped there). Chips toggle; "+" makes a new one.
-  const inspoSlot = root.querySelector('#inspo-slot');
-  root.querySelector('#inspo-btn').addEventListener('click', () => {
-    if (inspoSlot.childElementCount) { inspoSlot.innerHTML = ''; return; }
-    paintInspo();
-  });
+  // (⋯ → Inspo is wired above the tab split, so it works on every tab;
+  // paintInspo is a function declaration, so it is ready there too)
   async function paintInspo() {
+    const inspoSlot = root.querySelector('#inspo-slot');
     const themes = await store.listInspoThemes();
     const inTheme = new Map();
     for (const t of themes) {
@@ -1037,7 +1065,7 @@ export async function render(root, ctx, personId, tab = 'profile') {
       await draftTimelineClaims(store, person.case_id || ctx.caseId, person.id, person.display_name, timeline.events, timeline.facts);
       sessionStorage.setItem('c7-pi-result', `${timeline.events.length} dated event${timeline.events.length === 1 ? '' : 's'} drafted to Review${timeline.facts.length ? `, plus ${timeline.facts.length} undated note${timeline.facts.length === 1 ? '' : 's'}` : ''}. Open the Review tab to accept them.`);
       ctx.closeDrawer();
-      render(root, ctx, personId);
+      render(root, ctx, personId, tab); // stay on Profile: a bare re-render would now pick the Tree
       return;
     }
     const parsed = parseProfileText(text);
@@ -1051,7 +1079,7 @@ export async function render(root, ctx, personId, tab = 'profile') {
     const skipped = parsed.unrecognised.length ? ` Not recognised (left alone): ${parsed.unrecognised.map((u) => `“${u}”`).join(', ')}` : '';
     sessionStorage.setItem('c7-pi-result', `Saved — ${saved}.${skipped}`);
     ctx.closeDrawer(); // the sheet's job is done; the result reads on the page
-    render(root, ctx, personId);
+    render(root, ctx, personId, tab);
   });
   // ---- Look up: one search, then one primary action on the matched
   // record — facts drafted to Review AND family inserted together, since

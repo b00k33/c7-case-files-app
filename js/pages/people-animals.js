@@ -45,7 +45,8 @@ function bornText(p) {
   return d.slice(0, 4) || (p.birth_year_min ? String(p.birth_year_min) : '');
 }
 function yearOf(p) { return p.birth_date ? String(p.birth_date).slice(0, 4) : (p.birth_year_min ? String(p.birth_year_min) : ''); }
-function goToPerson(ctx, p) { markOpened(p.case_id); ctx.setCaseId(p.case_id).then(() => ctx.navigate(`#/subject/${p.id}`)); }
+// "Open profile" and a picture-less tile both mean their Profile; a bare link opens the Tree (v233)
+function goToPerson(ctx, p) { markOpened(p.case_id); ctx.setCaseId(p.case_id).then(() => ctx.navigate(`#/subject/${p.id}/profile`)); }
 
 async function faceSrc(p) { return p.photo_path ? resolveAssetUrl(p.photo_path, 'image/jpeg') : (p.photo_url || null); }
 async function bodySrc(p) { return p.body_photo_path ? resolveAssetUrl(p.body_photo_path, 'image/jpeg') : null; }

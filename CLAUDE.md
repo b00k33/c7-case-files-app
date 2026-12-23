@@ -242,7 +242,8 @@ now. New build entries go in `HISTORY.md`; only a rule that still binds is added
 
 **Where a section above is older than a rule below, the newer rule wins.** Lines above known to be out of date: the
 phone tab order and home page (People is first since v213); "Contradictions" and "Dashboard (old)" were removed
-(v186); Import left the person tabs (v226); the test suite is 51/51, not 44/44.
+(v186); Import left the person tabs (v226); the test suite is 54/54, not 44/44; a person opens on the Tree tab
+(Tree · Profile · Evidence · More), not Profile (v233).
 **Open, her word needed:** "anything visible gets a mock first" (code6 section) against "always push live" and the
 lively pages built without mocks (v205–v211). Until she says, show a mock for a new visible design.
 
@@ -333,6 +334,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Parent/sibling never get a "Met" milestone; the date fills the new person's birth date only if empty. Partner/spouse quick-add creates "Met". (v158, v183)
 - Pictures: paste goes to what is in front of her (open item, else Inbox; Fashion: the active person chip, else untagged). (v85, v167, v219)
 - People › Animals: a body picture is always her own pick (an automatic pick got 3 of 11 wrong); a person is placed only when the birth date settles the animal, the rest sit in "Can't place" with the reason. A box opened from a tile goes on the line under that tile. Her word on the live build: "i like it" (2026-12-06), so keep its shape: one scroll of animal bands, jump pills, one Face | Body switch, boxes under the tapped tile. (v232)
+- A person opens on their family tree (her 8 picks, 2026-12-23): tabs Tree · Profile · Evidence · More; Demographics and Numerology & zodiac in a 260px column LEFT of the tree (under it below 960px); 104px faces (`TREE_BIG`; the Profile widget keeps the `tree.js` defaults); their own family by default (`familyOf`) with a Family | Everyone switch; one "+ Add ▾" menu; Edit, Inspo, Wikidata and the case status in the header's ⋯; no count chips and no Up / Down / Expand all over the tree; Godparents in the tree's own ⋯. Keep this shape. The picked tab is written into the address (a redraw never changes tab); every "Open profile" names `/profile`; a Demographics fact opens Edit in one tap; menus open and close through `wireMenu` (ui.js). (v233)
 - Milestone photos are paste-only (several allowed). The plain event edit form has a pick-a-file Picture box. (v166, v181)
 - Fashion: tab inside each person's file plus the all-people gallery; an unmatched name when retagging leaves it untagged, never creates a person. (v168, v219)
 - Event video is link-only: a direct file URL, never downloaded, no embeds, tap a poster to play. Only `Learn` embeds YouTube/Vimeo. (v187, v196)
@@ -406,7 +408,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - `transform` (hover lift) makes a stacking context that traps menus (`.tile:has(.menu-slot:not(:empty))` z-index); `.menu-slot` stays absolute so grid stretch doesn't deform tiles. (v90, v137)
 - Moving UI into a new container: recheck its stretch, fixed tracks (`minmax`), fixed columns, and column-flex width (`width:100%`); button rows need `.row.wrap`. Verify any cited "working example". (v90, v102, v108, v157)
 - SVG: no CSS animation/transform on an element with its own `transform` attribute (wrap in `<g>`); `pathLength` rescales dashed lines. (v209, v210, v225)
-- Lines drawn between animating elements measure layout offsets, not screen rects; arrival fill `backwards`, not `both`. (v212)
+- Lines drawn between animating elements measure layout offsets, not screen rects; arrival fill `backwards`, not `both`: a held `both` transform also draws a menu under the next card. (v212, v233)
 - Never wait for an image's `load` to un-hide its own container (lazy images never load): `preloadImage()` first. (v85)
 - A time limit must stay on until the slow step ends: `preloadImage` once cleared its limit at `onload`, and `decode()` never settles in a window the browser is not drawing, so a whole list waited forever. (v232)
 - A document listener added in `render()` needs a certain removal on every exit path; only one listener should decide where a paste goes. (v84, v85)
@@ -440,7 +442,8 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Setting `c7-current-case` in localStorage does not switch case; use `ctx.setCaseId`. (v225)
 - The hidden pane freezes animations/lazy images at frame one, never fires `ResizeObserver`, reports a touch pointer, can't fake hover; folder mode and real sync can't be tested. Report these as not seen. (v189, v205–v225)
 - In the hidden pane `img.decode()` never settles and a smooth scroll never moves: for a test, patch `Element.prototype.scrollIntoView` to `behavior: 'auto'` in that tab only, and add a style turning animation off to see the settled page. (v232)
-- `tests/browser-tests.html` (51/51 at `v232`) does not cover case routing or Wikidata modules. (v121, v228, v232)
+- `tests/browser-tests.html` (54/54 at `v233`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
+- Phone checks in the test window: the mobile size also emulates a touch phone, so C7's 44px phone button floor (`max-width: 640px`) applies; compare `document.documentElement.scrollWidth` with `innerWidth` (a wide child widens the whole page and `innerWidth` grows with it). (v233)
 - Interconnected or data-merge changes get an adversarial multi-lens review before push (ask what happens when merged things reference each other). (v86, v112)
 - A failed agent's "not confirmed" is not a refutation; re-check. Re-run coverage searches wider (e.g. `createPerson(` including `store.js`) and grep for reachability after removals. (v87, v89, v186)
 
@@ -458,9 +461,12 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Import tab in a person's More menu (folded into Paste; case-level `#/import` stays for family/series). (v226)
 - Collapsible season cards. (v135)
 - Icon-only nav was deliberately never mocked. (v159)
+- On the tree page: the four count chips, Up 1 / Down 1 / Expand all, the Questions button (Questions stays under the person's More tab), the panel title; on the person header: the "In People" chip and the separate Edit / Inspo / Wikidata buttons (now in ⋯). (v233)
 
-### Open items (at newest entry, `v232`)
+### Open items (at newest entry, `v233`)
 
+- The tree-first page never seen in folder mode, with real sync, with its arrival motion running, or with a mouse hover (tested on a copy in a hidden test window at 1220 and 360 wide). (v233)
+- Two C7 tabs open at once can overwrite each other's saves (each holds its own copy of the database; the last save wins). A check of the file's time before saving is offered, not built. (v233)
 - People › Animals never seen in folder mode, with real sync, or with its motion running (tested on a copy in a hidden test window). (v232)
 - `v189` sync fix never confirmed on her account ("waiting to upload: 471" should drain to 0). (v189)
 - "When I add someone it keeps changing Manuel's name": paused at her "wait for next instruction", unresolved. (v180)

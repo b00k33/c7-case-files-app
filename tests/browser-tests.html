@@ -348,6 +348,44 @@ test('animalGroups: one person on file twice shows once, rows oldest first, can\
   eq(g.placed, 3);
 });
 
+// --- The tree first (2026-12-23): her family by default, bigger faces ---
+const { familyOf, treeSizes } = await import('../js/pages/relations.js');
+test('familyOf: their line up and down, brothers and sisters, partners; never in-laws\' families, cousins or theories', () => {
+  const people = ['GP', 'Pa', 'Ma', 'Me', 'Sis', 'Bro', 'Kid', 'Wife', 'WP', 'Aunt', 'Cousin', 'BIL', 'God', 'Theory'].map((id) => P(id));
+  const rels = [
+    R('1', 'GP', 'Pa', 'parent'), R('2', 'Pa', 'Me', 'parent'), R('3', 'Ma', 'Me', 'parent'), R('4', 'Pa', 'Sis', 'parent'), R('5', 'Ma', 'Sis', 'parent'),
+    R('6', 'Me', 'Kid', 'parent'), R('7', 'Me', 'Wife', 'spouse'), R('8', 'WP', 'Wife', 'parent'), R('9', 'GP', 'Aunt', 'parent'), R('10', 'Aunt', 'Cousin', 'parent'),
+    R('11', 'Sis', 'BIL', 'partner'), R('12', 'Bro', 'Me', 'sibling'), R('13', 'God', 'Me', 'godparent'), { ...R('14', 'Theory', 'Me', 'parent'), theory_id: 't1' },
+  ];
+  const ids = (o) => familyOf(people, rels, 'Me', o).map((p) => p.id).sort();
+  eq(ids(), ['BIL', 'Bro', 'GP', 'Kid', 'Ma', 'Me', 'Pa', 'Sis', 'Wife']);
+  eq(ids({ godparents: true }), ['BIL', 'Bro', 'GP', 'God', 'Kid', 'Ma', 'Me', 'Pa', 'Sis', 'Wife']);
+  eq(familyOf(people, [], 'Me').map((p) => p.id), ['Me']);
+  // a brother linked only as a sibling (how a Wikidata import writes them) still gets the parents
+  eq(familyOf(people, rels, 'Bro').map((p) => p.id).sort(), ['BIL', 'Bro', 'GP', 'Ma', 'Me', 'Pa', 'Sis', 'Wife']);
+  // a parent's own tree: every child (the sibling-only one too), the other parent with no marriage on file, their own sister
+  eq(familyOf(people, rels, 'Pa').map((p) => p.id).sort(), ['Aunt', 'BIL', 'Bro', 'GP', 'Kid', 'Ma', 'Me', 'Pa', 'Sis', 'Wife']);
+});
+test('treeSizes: the big tree is 104px faces with 70px sibling faces; the Profile widget keeps tree.js defaults', () => {
+  const big = treeSizes(), withNumbers = treeSizes({ numbers: true }), small = treeSizes({ compact: true });
+  eq([big.faceH, big.nodeW, big.nodeH, big.mini.face], [104, 150, 164, 70]);
+  eq(withNumbers.nodeH - big.nodeH, 50);
+  eq(small, { nodeH: 112 });
+  eq(layoutTree([P('A')], [], small).mini, { w: 64, h: 66, face: 36 });
+  eq(layoutTree([P('A')], [], big).faceH, 104);
+});
+test('layoutTree: a bigger sibling-block face size reaches the block; the defaults stay for the Profile widget', () => {
+  const kids = ['a', 'b', 'c', 'd'];
+  const people = [P('M', '1900-01-01'), P('F', '1901-01-01'), ...kids.map((k, i) => P(k, `192${i}-01-01`))];
+  const rels = [R('m', 'M', 'F', 'spouse'), ...kids.flatMap((k) => [R('pm' + k, 'M', k, 'parent'), R('pf' + k, 'F', k, 'parent')])];
+  const small = layoutTree(people, rels), big = layoutTree(people, rels, { mini: { w: 96, h: 116, gap: 8, face: 70 } });
+  eq(small.mini, { w: 64, h: 66, face: 36 });
+  eq(big.mini, { w: 96, h: 116, face: 70 });
+  const gs = small.nodes.find((n) => n.group), gb = big.nodes.find((n) => n.group);
+  eq([gs.items[1].x - gs.items[0].x, gb.items[1].x - gb.items[0].x], [70, 104]);
+  eq(gb.w > gs.w && gb.h > gs.h, true);
+});
+
 const pass = results.filter(r => r.pass).length;
 const fail = results.filter(r => !r.pass);
 const lines = results.map(r => (r.pass ? `PASS  ${r.name}` : `FAIL  ${r.name}\n      ${r.error}`));

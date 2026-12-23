@@ -624,3 +624,38 @@ export function watchDateInputs() {
   enhanceDateInputs();
   new MutationObserver(() => enhanceDateInputs()).observe(document.body, { childList: true, subtree: true });
 }
+
+/**
+ * A ▾ or ⋯ menu (the tree page's + Add, the person's ⋯, the tree's ⋯, Their
+ * story ▾). The button opens and closes its list. A tap anywhere else closes
+ * it, even on something that stops its own click (a tree face): the listener
+ * runs in the capture phase. Escape closes it, hands focus back to the button
+ * and stops there, so a full-screen tree stays open. A right-anchored list
+ * that would start past the screen's left edge (its button wrapped to a new
+ * line on a phone) opens to the right instead. Returns close(), for items
+ * that do their job and fold the list away. (2026-12-23)
+ */
+export function wireMenu(btn, list) {
+  const host = btn.parentElement;
+  const onDoc = (ev) => { if (!host.contains(ev.target)) close(); };
+  function close() {
+    list.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', onDoc, true);
+  }
+  btn.addEventListener('click', () => {
+    if (!list.hidden) { close(); return; }
+    list.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    list.style.left = ''; list.style.right = '';
+    if (list.getBoundingClientRect().left < 8) { list.style.left = '0'; list.style.right = 'auto'; }
+    document.addEventListener('click', onDoc, true);
+  });
+  host.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || list.hidden) return;
+    ev.stopPropagation();
+    close();
+    btn.focus();
+  });
+  return close;
+}

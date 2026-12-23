@@ -19,7 +19,10 @@
 
 export const GROUP_MIN = 4;      // fewer plain siblings than this stay as separate faces
 const GROUP_COLS = 4;
-const MINI_W = 64, MINI_H = 66, MINI_GAP = 6, GROUP_PAD = 8, GROUP_LABEL = 16;
+const GROUP_PAD = 8, GROUP_LABEL = 16;
+// a sibling block's small faces; the Relations tree passes bigger ones (her
+// "make images bigger", 2026-12-22), the Profile widget keeps these
+export const MINI = { w: 64, h: 66, gap: 6, face: 36 };
 
 function birthKey(p) {
   if (p.birth_date) { const t = Date.parse(p.birth_date); if (!Number.isNaN(t)) return t; }
@@ -77,13 +80,13 @@ export function assignGenerations(people, rels) {
 }
 
 /** Size of a sibling block holding n faces. */
-export function groupSize(n) {
+export function groupSize(n, m = MINI) {
   const cols = Math.min(GROUP_COLS, n);
   const rows = Math.ceil(n / GROUP_COLS);
   return {
     cols, rows,
-    w: GROUP_PAD * 2 + cols * MINI_W + (cols - 1) * MINI_GAP,
-    h: GROUP_PAD * 2 + GROUP_LABEL + rows * MINI_H + (rows - 1) * MINI_GAP,
+    w: GROUP_PAD * 2 + cols * m.w + (cols - 1) * m.gap,
+    h: GROUP_PAD * 2 + GROUP_LABEL + rows * m.h + (rows - 1) * m.gap,
   };
 }
 
@@ -95,7 +98,7 @@ export function layoutTree(people, rels, opts = {}) {
   const {
     focusId = null, up = Infinity, down = Infinity,
     nodeW = 96, nodeH = 112, faceH = 44, gapX = 12, coupleGap = 22, rowGap = 52,
-    groupMin = GROUP_MIN,
+    groupMin = GROUP_MIN, mini = MINI,
   } = opts;
   const gen = assignGenerations(people, rels);
   const focusGen = focusId && gen.has(focusId) ? gen.get(focusId) : null;
@@ -215,7 +218,7 @@ export function layoutTree(people, rels, opts = {}) {
     for (const [, plain] of plainByPair) {
       if (plain.length < groupMin) continue;
       const members = plain.map((c) => c.members[0]).sort((a, b) => birthKey(a) - birthKey(b));
-      const size = groupSize(members.length);
+      const size = groupSize(members.length, mini);
       const g = { id: `g${groupCount++}`, group: true, members, gen: plain[0].gen, children: [], parentUnit: u, w: size.w, h: size.h, cols: size.cols, rows: size.rows };
       members.forEach((m) => unitOf.set(m.id, g));
       const at = u.children.indexOf(plain[0]);
@@ -260,7 +263,7 @@ export function layoutTree(people, rels, opts = {}) {
     const mx = x + (u.w - mw) / 2;
     u.cx = mx + mw / 2;
     if (u.group) {
-      const items = u.members.map((m, i) => ({ id: m.id, person: m, col: i % GROUP_COLS, row: Math.floor(i / GROUP_COLS), x: GROUP_PAD + (i % GROUP_COLS) * (MINI_W + MINI_GAP), y: GROUP_PAD + GROUP_LABEL + Math.floor(i / GROUP_COLS) * (MINI_H + MINI_GAP) }));
+      const items = u.members.map((m, i) => ({ id: m.id, person: m, col: i % GROUP_COLS, row: Math.floor(i / GROUP_COLS), x: GROUP_PAD + (i % GROUP_COLS) * (mini.w + mini.gap), y: GROUP_PAD + GROUP_LABEL + Math.floor(i / GROUP_COLS) * (mini.h + mini.gap) }));
       const n = { id: u.id, group: true, items, x: mx, y: rowY(u.gen), w: u.w, h: u.h, gen: u.gen, unit: u.id, cols: u.cols, rows: u.rows };
       nodes.push(n); nodeById.set(u.id, n);
       u.members.forEach((m) => nodeById.set(m.id, n));
@@ -404,7 +407,7 @@ export function layoutTree(people, rels, opts = {}) {
     if ('y1' in e) { e.y1 -= yShift; e.y2 -= yShift; }
   }
   const height = nodes.length ? Math.max(...nodes.map((n) => n.y + (n.group ? n.h : nodeH))) : 0;
-  return { nodes, edges, width: Math.max(0, x - gapX * 2), height, hiddenAbove, hiddenBelow, gen, nodeW, nodeH, faceH, mini: { w: MINI_W, h: MINI_H, face: 36 } };
+  return { nodes, edges, width: Math.max(0, x - gapX * 2), height, hiddenAbove, hiddenBelow, gen, nodeW, nodeH, faceH, mini: { w: mini.w, h: mini.h, face: mini.face } };
 }
 
 /** "1946 – 2026", "1946", or "" — from whatever dates the person has. */

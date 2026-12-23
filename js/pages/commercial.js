@@ -185,7 +185,7 @@ export async function render(root, ctx, personId) {
   // ---- releases, read-only context row ----
   const releaseRow = root.querySelector('#release-row');
   if (!releases.length) {
-    releaseRow.appendChild(emptyState({ missing: 'No releases on file yet.', why: 'Pull them from Wikidata with + Works on the Profile tab.', action: 'Go to Profile', onAction: () => ctx.navigate(`#/subject/${person.id}`) }));
+    releaseRow.appendChild(emptyState({ missing: 'No releases on file yet.', why: 'Pull them from Wikidata with + Works on the Profile tab.', action: 'Go to Profile', onAction: () => ctx.navigate(`#/subject/${person.id}/profile`) })); // named: a bare link opens the Tree (v233)
   } else {
     for (const r of releases) {
       const chip = document.createElement('span');

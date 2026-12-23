@@ -468,8 +468,9 @@ it anywhere she hasn't asked for it.
 7b. **Questions & theories (2026-09-03, her ask: "in fiction I have
    questions about the world and research theories I like").** A
    "Questions" tab in the case workspace (and `#/questions` for a family
-   case — the case card's "N open" badge and the family page's Questions
-   button open it). A question is about the world / the case, or about a
+   case — the case card's "N open" badge opens it, and any member's
+   More ▾ › Questions lists the whole case; the family page's own Questions
+   button went with the tree page's trim, v233). A question is about the world / the case, or about a
    person (the profile's Open questions panel lists that person's own,
    with "+ Ask about <name>" adding one in place). Under each question
    sit its theories — each with evidence attached from the case's own
@@ -1494,6 +1495,22 @@ still read cleanly with the bolder sans in place of the serif — if
 anything the stamp's uppercase, wide-letter-spaced brass box looks more
 like an official rubber stamp in a grotesque sans than it did in a serif.
 44/44 in `tests/browser-tests.html`.
+
+## 117. The tree first: a person opens on their family tree (v233, 2026-12-23)
+
+Her ask (2026-12-22, with a screenshot of Elizabeth I's profile): "i want relationship tree to be front and centre and easy to see, make images bigger, its the primary thing i want to see. i feel like alot of the app efatures i dont really use". Mocks of her own Tudors page (the private artifact "C7 tree first"), then 8 popup picks.
+
+- **Opens on the tree.** A person's tabs are Tree · Profile · Evidence · More (`TABS`, subject.js; the route key stays `relations`). A link with no tab opens Tree when the person has a parent, spouse, partner or sibling on file (theory links do not count), otherwise Profile; Profile also while an Add / Paste or the new-person stepper is waiting (`c7-open-add`, `c7-new-person-flow`). A tab named in the link always wins. The tab picked is written into the address (`history.replaceState`), so a redraw after a save (paste, Look up › Use this, a new picture) stays on that tab and keeps its result note. Every "Open profile" (the tree card, a double-click on a face, the Profile's compact Family widget, Commercial's Go to Profile, People › Animals) goes to `#/subject/<id>/profile`.
+- **Slim header.** Face, name, the since pill, the one-line facts and ⋯: Edit, Inspo, Wikidata, the case status, and Move back to Cases for a moved person. Add / Paste sit on the header on the Profile tab only; "N to review" and Their story stay. The "In People" chip is gone. A notes line that is only the automatic `Wikidata https://www.wikidata.org/wiki/Q…` is not shown (the note is kept and stays editable). ⋯ → Inspo opens the theme picker on every tab. The Traits row stays on the Profile tab only, as before (the picked mock has none on the tree page).
+- **Facts on the left** (her pick B). In the Tree view, Demographics and Numerology & zodiac (`.zd-two`) move into a 260px column left of the tree; the tree stays first in reading order. Zodiac map, Lifeline and Family table put them back under the header. Below 960px the column drops under the tree. Every Demographics fact opens Edit in one tap, filled or blank (Edit itself is in ⋯); a Their story chip under Marital still opens the story.
+- **Bigger faces** (her pick: extra large, 104px). `TREE_BIG` in relations.js: node 150 × 164, sibling-block faces 70px through `layoutTree`'s new `mini` option. `tree.js` defaults are unchanged, so the Profile widget keeps its small faces. Fit stops at 1.2×. Numbers on adds 50px per row and the large number icons.
+- **Their family by default** (her pick A). `familyOf()` draws the person, every ancestor and descendant line, their brothers and sisters (linked as siblings, or children of their parents), the other parent of every child drawn (married or not) and the partners of everyone drawn; godparents only with the Godparents switch; theory links never. Someone with no parents on file first takes a sibling's parents, the tree's own rule (a Wikidata family import writes only sibling rows between brothers and sisters). Family | Everyone on the tree bar (`c7-tree-scope`); the count reads "26 of 45" and tapping it shows everyone. The family page (no person) always shows everyone.
+- **A view lasts one visit.** Zodiac map, Lifeline or Family table picked on a person's page stays while she is on that page; the next person opens on the tree. The family page keeps its own remembered view (`c7-rel-view`).
+- **One Add menu** (her pick A). "+ Add ▾": From Wikipedia, Add & link, From People, Link two. Questions lives under the person's More tab.
+- **Menus.** The header ⋯, + Add ▾, the tree's ⋯ and the Their story list share `wireMenu()` (ui.js): any tap outside closes them (caught before the tree can stop it), Escape closes them and puts focus back on the button, and a list that would open past the left edge opens to the right instead. Arrival motion uses fill `backwards`, so no held transform draws a list under the tree on a first visit.
+- **Trimmed** (her pick A). Gone: the four count chips over the tree; Up 1 / Down 1 / Expand all ("+ N above" / "+ N below" stay); the tree panel's title (its box stays, as in the mocks). The Godparents switch moved into the tree's own ⋯.
+- **Phone.** The view switch and + Add share one line; the tree's buttons are 32px (the app's 44px phone floor made them three rows, so no face reached the first screen); the number panels stack below 960px and the life path table scrolls inside its panel (it had made the whole page 430px wide on a 360px phone); the header's buttons sit to the right when they wrap; the Profile widgets' button rows wrap (they had made the page 427px wide).
+- No side stripe on the header card (her no-side-lines rule); the People page's brass arrival edge went with it. The header's new layout rules apply to the person page only (`.subject-layout:not(.zd-rel)`), so Cases, Inbox, Review and Their Story keep theirs.
 
 ## 116. People › Animals — everyone by their Chinese zodiac animal, face or body (v232, 2026-12-06)
 

@@ -1265,6 +1265,9 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .profile-grid .v.empty { color: var(--text-3); }
 .profile-grid .v.missing { color: var(--text-3); cursor: pointer; }
 .profile-grid .v.missing:hover { color: var(--brass); }
+/* a filled Demographics fact opens Edit too (Edit moved into ⋯, 2026-12-23) */
+.profile-grid .v.set { cursor: pointer; }
+.profile-grid .v.set:hover { color: var(--brass); }
 
 /* ------------------------------------------------------- image inbox */
 .dropzone { border: 1px dashed var(--line); border-radius: var(--r-lg); padding: var(--sp-3); text-align: center; font-size: 11px; color: var(--text-3); }
@@ -1759,7 +1762,7 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
    a coloured left edge, squared outlined UPPERCASE buttons with an icon,
    pills for status, tabs with count badges. Teal stays the accent. ==== */
 .subject-layout.zd { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); }
-.zd-head { position: relative; background: var(--ink-2); border-radius: 6px; box-shadow: var(--lift-1); border-left: 6px solid var(--brass); padding: 16px 20px 18px; }
+.zd-head { position: relative; background: var(--ink-2); border-radius: 6px; box-shadow: var(--lift-1); padding: 16px 20px; }
 .zd-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .zd-since { display: inline-flex; align-items: center; gap: 6px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 .zd-status { display: inline-flex; align-items: center; gap: 8px; background: var(--ink-3); border-radius: 999px; padding: 2px 6px 2px 14px; cursor: pointer; transition: box-shadow .2s ease; }
@@ -1843,13 +1846,16 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .zd .story-row { border-left: 5px solid var(--zc-pink); border-radius: 4px; }
 .zd .story-mk i { transition: transform .25s ease; }
 .zd .story-row:hover .story-mk i { transform: scale(1.12); }
-/* the entrance — once per person (zd-enter), never on an in-place re-render */
-.zd-enter .zd-head, .zd-enter .zd-who, .zd-enter .zd-btns, .zd-enter .zd-two { animation: zd-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+/* the entrance — once per person (zd-enter), never on an in-place re-render.
+   Fill `backwards`, never `both` (v233): a finished rise held transform: translateY(0)
+   on the header, buttons and card for good, each a stacking layer, so the + Add and
+   ⋯ lists opened under the tree and the tabs on a person's first visit */
+.zd-enter .zd-head, .zd-enter .zd-who, .zd-enter .zd-btns, .zd-enter .zd-two { animation: zd-rise .45s cubic-bezier(.2,.8,.2,1) backwards; }
 .zd-enter .zd-who { animation-delay: .06s; }
 .zd-enter .zd-btns { animation-delay: .12s; }
 .zd-enter .zd-two { animation-delay: .18s; }
-.zd-enter .zd-card { animation: zd-rise .5s cubic-bezier(.2,.8,.2,1) .2s both; }
-.zd-enter #widget-slots > div:not([hidden]) { animation: zd-rise .5s cubic-bezier(.2,.8,.2,1) .3s both; }
+.zd-enter .zd-card { animation: zd-rise .5s cubic-bezier(.2,.8,.2,1) .2s backwards; }
+.zd-enter #widget-slots > div:not([hidden]) { animation: zd-rise .5s cubic-bezier(.2,.8,.2,1) .3s backwards; }
 .zd-enter #widget-slots > div:nth-child(2) { animation-delay: .38s; }
 .zd-enter #widget-slots > div:nth-child(3) { animation-delay: .46s; }
 .zd-enter #widget-slots > div:nth-child(n+4) { animation-delay: .54s; }
@@ -1857,7 +1863,7 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 @keyframes zd-rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes zd-face-in { from { opacity: 0; transform: scale(.6); } }
 @media (max-width: 720px) {
-  .zd-head { padding: 14px 14px 16px; border-left-width: 5px; }
+  .zd-head { padding: 14px; }
   .zd-two { grid-template-columns: 1fr; }
   .zd-sp { display: none; }
   .zd-btns { gap: 8px; }
@@ -1871,7 +1877,6 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .zd-box .profile-grid .v { font-size: 13px; font-weight: 600; color: var(--text); }
 .zd-box .profile-grid .v.missing { font-weight: 400; color: var(--text-3); }
 /* Their Story in the same Zanda style (2026-10-23) — pink edge, two faces */
-.zd-rel .zd-head { border-left-color: var(--zc-pink); }
 .zd-rel .zd-since { color: var(--zc-pink); }
 .zd-pair { display: flex; flex: none; }
 .zd-pair .avatar.zd-face { text-decoration: none; }
@@ -1906,8 +1911,8 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .zd-enter .zd-stat:nth-child(2) { animation-delay: .06s; }
 .zd-enter .zd-stat:nth-child(3) { animation-delay: .12s; }
 .zd-enter .zd-stat:nth-child(4) { animation-delay: .18s; }
-.zd-enter.zd-treepage > .zd-subbar { animation: zd-rise .4s cubic-bezier(.2,.8,.2,1) both; }
-.zd-enter.zd-treepage > .panel, .zd-enter.zd-treepage > .grid-2 { animation: zd-rise .5s cubic-bezier(.2,.8,.2,1) .15s both; }
+.zd-enter.zd-treepage > .zd-subbar { animation: zd-rise .4s cubic-bezier(.2,.8,.2,1) backwards; }
+.zd-enter.zd-treepage > .panel, .zd-enter.zd-treepage > .zd-tree-row, .zd-enter.zd-treepage > .grid-2 { animation: zd-rise .5s cubic-bezier(.2,.8,.2,1) .15s backwards; }
 .zd-enter.zd-treepage > .grid-2 { animation-delay: .28s; }
 /* the panels on this page get the same title row as the profile's */
 .zd-treepage .panel { border: 1px solid var(--line); border-radius: 6px; background: var(--ink-2); box-shadow: none; transition: box-shadow .25s ease; }
@@ -2067,14 +2072,13 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .dash-waiting .zd-stat:not(.hot) { opacity: .6; }
 .dash-waiting .zd-stat.hot { border-color: color-mix(in srgb, var(--brass) 35%, var(--line)); }
 .dash-waiting .zd-stat.pink.hot { border-color: color-mix(in srgb, var(--zc-pink) 35%, var(--line)); }
-/* arrival: the teal edge draws down, a sheen sweeps the card once, the pills pop */
-.dash-in .zd-head::before { content: ""; position: absolute; left: -6px; top: 0; bottom: 0; width: 6px; background: var(--brass); transform-origin: top; animation: dash-edge .6s cubic-bezier(.2,.8,.2,1) both; }
+/* arrival: a sheen sweeps the card once, the pills pop (the edge that drew down
+   over the left border went with that border, 2026-12-23) */
 .dash-in .zd-head::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--brass) 14%, transparent) 50%, transparent 70%); transform: translateX(-100%); animation: dash-sheen 1.3s ease .35s both; pointer-events: none; }
 .dash-in .dash-waiting .zd-stat { animation: zd-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
 .dash-in .dash-waiting .zd-stat:nth-child(1) { animation-delay: .25s; }
 .dash-in .dash-waiting .zd-stat:nth-child(2) { animation-delay: .33s; }
 .dash-in .dash-waiting .zd-stat:nth-child(3) { animation-delay: .41s; }
-@keyframes dash-edge { from { transform: scaleY(0); } }
 @keyframes dash-sheen { to { transform: translateX(100%); } }
 /* something is waiting: its pill breathes gently every few seconds */
 .dash-waiting .zd-stat.hot .zd-ic { animation: dash-nudge 3.2s ease-in-out 1.2s infinite; }
@@ -2244,8 +2248,8 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
    mouse. Arrival-only motion sits under .zd-enter / .zd-tiles-in so a
    redraw after an edit plays nothing. ==== */
 .zd-people .zd-since b, .zd-people .zd-meta b { font-weight: 700; font-variant-numeric: tabular-nums; }
-/* arrival: the teal edge draws down, a sheen sweeps the header, the facts pop in */
-.zd-enter.zd-people .zd-head::before { content: ""; position: absolute; left: -6px; top: 0; bottom: 0; width: 6px; background: var(--brass); transform-origin: top; animation: dash-edge .6s cubic-bezier(.2,.8,.2,1) both; }
+/* arrival: a sheen sweeps the header, the facts pop in (the teal edge that drew
+   down over the card's left border went with that border, 2026-12-23: no side lines) */
 .zd-enter.zd-people .zd-head::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--brass) 14%, transparent) 50%, transparent 60%) no-repeat; background-size: 300% 100%; animation: pp-sheen 1.3s ease .35s both; pointer-events: none; }
 .zd-enter.zd-people .zd-meta > span { animation: zd-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
 .zd-enter.zd-people .zd-meta > span:nth-child(1) { animation-delay: .2s; }
@@ -2934,4 +2938,92 @@ button.chip:disabled { cursor: default; opacity: .55; }
 @media (prefers-reduced-motion: reduce) {
   .an-pic, .an-pic:hover { transition: none; transform: none; }
   .an-t.fresh .an-pic, .an-in .an-band { animation: none; }
+}
+
+/* ==== The tree first (2026-12-22, her ask: "i want relationship tree to be
+   front and centre and easy to see, make images bigger"): one slim header
+   band (Edit, Inspo, Wikidata and the case status wait in ⋯), the person's
+   facts beside the tree instead of above it, bigger faces and names. No side
+   stripe on the header card (her no-side-lines rule). ==== */
+/* the person page only (.subject-layout without Their Story's .zd-rel): Cases, Inbox,
+   Review and Their Story keep their own headers. The buttons wrap under the name
+   when the row is full (721-900px squeezed the name to nothing), and sit at the
+   right edge, so a ⋯ list never opens off the screen */
+.subject-layout:not(.zd-rel) .zd-who { margin-top: 0; flex-wrap: wrap; row-gap: 10px; }
+.subject-layout:not(.zd-rel) .zd-who .zd-id { flex: 1 1 240px; min-width: 0; }
+.subject-layout:not(.zd-rel) .zd-who .zd-btns { margin-top: 0; margin-left: auto; justify-content: flex-end; }
+.zd-name .zd-since { margin-left: 8px; padding: 2px 10px; font-size: 12px; vertical-align: 3px; }
+.zb-more { width: 36px; padding: 0; font-size: 18px; letter-spacing: 0; }
+.zd-menu-list a, .zd-menu-list button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; background: none; color: var(--text); font: 600 13px var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
+#more-menu a:hover, #add-menu button:hover, #more-menu button:hover, #tree-more-menu button:hover { background: color-mix(in srgb, var(--brass) 8%, var(--ink-2)); color: var(--brass); }
+.zd-menu-list .zd-status { margin-top: 4px; }
+/* her pick 2026-12-23: the facts on the LEFT of the tree (as her own September side rail);
+   the tree stays first in reading order, so a phone shows the tree, then the facts.
+   No entrance here: every tree redraw moves this box back in, which restarted it */
+.zd-tree-row { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+.zd-tree-row > .zd-side { order: -1; }
+.zd-side .zd-two { grid-template-columns: 1fr; gap: 12px; margin-top: 0; animation: none; }
+.tree-wrap.big .tree-node .face { margin-bottom: 6px; }
+.tree-wrap.big .tree-node .face .initials { font-size: 30px; }
+.tree-wrap.big .tree-node .name { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.tree-wrap.big .tree-node .years { font-size: 11.5px; }
+.tree-wrap.big .tree-group .glabel { font-size: 11px; }
+.tree-wrap.big .tree-group .mini .face .initials { font-size: 17px; }
+.tree-wrap.big .tree-group .mini .name { font-size: 12px; }
+.tree-wrap.big .tree-group .mini .years { font-size: 11px; }
+@media (max-width: 960px) {
+  .zd-tree-row { grid-template-columns: minmax(0, 1fr); }
+  .zd-tree-row > .zd-side { order: 0; }
+  .zd-side .zd-two { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .subject-layout:not(.zd-rel) .zd-who { column-gap: 12px; }
+  .subject-layout:not(.zd-rel) .zd-who .zd-id { flex-basis: 160px; }
+  .subject-layout:not(.zd-rel) .avatar.zd-face { width: 56px; height: 56px; }
+  .zd-side .zd-two { grid-template-columns: 1fr; }
+}
+/* the tree's panel: no padding of its own (the tree box inside has it); its border
+   and background stay, as in the mocks she picked from */
+.zd-tree-panel { padding: 0; }
+.tree-wrap.big .tree-bar { margin-bottom: 6px; }
+.tree-bar .zd-menu-list { min-width: 180px; }
+.tree-onoff { margin-left: auto; font: 600 11px var(--font-mono); color: var(--text-3); }
+.tree-onoff.on { color: var(--brass); }
+/* "22 of 45" in Family: a tap shows everyone in the case (a number leads to what it counts) */
+.zd button.tree-count { cursor: pointer; }
+.zd button.tree-count:hover { color: var(--brass); border-color: color-mix(in srgb, var(--brass) 45%, var(--line)); }
+@media (max-width: 720px) {
+  .zd-subbar .zd-seg { max-width: 100%; overflow-x: auto; }
+  .zd-subbar .zd-seg button { flex: none; padding: 0 10px; }
+  .zd-subbar .zd-seg button .zd-ic { display: none; }
+  .tree-wrap.big .tree-bar .tree-count { display: none; }
+  .tree-wrap.big .tree-bar-groups { gap: 6px; }
+}
+@media (max-width: 720px) {
+  .zd-subbar .zd-seg { scrollbar-width: none; }
+  .zd-subbar .zd-seg::-webkit-scrollbar { display: none; }
+}
+/* the number panels under the tree: one column below desktop, and the wide life path
+   table scrolls inside its own panel (a 1fr track grew to the table's width and made
+   the whole phone page 430px wide on a 360px screen) */
+@media (max-width: 960px) {
+  .zd-treepage > .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .zd-treepage #grid-slot { overflow-x: auto; }
+  .zd-treepage > .grid-2 .section-label { white-space: normal; }
+}
+/* phone: the tree reaches the first screen. The view switch and + Add share one row,
+   and the tree's own buttons stay 32px (the 44px phone floor made them three rows) */
+@media (max-width: 720px) {
+  .zd-treepage > .zd-subbar { flex-wrap: nowrap; }
+  .zd-treepage > .zd-subbar .zd-seg { width: auto; flex: 1 1 auto; min-width: 0; }
+  .zd-treepage > .zd-subbar .zd-menu { flex: none; }
+}
+@media (max-width: 640px) {
+  .zd .tree-wrap.big .tree-bar button { min-height: 32px; height: 32px; padding: 0 8px; }
+}
+/* phone, Profile tab: a panel's own buttons (Collect pictures · Add event · Year list,
+   Add & link · From Wikipedia · Full tree) wrap inside their row; they made the
+   page 427px wide on a 360px screen */
+@media (max-width: 720px) {
+  .subject-main .panel > .row.between > .row { flex-wrap: wrap; }
 }

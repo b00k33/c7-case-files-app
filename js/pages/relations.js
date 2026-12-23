@@ -2,7 +2,7 @@ import { lifePath } from '../numerology.js';
 import { signFor, ANIMALS, animalIndex } from '../chinese.js';
 import { sunSign } from '../western.js';
 import { numberIcons, relationGlyph, barRow, emptyState, animalChipHtml, signChipHtml, animalPicHtml, animalLabel, zodiacGroup, signElement, signGlyph } from '../indicators.js';
-import { inlineNote, clearInlineNote, stampMoment, renderUnplacedPicker, twoTapConfirm, zdIcon, countUp } from '../ui.js';
+import { inlineNote, clearInlineNote, stampMoment, renderUnplacedPicker, twoTapConfirm, zdIcon, countUp, wireMenu } from '../ui.js';
 import { searchPeople, addPeopleFromWikidata, fillFromWikidata, insertFamily } from '../lookup.js';
 import { parseDate } from '../profile-parse.js';
 import { resolveAssetUrl, preloadImage } from '../assets.js';
@@ -22,6 +22,18 @@ const NUMBERS_KEY = 'c7-tree-numbers'; // '1' shows number · animal · sign und
 const FIT_KEY = 'c7-tree-fit';         // '0' turns "Fit" off (on by default: she wants the whole tree)
 const GRID_SORT_KEY = 'c7-grid-sort';  // 'name' (default) | 'animal' | 'trine' | 'sun' | 'element'
 const GOD_KEY = 'c7-tree-god';         // '1' draws the godparent curves and tags (off by default — her call, 2026-09-03: they were most of the clutter)
+const SCOPE_KEY = 'c7-tree-scope';     // 'all' shows everyone in the case around the person; default 'family': their own family only
+// her ask, 2026-12-22 ("make images bigger, its the primary thing i want to
+// see"): the tree's own sizes. Her pick 2026-12-23: extra large, 104px faces
+// (B of three sizes). The Profile page's compact widget keeps the small ones
+// (tree.js defaults). A couple's two faces stay ~72px apart so the
+// "♥ 1533" pill still sits between them.
+const TREE_BIG = { nodeW: 150, faceH: 104, nodeH: 164, gapX: 14, coupleGap: 26, rowGap: 48, mini: { w: 96, h: 116, gap: 8, face: 70 } };
+const NUMBERS_EXTRA = 50; // the number · animal · sign row and "day N" under each face
+/** The tree's sizes: the Profile widget (compact) keeps tree.js's small defaults; every other tree is TREE_BIG. */
+export function treeSizes({ compact = false, numbers = false } = {}) {
+  return compact ? { nodeH: 112 } : { ...TREE_BIG, nodeH: TREE_BIG.nodeH + (numbers ? NUMBERS_EXTRA : 0) };
+}
 
 // presentation order for the grid's groups: the zodiac cycle, the wheel, and her colour code
 const SIGN_ORDER = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
@@ -42,20 +54,68 @@ const WESTERN_ELEMENTS = [
 const treeState = { up: 1, down: 1, scale: 1 };
 let treePageLast = null; // the page rises in once per case/person, not on every redraw
 let treeViewLast = null; // the view last drawn, so only a real switch of view plays its arrival
+// the view she picked on a person's page, for this visit only: any change of
+// address (another page, another tab, another person) starts again on the tree
+let personView = null;
+if (typeof window !== 'undefined') window.addEventListener('hashchange', () => { personView = null; });
 const calmMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Fit never shrinks below four-fifths — names stay readable on the phone;
 // a wider tree scrolls sideways instead (her pick, 2026-09-03: "stop
 // shrinking at a readable size")
 const MIN_FIT = 0.8;
+// a small family is drawn a little larger to fill its box (2026-12-22:
+// "easy to see"), never past this
+const MAX_FIT = 1.2;
 const ZOOM_MIN = 0.4, ZOOM_MAX = 1.6, ZOOM_STEP = 0.15;
+
+/**
+ * The person's own family (2026-12-22): their blood line up and down, their
+ * brothers and sisters (half ones too, through a shared parent), and every
+ * partner of anyone kept, so a parent's other marriages still show. Cousins,
+ * aunts and in-laws' families wait behind "Everyone". Godparent links come
+ * along only when the Godparents switch is on (otherwise they'd float, unlinked).
+ */
+export function familyOf(people, rels, focusId, { godparents = false } = {}) {
+  const add = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  const up = new Map(), down = new Map(), mates = new Map(), sibs = new Map(), gods = new Map();
+  for (const r of rels) {
+    if (r.theory_id) continue;
+    if (r.kind === 'parent') { add(up, r.b_id, r.a_id); add(down, r.a_id, r.b_id); }
+    else if (r.kind === 'spouse' || r.kind === 'partner') { add(mates, r.a_id, r.b_id); add(mates, r.b_id, r.a_id); }
+    else if (r.kind === 'sibling') { add(sibs, r.a_id, r.b_id); add(sibs, r.b_id, r.a_id); }
+    else if (r.kind === 'godparent') { add(gods, r.a_id, r.b_id); add(gods, r.b_id, r.a_id); }
+  }
+  // the tree's own implied rule (tree.js layoutTree): someone with no parents
+  // on file hangs under a sibling's parents. A Wikidata family import writes
+  // only "sibling" rows for brothers and sisters, so without this a sister
+  // opened on her own tree lost both parents (review, 2026-12-23)
+  for (const [id, ss] of sibs) {
+    if ((up.get(id) || []).length) continue;
+    const via = ss.find((s) => (up.get(s) || []).length);
+    if (via) for (const p of up.get(via)) { add(up, id, p); add(down, p, id); }
+  }
+  const keep = new Set([focusId]);
+  const walk = (map) => { const q = [focusId]; while (q.length) for (const n of map.get(q.shift()) || []) if (!keep.has(n)) { keep.add(n); q.push(n); } };
+  walk(up); walk(down);
+  for (const s of sibs.get(focusId) || []) keep.add(s);
+  for (const p of up.get(focusId) || []) for (const c of down.get(p) || []) keep.add(c);
+  // a kept child's other parent stands beside the one already kept, married
+  // or not (the tree pairs two parents of one child the same way)
+  for (const id of [...keep]) { const ps = up.get(id) || []; if (ps.some((p) => keep.has(p))) ps.forEach((p) => keep.add(p)); }
+  for (const id of [...keep]) for (const m of mates.get(id) || []) keep.add(m);
+  if (godparents) for (const g of gods.get(focusId) || []) keep.add(g);
+  return people.filter((p) => keep.has(p.id));
+}
 
 /**
  * render(root, ctx, focusId?) — on a profile's Relations tab the person is
  * the focus (their row ± 1 generation to start); on the family overview
  * there is no focus and the whole tree shows, oldest generation on top.
  */
-export async function render(root, ctx, focusId = null) {
+export async function render(root, ctx, focusId = null, opts = {}) {
   const { store } = ctx;
+  // the router passes a 4th path part here; only a profile hands over an object
+  if (!opts || typeof opts !== 'object') opts = {};
   if (!ctx.caseId) {
     root.innerHTML = '';
     root.appendChild(emptyState({ missing: 'No case open.', why: 'Pick a case from the Cases page first.', action: 'Go to Cases', onAction: () => ctx.navigate('#/cases') }));
@@ -63,7 +123,10 @@ export async function render(root, ctx, focusId = null) {
   }
   const focus = focusId && typeof focusId === 'string' ? focusId : null;
   const [allPeople, allRels] = await Promise.all([store.listPeople(ctx.caseId), store.listRelationships(ctx.caseId)]);
-  const savedView = localStorage.getItem(VIEW_KEY);
+  // a person's page opens on the tree (her pick, 2026-12-23); a view she
+  // switches to there lasts for that visit. The family page keeps its own
+  // remembered view, which a person's page no longer reads.
+  const savedView = focus ? personView : localStorage.getItem(VIEW_KEY);
   const view = savedView === 'map' || savedView === 'lifeline' || (savedView === 'table' && focus) ? savedView : 'tree';
 
   const people = allPeople;
@@ -75,10 +138,13 @@ export async function render(root, ctx, focusId = null) {
   // every view inside one titled panel. `.zd` here too, so the page matches
   // whether it's opened inside a profile or on its own.
   const couples = rels.filter((r) => (r.kind === 'spouse' || r.kind === 'partner') && !r.theory_id).length;
-  const kids = rels.filter((r) => r.kind === 'parent').length;
   const VIEW_TITLE = { tree: 'Family tree', map: 'Zodiac map', lifeline: 'Every couple’s story', table: 'Family table' };
   const enter = treePageLast !== `${ctx.caseId}:${focus}`;
   treePageLast = `${ctx.caseId}:${focus}`;
+  // a redraw of the same tree (zoom, Fit, Numbers, a table edit) is not an
+  // arrival: drop the person page's own arrival class too, or the number
+  // panels and the facts card play their entrance again (review, 2026-12-23)
+  if (!enter) root.closest('.subject-layout')?.classList.remove('zd-enter');
   // lively page (her ask, 2026-10-24: "make the family tree page more lively
   // with animations"): a view's own arrival (zodiac map, lifeline, the number
   // panels) plays when the page is new or she switched view, never on a zoom
@@ -95,22 +161,24 @@ export async function render(root, ctx, focusId = null) {
           ${focus ? `<button class="${view === 'table' ? 'active' : ''}" data-view="table" title="This person's family, one row each — fix a wrong parent/child or add a link without the tree">${zdIcon('list')}Family table</button>` : ''}
         </div>
         <span class="zd-sp"></span>
-        <button class="btn btn-primary btn-sm" id="add-wiki-btn" title="Search Wikipedia, tick who to add — their family comes with them">${zdIcon('plus')}From Wikipedia</button>
-        <span class="row wrap" id="add-more-slot" style="gap:8px"></span>
-        <button class="btn btn-ghost btn-sm" id="questions-btn" title="The case's questions and the theories answering them">${zdIcon('check')}Questions</button>
+        <span class="zd-menu">
+          <button type="button" class="btn btn-primary btn-sm" id="add-menu-btn" aria-expanded="false" aria-haspopup="true" title="Add people to this family">${zdIcon('plus')}Add <span class="zb-car">▾</span></button>
+          <span class="zd-menu-list" id="add-menu" hidden>
+            <button type="button" id="add-wiki-btn" title="Search Wikipedia, tick who to add — their family comes with them">From Wikipedia</button>
+            <button type="button" id="add-quick-btn" title="One drawer: name them, how they connect, and when — saved together">Add &amp; link</button>
+            <button type="button" id="add-type-btn" title="Someone already in People">From People</button>
+            <button type="button" id="add-rel-btn" title="Join two people already here">Link two</button>
+          </span>
+        </span>
       </div>
-      <div class="zd-stats">
-        <span class="zd-stat">${zdIcon('user')}<b data-count="${allPeople.length}">${allPeople.length}</b> people</span>
-        <span class="zd-stat">${zdIcon('tree')}<b data-count="${rels.length}">${rels.length}</b> relationships</span>
-        <span class="zd-stat pink">${zdIcon('heart')}<b data-count="${couples}">${couples}</b> couple${couples === 1 ? '' : 's'}</span>
-        <span class="zd-stat">${zdIcon('list')}<b data-count="${kids}">${kids}</b> parent–child link${kids === 1 ? '' : 's'}</span>
-      </div>
-      <div class="panel zd-view-panel">
-        <div class="row between wrap" style="gap:8px">
+      ${view === 'tree' && opts.side ? '<div class="zd-tree-row">' : ''}
+      <div class="panel zd-view-panel${view === 'tree' ? ' zd-tree-panel' : ''}">
+        ${view === 'tree' ? '' : `<div class="row between wrap" style="gap:8px">
           <span class="section-label">${VIEW_TITLE[view]}</span>
-        </div>
+        </div>`}
         <div id="map-slot" class="zd-view-body"></div>
       </div>
+      ${view === 'tree' && opts.side ? '<aside class="zd-side" id="zd-side"></aside></div>' : ''}
       <div class="grid-2">
         <div class="panel">
           <div class="row between wrap" style="gap:8px">
@@ -130,28 +198,28 @@ export async function render(root, ctx, focusId = null) {
   `;
 
   const pageEl = root.querySelector('.zd-treepage');
-  if (enter) countUp(pageEl.querySelector('.zd-stats'));
+  // the person's facts beside the tree (2026-12-22, the tree takes the middle):
+  // Demographics and Numerology & zodiac stay on screen, never behind a toggle
+  // (v157). The other views give them back to the header.
+  if (opts.side) (root.querySelector('#zd-side') || opts.sideHome)?.appendChild(opts.side);
   // arrival-only: off again once it has played, so a later redraw inside the
   // same view (the zodiac map's clash lines re-draw on a resize) plays nothing
   if (fresh) setTimeout(() => pageEl.classList.remove('zd-fresh'), 2600);
-  root.querySelector('#add-wiki-btn').addEventListener('click', () => ctx.openDrawer((body) => renderAddPerson(body, ctx, 'lookup')));
-  root.querySelector('#questions-btn').addEventListener('click', () => ctx.navigate('#/questions'));
-  // the fast path is Wikipedia, full stop (her ask, 2026-09-14: "i only add
-  // from wiki") — picking someone already in People and hand-linking two
-  // people still work, just as small text, not buttons competing for the
-  // same attention
-  const addMoreSlot = root.querySelector('#add-more-slot');
-  addMoreSlot.innerHTML = `<button class="btn btn-ghost btn-sm" id="add-quick-btn" title="One drawer: name them, how they connect, and when — saved together">${zdIcon('plus')}Add &amp; link</button><button class="btn btn-ghost btn-sm" id="add-type-btn" title="Someone already in People">${zdIcon('user')}From People</button><button class="btn btn-ghost btn-sm" id="add-rel-btn" title="Join two people already here">${zdIcon('heart')}Link two</button>`; // chips, not text links (2026-10-23 Zanda redesign)
-  // her ask, 2026-09-28 ("make it easier to add family... progressive
-  // animated process" — a real relative landed backwards on the tree from
-  // this exact button's plain "parent" option): the same upgrade as
-  // Profile's own "+ add & link". `defaultWithId: focus` starts "With" on
-  // whoever's tree she's actually looking at, instead of an arbitrary
-  // case-name anchor she might not notice needs changing.
-  addMoreSlot.querySelector('#add-quick-btn').addEventListener('click', () => ctx.openDrawer((body) => renderAddFamilyMember(body, ctx, allPeople, { defaultWithId: focus })));
-  addMoreSlot.querySelector('#add-type-btn').addEventListener('click', () => ctx.openDrawer((body) => renderAddPerson(body, ctx, 'pick')));
-  addMoreSlot.querySelector('#add-rel-btn').addEventListener('click', () => ctx.openDrawer((body) => renderAddRel(body, ctx, allPeople)));
-  root.querySelectorAll('#rel-view button').forEach((b) => b.addEventListener('click', () => { localStorage.setItem(VIEW_KEY, b.dataset.view); render(root, ctx, focus); }));
+  // one Add button with its four ways in (2026-12-22, the tree first: four
+  // buttons and a row of count pills sat between her and the tree). From
+  // Wikipedia stays first — her fast path (2026-09-14: "i only add from wiki").
+  const closeAdd = wireMenu(root.querySelector('#add-menu-btn'), root.querySelector('#add-menu'));
+  const fromMenu = (id, open) => root.querySelector(id).addEventListener('click', () => { closeAdd(); ctx.openDrawer(open); });
+  fromMenu('#add-wiki-btn', (body) => renderAddPerson(body, ctx, 'lookup'));
+  // `defaultWithId: focus` starts "With" on whoever's tree she's looking at
+  // (2026-09-28: a relative landed backwards from a plain "parent" option)
+  fromMenu('#add-quick-btn', (body) => renderAddFamilyMember(body, ctx, allPeople, { defaultWithId: focus }));
+  fromMenu('#add-type-btn', (body) => renderAddPerson(body, ctx, 'pick'));
+  fromMenu('#add-rel-btn', (body) => renderAddRel(body, ctx, allPeople));
+  root.querySelectorAll('#rel-view button').forEach((b) => b.addEventListener('click', () => {
+    if (focus) personView = b.dataset.view; else localStorage.setItem(VIEW_KEY, b.dataset.view);
+    render(root, ctx, focus, opts);
+  }));
 
   const mapSlot = root.querySelector('#map-slot');
   if (!people.length) {
@@ -161,9 +229,9 @@ export async function render(root, ctx, focusId = null) {
   } else if (view === 'lifeline') {
     await renderRelationshipsLifeline(mapSlot, ctx, people, rels);
   } else if (view === 'table') {
-    await renderFamilyTable(mapSlot, ctx, people, rels, focus, () => render(root, ctx, focus));
+    await renderFamilyTable(mapSlot, ctx, people, rels, focus, () => render(root, ctx, focus, opts));
   } else {
-    await renderTree(mapSlot, ctx, people, rels, focus, () => render(root, ctx, focus));
+    await renderTree(mapSlot, ctx, people, rels, focus, () => render(root, ctx, focus, opts));
   }
 
   renderNumberPanels(root, people);
@@ -216,13 +284,16 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
   const fit = compact ? true : localStorage.getItem(FIT_KEY) !== '0';
   const up = compact ? 1 : (focus ? ts.up : Infinity);
   const down = compact ? 1 : (focus ? ts.down : Infinity);
-  const L = layoutTree(people, rels, { focusId: focus, up, down, nodeH: numbers ? 142 : 112 });
+  // whose tree: the person's own family (default), or everyone in the case around them
+  const everyone = compact || !focus || localStorage.getItem(SCOPE_KEY) === 'all';
+  const drawn = everyone ? people : familyOf(people, rels, focus, { godparents });
+  const L = layoutTree(drawn, rels, { focusId: focus, up, down, ...treeSizes({ compact, numbers }) });
   const shownGens = new Set(L.nodes.map((n) => n.gen)).size;
   // a sibling block is one node but many people — the count must say people
   const shownCount = L.nodes.reduce((n, x) => n + (x.group ? x.items.length : 1), 0);
 
   const wrap = document.createElement('div');
-  wrap.className = compact ? 'tree-wrap compact' : 'tree-wrap';
+  wrap.className = compact ? 'tree-wrap compact' : 'tree-wrap big';
   wrap.innerHTML = compact ? `
     <div class="row between" style="gap:8px;margin-bottom:6px">
       <span class="mono" style="font-size:11px;color:var(--text-3)">${shownCount} of ${people.length} shown</span>
@@ -231,15 +302,16 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
     <div class="tree-scroll"><div class="tree-scale"><div class="tree" style="width:${L.width}px;height:${L.height}px"></div></div></div>
   ` : `
     <div class="tree-bar">
-      <span class="tree-count mono">${shownCount} of ${people.length} shown · ${shownGens} generation${shownGens === 1 ? '' : 's'}</span>
+      ${focus && !everyone
+        ? `<button type="button" class="tree-count mono" id="tree-count-all" title="${shownGens} generation${shownGens === 1 ? '' : 's'} shown · everyone in this case">${shownCount} of ${people.length}</button>`
+        : `<span class="tree-count mono" title="${shownGens} generation${shownGens === 1 ? '' : 's'} shown">${shownCount} of ${people.length}</span>`}
       <div class="tree-bar-groups">
-        ${focus ? `<span class="tree-grp" title="How far the tree opens either side of this person">
-          <button id="tree-up" ${L.hiddenAbove ? '' : 'disabled'}>Up 1</button>
-          <button id="tree-down" ${L.hiddenBelow ? '' : 'disabled'}>Down 1</button>
-          <button id="tree-all" ${L.hiddenAbove || L.hiddenBelow ? '' : 'disabled'}>Expand all</button>
+        ${L.hiddenAbove ? `<button class="tree-switch" id="tree-more-up" title="Open one more generation above">+ ${L.hiddenAbove} above</button>` : ''}
+        ${focus ? `<span class="tree-grp" role="group" aria-label="Whose tree">
+          <button id="tree-scope-family" class="${everyone ? '' : 'active'}" aria-pressed="${!everyone}" title="Parents, brothers and sisters, partners, children and their lines">Family</button>
+          <button id="tree-scope-all" class="${everyone ? 'active' : ''}" aria-pressed="${everyone}" title="Everyone in this case, around this person">Everyone</button>
         </span>` : ''}
         <button class="tree-switch ${numbers ? 'on' : ''}" id="tree-numbers" aria-pressed="${numbers}" title="Number, animal and sign under each face">Numbers</button>
-        <button class="tree-switch ${godparents ? 'on' : ''}" id="tree-god" aria-pressed="${godparents}" title="Godparent links — the dotted curves and the godchild/godparent tags">Godparents</button>
         <span class="tree-grp">
           <button id="tree-fit" class="${fit ? 'active' : ''}" title="Shrink the tree to fit this box">Fit</button>
           <button id="tree-zoom-out" title="Zoom out (or Ctrl + scroll)">−</button>
@@ -248,9 +320,14 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
         ${full
           ? '<button class="tree-switch" id="tree-close">✕ Close</button>'
           : '<button class="tree-switch" id="tree-expand" title="The tree on the whole screen">Expand ⤢</button>'}
+        <span class="zd-menu">
+          <button type="button" class="tree-switch tree-more-btn" id="tree-more-btn" aria-label="More tree options" aria-expanded="false" aria-haspopup="true">⋯</button>
+          <span class="zd-menu-list" id="tree-more-menu" hidden>
+            <button type="button" id="tree-god" aria-pressed="${godparents}" title="Godparent links — the dotted curves and the godchild/godparent tags">Godparents <span class="tree-onoff${godparents ? ' on' : ''}">${godparents ? 'on' : 'off'}</span></button>
+          </span>
+        </span>
       </div>
     </div>
-    ${L.hiddenAbove ? `<button class="tree-more" id="tree-more-up">+ ${L.hiddenAbove} above</button>` : ''}
     <div class="tree-scroll"><div class="tree-scale"><div class="tree" style="width:${L.width}px;height:${L.height}px"></div></div></div>
     ${L.hiddenBelow ? `<button class="tree-more" id="tree-more-down">+ ${L.hiddenBelow} below</button>` : ''}
   `;
@@ -265,7 +342,9 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
   const openProfile = (id) => {
     if (scrollBox.dataset.dragged) return;
     if (full && opts.onClose) opts.onClose({ skipRerender: true });
-    ctx.navigate(`#/subject/${id}`);
+    // named: a bare person link opens their Tree now (v233), and on the
+    // person's own tree that was the same page, so nothing happened
+    ctx.navigate(`#/subject/${id}/profile`);
   };
 
   const tree = wrap.querySelector('.tree');
@@ -384,7 +463,7 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
             tip?.remove();
             tip = document.createElement('div');
             tip.className = 'tree-story-tip';
-            tip.style.left = `${mx}px`; tip.style.top = `${lineY + 58}px`; // below the names and years under the two faces
+            tip.style.left = `${mx}px`; tip.style.top = `${lineY + L.faceH / 2 + (compact ? 36 : 56)}px`; // below the names and years under the two faces
             tip.innerHTML = '<b>Their story</b> · tap to open';
             tree.appendChild(tip);
             const evs = await ctx.store.listEventsForRelationship(rel.id);
@@ -511,13 +590,13 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
         const p = it.person;
         const m = document.createElement('div');
         m.className = 'mini';
-        m.style.left = `${it.x}px`; m.style.top = `${it.y}px`;
+        m.style.left = `${it.x}px`; m.style.top = `${it.y}px`; m.style.width = `${L.mini.w}px`;
         const years = yearsText(p);
         // the number is never omitted for a missing date — hollow dash, always (STYLE §5)
         const lp = numbers ? lifePath(exactBirth(p)) : null;
         const day = numbers ? dayBornOf(p) : null;
-        m.innerHTML = `<div class="face" style="width:${L.mini.face}px;height:${L.mini.face}px"><span class="initials">${initials(p.display_name)}</span></div>
-          <div class="name">${p.display_name.split(' ')[0]}${lp ? ` <span class="lp${lp.ok ? '' : ' unknown'}" title="${lp.ok ? 'Life path ' + lp.value : 'Life path — needs a full birth date'}">${lp.ok ? lp.value + (lp.master ? '★' : '') : '—'}</span>` : ''}</div>
+        m.innerHTML = `<div class="face" style="width:${L.mini.face}px;height:${L.mini.face}px"><span class="initials">${esc(initials(p.display_name))}</span></div>
+          <div class="name">${esc(p.display_name.split(' ')[0])}${lp ? ` <span class="lp${lp.ok ? '' : ' unknown'}" title="${lp.ok ? 'Life path ' + lp.value : 'Life path — needs a full birth date'}">${lp.ok ? lp.value + (lp.master ? '★' : '') : '—'}</span>` : ''}</div>
           ${years ? `<div class="years">${years.slice(0, 4)}${day ? ` · day ${day}` : ''}</div>` : (day ? `<div class="years">day ${day}</div>` : '')}`;
         m.title = `${p.display_name}${years ? ' · ' + years : ''} — open profile`;
         m.dataset.id = p.id;
@@ -537,13 +616,13 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
     el.style.width = `${L.nodeW}px`;
     const years = yearsText(p);
     el.innerHTML = `
-      <div class="face" style="width:${L.faceH}px;height:${L.faceH}px"><span class="initials">${initials(p.display_name)}</span></div>
-      <div class="name">${p.display_name}</div>
-      ${years ? `<div class="years">${years}</div>` : ''}
-      ${godparents && godTag.has(p.id) ? `<div class="tag">${godTag.get(p.id)}</div>` : ''}
+      <div class="face" style="width:${L.faceH}px;height:${L.faceH}px"><span class="initials">${esc(initials(p.display_name))}</span></div>
+      <div class="name">${esc(p.display_name)}</div>
+      ${years ? `<div class="years">${esc(years)}</div>` : ''}
+      ${godparents && godTag.has(p.id) ? `<div class="tag">${esc(godTag.get(p.id))}</div>` : ''}
     `;
     if (numbers) {
-      const icons = numberIcons(numbersFor(p));
+      const icons = numberIcons(numbersFor(p), { size: compact ? 'sm' : 'lg' }); // the big tree's faces get the big icons
       icons.style.justifyContent = 'center';
       icons.style.marginTop = '4px';
       el.appendChild(icons);
@@ -719,7 +798,7 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
   // ---- scale: Fit, or the hand-set zoom ----
   const applyScale = () => {
     const boxW = scrollBox.clientWidth || L.width;
-    const s = fit ? Math.max(MIN_FIT, Math.min(1, boxW / (L.width || 1))) : ts.scale;
+    const s = fit ? Math.max(MIN_FIT, Math.min(compact ? 1 : MAX_FIT, boxW / (L.width || 1))) : ts.scale;
     tree.style.transform = `scale(${s})`;
     scaleBox.style.width = `${Math.round(L.width * s)}px`;
     scaleBox.style.height = `${Math.round(L.height * s)}px`;
@@ -766,9 +845,13 @@ export async function renderTree(slot, ctx, people, rels, focus, rerender, opts 
   scrollBox.addEventListener('pointerleave', endDrag);
 
   // ---- controls ----
-  wrap.querySelector('#tree-up')?.addEventListener('click', () => { ts.up += 1; rerender(); });
-  wrap.querySelector('#tree-down')?.addEventListener('click', () => { ts.down += 1; rerender(); });
-  wrap.querySelector('#tree-all')?.addEventListener('click', () => { ts.up = 99; ts.down = 99; rerender(); });
+  // ⋯ on the tree's own bar: the switches she rarely touches (Godparents, off by default since 2026-09-03)
+  const treeMoreBtn = wrap.querySelector('#tree-more-btn');
+  if (treeMoreBtn) wireMenu(treeMoreBtn, wrap.querySelector('#tree-more-menu'));
+  const setScope = (v) => { localStorage.setItem(SCOPE_KEY, v); rerender(); };
+  wrap.querySelector('#tree-scope-family')?.addEventListener('click', () => { if (everyone) setScope('family'); });
+  wrap.querySelector('#tree-scope-all')?.addEventListener('click', () => { if (!everyone) setScope('all'); });
+  wrap.querySelector('#tree-count-all')?.addEventListener('click', () => setScope('all'));
   wrap.querySelector('#tree-more-up')?.addEventListener('click', () => { ts.up += 1; rerender(); });
   wrap.querySelector('#tree-more-down')?.addEventListener('click', () => { ts.down += 1; rerender(); });
   wrap.querySelector('#tree-numbers')?.addEventListener('click', () => { localStorage.setItem(NUMBERS_KEY, numbers ? '0' : '1'); rerender(); });
