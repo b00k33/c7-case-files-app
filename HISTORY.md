@@ -3315,3 +3315,12 @@ two things being merged already reference each other** — that's the shape
 this blocker took, and it won't be the last data-merge feature to need the
 question asked.
 
+
+## v238 (2026-12-31): Sheet gets the screen, unused pages hidden
+Her words: "maximise excel sheet space and remove excess of features". Built from her 12/30 ticks (uses People, Cases,
+Patterns, Find photos, Fashion). Top bar: Review, Inbox, My Shelf, Inspo, Learn, Fun & Zodiac hidden behind a "More ▾"
+link (`.nav-extra`, `localStorage c7-nav-all`; opening one by link shows them); nothing deleted, routes and code stay.
+People: the Animals tab is hidden (`SHOW_ANIMALS_TAB = false` in people.js brings it back); on the Sheet tab the header
+card shrinks to one slim row of buttons and the page title bar is hidden (desktop), so the table starts at 214px and
+36 rows fit with no page scroll at 1220x900. Phone: only the header shrinks (table starts 458px down), no sideways
+overflow. Phone bottom tab bar untouched. Tests 67/67.

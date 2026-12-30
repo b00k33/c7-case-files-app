@@ -424,7 +424,10 @@ export async function render(root, ctx) {
   ].map(([k, l, fn]) => ({ k, l, fn, n: sorted.filter(fn).length })).filter((f) => f.k === 'all' || f.n);
   // People › Animals (her ask, 2026-12-06): everyone by their Chinese zodiac
   // animal, Rat to Pig, men and women — its own view, not a filter of the tiles
-  const animalsN = animalsCount(people);
+  // 2026-12-31 her "remove excess of features" (Animals not ticked on 12/30): the
+  // tab is hidden, the view and its code stay (SHOW_ANIMALS_TAB = one word to bring it back)
+  const SHOW_ANIMALS_TAB = false;
+  const animalsN = SHOW_ANIMALS_TAB ? animalsCount(people) : 0;
   if (animalsN) FILTERS.push({ k: 'animals', l: 'Animals', fn: () => false, n: animalsN });
   let filter = 'sheet';
   try { filter = localStorage.getItem(FILTER_KEY) || 'sheet'; } catch { /* private window */ }
@@ -432,6 +435,8 @@ export async function render(root, ctx) {
   const tabs = root.querySelector('#people-filter');
   const paint = async (animate) => {
     tabs.innerHTML = FILTERS.map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter ? 'active' : ''}">${f.l} <span class="zd-cnt${f.k === 'dups' ? ' pink' : ''}">${f.n}</span></a>`).join('');
+    // the Sheet gets the whole screen: the big header card shrinks to one slim row
+    root.querySelector('.zd-people').classList.toggle('zd-sheetmode', filter === 'sheet');
     if (filter === 'animals') { await renderAnimals(body, ctx, { animate }); return; }
     if (filter === 'sheet') { renderSheet(body, sorted, { onOpen: (p) => goToPerson(ctx, p) }); return; }
     const shown = sorted.filter(FILTERS.find((f) => f.k === filter).fn);

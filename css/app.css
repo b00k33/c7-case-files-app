@@ -3096,3 +3096,22 @@ button.chip:disabled { cursor: default; opacity: .55; }
 col.sh-name { width: 225px; } col.sh-d, col.sh-m, col.sh-y { width: 22px; }
 col.sh-t { width: 46px; } col.sh-lp { width: 66px; } col.sh-e { width: 58px; } col.sh-c { width: 68px; } col.sh-h { width: 92px; }
 @media (max-width: 640px) { col.sh-name { width: 130px; } .sh-table { min-width: 880px; } }
+
+/* 2026-12-31 her "remove excess of features": unused top-bar pages hidden behind "More" */
+body:not(.nav-all) #top-nav .nav-extra { display: none; }
+#top-nav .nav-more { opacity: .6; }
+body.nav-all #top-nav .nav-more .label::after { content: ""; }
+
+/* the Sheet gets the screen: no title card, just one slim row of buttons */
+.zd-people.zd-sheetmode { gap: 6px; }
+.zd-sheetmode > .zd-head { padding: 6px 10px; box-shadow: none; background: transparent; }
+.zd-sheetmode > .zd-head .zd-top, .zd-sheetmode > .zd-head .zd-who { display: none; }
+.zd-sheetmode > .zd-head .zd-btns { margin: 0; }
+.zd-sheetmode .zd-people-body { padding: 6px 10px 10px; }
+.zd-sheetmode .zd-tabs { padding-top: 0; }
+/* Sheet: the page title bar goes too (the sync chip is on every other page), so the table starts near the top */
+@media (min-width: 641px) {
+  body:has(.zd-sheetmode) #topbar { display: none; }
+  body:has(.zd-sheetmode) #page-root { padding-top: 6px; padding-bottom: 6px; }
+  .zd-sheetmode .sh-scroll { max-height: calc(100vh - 232px); }
+}

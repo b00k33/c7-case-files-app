@@ -647,3 +647,22 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     });
   }).catch((e) => console.error('Service worker registration failed:', e));
 }
+
+// 2026-12-31 her "remove excess of features": the pages she does not use (Review,
+// Inbox, My Shelf, Inspo, Learn, Fun & Zodiac) are hidden from the top bar, never
+// deleted. "More" brings them back; opening one by link shows them too.
+(function navMore() {
+  const KEY = 'c7-nav-all';
+  const EXTRA = /^#\/(review|inbox|shelf|inspo|learn|fun)\b/;
+  const apply = (on) => document.body.classList.toggle('nav-all', on);
+  let on = false;
+  try { on = localStorage.getItem(KEY) === '1'; } catch { /* private window */ }
+  apply(on || EXTRA.test(location.hash));
+  window.addEventListener('hashchange', () => { if (EXTRA.test(location.hash)) apply(true); });
+  document.getElementById('nav-more')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    on = !document.body.classList.contains('nav-all');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* private window */ }
+  });
+})();

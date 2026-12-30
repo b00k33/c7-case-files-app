@@ -4647,3 +4647,9 @@ and raises a visible error rather than dropping records if a single instant
 ever exceeds one page. `applyRemote` upserts (never INSERT OR REPLACE, which
 blanks columns the sender did not carry) and reports whether anything really
 changed, so the overlap window cannot repaint her screen every cycle.
+
+## 120. Hidden pages and a fuller Sheet (v238, 2026-12-31)
+Top-bar links `.nav-extra` (Review, Inbox, My Shelf, Inspo, Learn, Fun & Zodiac) are hidden unless `body.nav-all`
+(the "More ▾" link, saved in `c7-nav-all`, or a link to one of those routes). People › Animals tab hidden
+(`SHOW_ANIMALS_TAB`). `.zd-sheetmode` (class on the People page while the Sheet tab is open) hides the header card's
+title and counts and, on desktop, `#topbar`; `.sh-scroll` fills the window (`100vh - 232px`).
