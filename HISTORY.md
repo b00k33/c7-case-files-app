@@ -3324,3 +3324,8 @@ People: the Animals tab is hidden (`SHOW_ANIMALS_TAB = false` in people.js bring
 card shrinks to one slim row of buttons and the page title bar is hidden (desktop), so the table starts at 214px and
 36 rows fit with no page scroll at 1220x900. Phone: only the header shrinks (table starts 458px down), no sideways
 overflow. Phone bottom tab bar untouched. Tests 67/67.
+
+## v239 (2026-12-31): phone bar trimmed, phone Sheet header smaller
+Her "yes" to both questions after v238. Phone bottom bar: People, Cases, Patterns, More (Review, Inbox, Fun show after
+More, same `c7-nav-all` switch as the top bar). Phone Sheet tab: title bar and card hidden, smaller buttons; table starts
+368px down (was 458). "More ▾" confirmed as the way back. Tests 67/67; 360 wide, no sideways overflow.

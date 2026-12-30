@@ -3115,3 +3115,15 @@ body.nav-all #top-nav .nav-more .label::after { content: ""; }
   body:has(.zd-sheetmode) #page-root { padding-top: 6px; padding-bottom: 6px; }
   .zd-sheetmode .sh-scroll { max-height: calc(100vh - 232px); }
 }
+/* phone: the bottom bar shows People, Cases, Patterns, More; the rest only after More */
+body:not(.nav-all) #tab-bar .nav-extra { display: none; }
+#tab-bar .nav-more { opacity: .7; }
+@media (max-width: 640px) {
+  body:has(.zd-sheetmode) #topbar { display: none; }
+  body:has(.zd-sheetmode) #page-root { padding-top: 4px; padding-bottom: 4px; }
+  .zd-sheetmode .sh-scroll { max-height: calc(100vh - 120px); }
+  .zd-sheetmode .zd-btns { gap: 6px; }
+  .zd-sheetmode .zd-btns .zb { min-height: 36px; padding: 0 10px; font-size: 11px; }
+  .zd-sheetmode .zd-btns .zd-sp { display: none; }
+  .zd-sheetmode .zd-tabs a { padding-top: 6px; padding-bottom: 6px; }
+}

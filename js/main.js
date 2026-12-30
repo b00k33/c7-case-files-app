@@ -659,10 +659,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   try { on = localStorage.getItem(KEY) === '1'; } catch { /* private window */ }
   apply(on || EXTRA.test(location.hash));
   window.addEventListener('hashchange', () => { if (EXTRA.test(location.hash)) apply(true); });
-  document.getElementById('nav-more')?.addEventListener('click', (e) => {
+  document.querySelectorAll('.nav-more').forEach((m) => m.addEventListener('click', (e) => {
     e.preventDefault();
     on = !document.body.classList.contains('nav-all');
     apply(on);
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* private window */ }
-  });
+  }));
 })();
