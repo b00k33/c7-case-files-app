@@ -64,6 +64,22 @@
   --ws-earth: #c99a4a;  /* Taurus · Virgo · Capricorn */
   --ws-water: #4f74d6;  /* Cancer · Scorpio · Pisces */
 
+  /* the People Sheet's own colours (her pick, 2026-12-30: "My Excel colours"):
+     her Excel's column colours, the same on every ground because they are the
+     Excel's; text on them is the fixed dark/white pair below, never the theme's.
+     Defined once here, in the block every theme reads. */
+  --sh-day: #62c6f2;      /* D D */
+  --sh-month: #fdf79c;    /* M M */
+  --sh-year: #c7efa3;     /* Y Y Y Y */
+  --sh-total: #d56fcf;    /* Total, Life path (magenta: the one place gold is not the life path) */
+  --sh-energy: #62c6f2;
+  --sh-chinese: #ecd3ea;
+  --sh-ink: #111418;      /* text on the pastel cells */
+  --sh-ink-on-dark: #fff; /* text on the strong sign colours */
+  --sh-aries: #ff5a4d; --sh-taurus: #ff9f43; --sh-gemini: #8fd3ff; --sh-cancer: #1e90ff;
+  --sh-leo: #ff2d20; --sh-virgo: #fdbf45; --sh-libra: #bfe0f5; --sh-scorpio: #a368d6;
+  --sh-sagittarius: #ff4d3d; --sh-capricorn: #ffe066; --sh-aquarius: #bfe0f5; --sh-pisces: #4f8fe8;
+
   /* type — declared per STYLE.md, with honest system fallbacks so the app
      needs no internet connection to render correctly */
   --font-body: 'Open Sans', 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;

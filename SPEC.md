@@ -1496,6 +1496,27 @@ anything the stamp's uppercase, wide-letter-spaced brass box looks more
 like an official rubber stamp in a grotesque sans than it did in a serif.
 44/44 in `tests/browser-tests.html`.
 
+## 119. People › Sheet: her Excel as a page (v235, 2026-12-30)
+
+Her ask (via 33, "synth22"): "i wish this was more like my excel database sheet so i can see many people all at once",
+then "build the list now". Her picks from my mock pictures: **A, her Excel colours**; rows **as tight as her Excel**;
+the date as **separate digit columns**; the Rabbit printed **Cat**. Built exactly that, nothing else.
+- A first tab on People (`Sheet`, now the default; the old tile grid is the `Faces` tab). One row per person on the
+  open shelf (Celebrities or Known, never both). Columns: Name, Occupation, D D M M Y Y Y Y, Total (sum of those
+  digits, her `=SUM(F:M)`), Life path, Energy (the birth day reduced, masters kept, as in her Excel), Chinese animal
+  (Rabbit shown as Cat), Horoscope (sign number + name, e.g. "5 Leo"). Read only: a tap on a row opens the person.
+- Numbers only from a full birth date (`exactBirth`); anyone without one shows "needs a full birth date", never a guess;
+  near the lunar new year the animal is "?". Pure logic in `js/sheet-rows.js`; the page is `js/pages/people-sheet.js`.
+- Sort: tap a header (again to reverse), saved in `localStorage c7-sheet-sort`; rows without a value always sort last.
+  A "Find in this list" box and life path chips (1 to 9, 11, 22, 33). Not built: the per-column ▾ filters in the mock.
+- Her Excel's colours are `--sh-*` tokens (tokens.css), the same on every ground. **The life path is magenta on the
+  Sheet only** (her 30 Dec pick); everywhere else gold stays on the life path number.
+- Rows are 18px on desktop (48 rows when the table fills a 900px-high window; 22 on the first screen because the
+  header card is above it) and 26px at 360 wide (a finger). Faces are not on the Sheet rows (her "as tight as Excel");
+  they are on the Faces tab. At 360 the Name column stays put and the rest scrolls sideways.
+- 66/66 in `tests/browser-tests.html` (5 new Sheet tests, made-up names only). Looked at on a copy of her data at 1220
+  and 360 wide in a test window; the copy was deleted. Not seen: folder mode, real sync, her phone.
+
 ## 118. Two shelves, Known and Celebrities: private means never synced, never looked up (v234, 2026-12-30)
 
 Her plan (relayed by 33 Executive PA, "synth22", approved: "Yes, go ahead"): a Sheet like her Excel over the same

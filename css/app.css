@@ -3031,3 +3031,57 @@ button.chip:disabled { cursor: default; opacity: .55; }
 @media (max-width: 720px) {
   .subject-main .panel > .row.between > .row { flex-wrap: wrap; }
 }
+
+/* ---------------------------------------------------------------- Sheet --
+   People › Sheet (her ask, 2026-12-30): her Excel's columns and colours, rows
+   as tight as her Excel. Colours are the --sh-* tokens (tokens.css). */
+.sh-wrap { display: flex; flex-direction: column; gap: 8px; }
+.sh-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.sh-find { height: 30px; min-width: 180px; padding: 0 10px; border: 1px solid var(--line); background: var(--ink-1); color: var(--text); font: inherit; font-size: 13px; }
+.sh-count { color: var(--text-2); font-size: 12px; }
+.sh-lpchips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.sh-lplabel { white-space: nowrap; flex: none; font-size: 12px; margin-right: 2px; color: var(--text-2); }
+.sh-chip { min-width: 26px; height: 22px; padding: 0 6px; border: 1px solid var(--line); border-radius: 11px; background: var(--ink-2); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.sh-chip.on { background: var(--brass); color: var(--on-code, #fff); border-color: var(--brass); }
+.sh-scroll { overflow: auto; max-height: calc(100vh - 12px); border: 1px solid var(--line); background: var(--ink-1); }
+.sh-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.sh-table th, .sh-table td { height: 18px; padding: 0 5px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; text-align: center; color: var(--text); }
+.sh-table th { position: sticky; top: 0; z-index: 2; background: var(--ink-2); font-weight: 700; cursor: pointer; user-select: none; }
+.sh-table th i { font-style: normal; margin-left: 2px; }
+.sh-table th.on { color: var(--brass); }
+.sh-table td.sh-name, .sh-table td.sh-occ { text-align: left; }
+.sh-table td.sh-name { position: sticky; left: 0; z-index: 1; background: var(--ink-1); font-weight: 700; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.sh-table th.sh-name { left: 0; z-index: 3; text-align: left; }
+.sh-table td.sh-occ { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.sh-table tbody tr { cursor: pointer; }
+.sh-table tbody tr:hover td.sh-name, .sh-table tbody tr:hover td.sh-occ { background: color-mix(in srgb, var(--brass) 12%, var(--ink-1)); }
+.sh-table td.sh-d, .sh-table td.sh-e { background: var(--sh-day); }
+.sh-table td.sh-m { background: var(--sh-month); }
+.sh-table td.sh-y { background: var(--sh-year); }
+.sh-table td.sh-t, .sh-table td.sh-lp { background: var(--sh-total); }
+.sh-table td.sh-e { background: var(--sh-energy); }
+.sh-table td.sh-c { background: var(--sh-chinese); }
+.sh-table td.sh-d, .sh-table td.sh-m, .sh-table td.sh-y, .sh-table td.sh-t, .sh-table td.sh-lp, .sh-table td.sh-e, .sh-table td.sh-c { color: var(--sh-ink); }
+.sh-table td.sh-d, .sh-table td.sh-m, .sh-table td.sh-y { width: 22px; min-width: 22px; padding: 0; font-family: var(--font-mono); }
+.sh-table td.sh-lp, .sh-table td.sh-t, .sh-table td.sh-e { font-weight: 700; }
+.sh-table td.sh-h { padding: 0; }
+.sh-sign { display: block; padding: 0 6px; background: var(--sh-aries); color: var(--sh-ink-on-dark); }
+.sh-s-aries { background: var(--sh-aries); } .sh-s-taurus { background: var(--sh-taurus); color: var(--sh-ink); }
+.sh-s-gemini { background: var(--sh-gemini); color: var(--sh-ink); } .sh-s-cancer { background: var(--sh-cancer); }
+.sh-s-leo { background: var(--sh-leo); } .sh-s-virgo { background: var(--sh-virgo); color: var(--sh-ink); }
+.sh-s-libra { background: var(--sh-libra); color: var(--sh-ink); } .sh-s-scorpio { background: var(--sh-scorpio); }
+.sh-s-sagittarius { background: var(--sh-sagittarius); } .sh-s-capricorn { background: var(--sh-capricorn); color: var(--sh-ink); }
+.sh-s-aquarius { background: var(--sh-aquarius); color: var(--sh-ink); } .sh-s-pisces { background: var(--sh-pisces); }
+.sh-none, .sh-dim { color: var(--text-2); font-style: italic; text-align: left; }
+@media (max-width: 640px) {
+  /* a finger needs more than an Excel row: still tight, but 26px */
+  .sh-table th, .sh-table td { height: 26px; }
+  .sh-table td.sh-name { max-width: 130px; }
+  .sh-find { flex: 1 1 100%; height: 40px; }
+  .sh-scroll { max-height: calc(100vh - 130px); }
+}
+@media (max-width: 640px) {
+  /* the life path chips are one row you swipe, not a wall of 44px pills */
+  .sh-lpchips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .sh-chip { flex: none; }
+}

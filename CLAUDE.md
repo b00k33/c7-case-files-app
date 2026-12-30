@@ -242,7 +242,7 @@ now. New build entries go in `HISTORY.md`; only a rule that still binds is added
 
 **Where a section above is older than a rule below, the newer rule wins.** Lines above known to be out of date: the
 phone tab order and home page (People is first since v213); "Contradictions" and "Dashboard (old)" were removed
-(v186); Import left the person tabs (v226); the test suite is 54/54, not 44/44; a person opens on the Tree tab
+(v186); Import left the person tabs (v226); the test suite is 66/66, not 44/44; a person opens on the Tree tab
 (Tree · Profile · Evidence · More), not Profile (v233).
 **Open, her word needed:** "anything visible gets a mock first" (code6 section) against "always push live" and the
 lively pages built without mocks (v205–v211). Until she says, show a mock for a new visible design.
@@ -334,6 +334,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Parent/sibling never get a "Met" milestone; the date fills the new person's birth date only if empty. Partner/spouse quick-add creates "Met". (v158, v183)
 - Pictures: paste goes to what is in front of her (open item, else Inbox; Fashion: the active person chip, else untagged). (v85, v167, v219)
 - People › Animals: a body picture is always her own pick (an automatic pick got 3 of 11 wrong); a person is placed only when the birth date settles the animal, the rest sit in "Can't place" with the reason. A box opened from a tile goes on the line under that tile. Her word on the live build: "i like it" (2026-12-06), so keep its shape: one scroll of animal bands, jump pills, one Face | Body switch, boxes under the tapped tile. (v232)
+- People opens on its Sheet tab (her picks 2026-12-30, SPEC §119): one row per person on the open shelf, her Excel's columns and colours (`--sh-*` tokens, the same on every ground), 18px rows, digit columns D D M M Y Y Y Y, Rabbit printed Cat, numbers only from a full birth date. The life path is magenta on the Sheet only: gold stays on the life path number everywhere else. Read only; the tiles are the Faces tab. Keep this shape. (v235)
 - A person opens on their family tree (her 8 picks, 2026-12-23): tabs Tree · Profile · Evidence · More; Demographics and Numerology & zodiac in a 260px column LEFT of the tree (under it below 960px); 104px faces (`TREE_BIG`; the Profile widget keeps the `tree.js` defaults); their own family by default (`familyOf`) with a Family | Everyone switch; one "+ Add ▾" menu; Edit, Inspo, Wikidata and the case status in the header's ⋯; no count chips and no Up / Down / Expand all over the tree; Godparents in the tree's own ⋯. Keep this shape. The picked tab is written into the address (a redraw never changes tab); every "Open profile" names `/profile`; a Demographics fact opens Edit in one tap; menus open and close through `wireMenu` (ui.js). (v233)
 - Milestone photos are paste-only (several allowed). The plain event edit form has a pick-a-file Picture box. (v166, v181)
 - Fashion: tab inside each person's file plus the all-people gallery; an unmatched name when retagging leaves it untagged, never creates a person. (v168, v219)
@@ -443,7 +444,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Setting `c7-current-case` in localStorage does not switch case; use `ctx.setCaseId`. (v225)
 - The hidden pane freezes animations/lazy images at frame one, never fires `ResizeObserver`, reports a touch pointer, can't fake hover; folder mode and real sync can't be tested. Report these as not seen. (v189, v205–v225)
 - In the hidden pane `img.decode()` never settles and a smooth scroll never moves: for a test, patch `Element.prototype.scrollIntoView` to `behavior: 'auto'` in that tab only, and add a style turning animation off to see the settled page. (v232)
-- `tests/browser-tests.html` (54/54 at `v233`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
+- `tests/browser-tests.html` (66/66 at `v235`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
 - Phone checks in the test window: the mobile size also emulates a touch phone, so C7's 44px phone button floor (`max-width: 640px`) applies; compare `document.documentElement.scrollWidth` with `innerWidth` (a wide child widens the whole page and `innerWidth` grows with it). (v233)
 - Interconnected or data-merge changes get an adversarial multi-lens review before push (ask what happens when merged things reference each other). (v86, v112)
 - A failed agent's "not confirmed" is not a refutation; re-check. Re-run coverage searches wider (e.g. `createPerson(` including `store.js`) and grep for reachability after removals. (v87, v89, v186)

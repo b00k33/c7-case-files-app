@@ -15,6 +15,7 @@ import { createCaseOfKind } from './dashboard.js';
 import { armNewPersonFlow } from '../new-person-flow.js';
 import { searchPeople, fillFromWikidata, fetchItemPhoto, savePhotoFromUrl } from '../lookup.js';
 import { renderAnimals, animalsCount } from './people-animals.js';
+import { renderSheet } from './people-sheet.js';
 
 import { getShelfView, setShelfView, shelfOf, CELEBRITY, KNOWN } from '../privacy.js';
 const FILTER_KEY = 'c7-people-filter'; // the People filter tab she last picked
@@ -412,8 +413,11 @@ export async function render(root, ctx) {
   const onChanged = () => render(root, ctx);
   const sorted = [...people].sort((a, b) => (a.display_name || '').localeCompare(b.display_name || '', undefined, { sensitivity: 'base' }));
   // the filter tabs — each with its count; a filter with nobody in it is not shown
+  // the Sheet (her ask, 2026-12-30) comes first and is what opens by default;
+  // the tile grid is "Faces", as in her mock
   const FILTERS = [
-    ['all', 'All', () => true],
+    ['sheet', 'Sheet', () => true],
+    ['all', 'Faces', () => true],
     ['dups', 'Possible duplicates', (p) => dupOf.has(p.id)],
     ['nophoto', 'No photo', (p) => !p.photo_path && !p.photo_url],
     ['nocase', 'Not in a case', (p) => !p.case_id],
@@ -422,13 +426,14 @@ export async function render(root, ctx) {
   // animal, Rat to Pig, men and women — its own view, not a filter of the tiles
   const animalsN = animalsCount(people);
   if (animalsN) FILTERS.push({ k: 'animals', l: 'Animals', fn: () => false, n: animalsN });
-  let filter = 'all';
-  try { filter = localStorage.getItem(FILTER_KEY) || 'all'; } catch { /* private window */ }
-  if (!FILTERS.some((f) => f.k === filter)) filter = 'all';
+  let filter = 'sheet';
+  try { filter = localStorage.getItem(FILTER_KEY) || 'sheet'; } catch { /* private window */ }
+  if (!FILTERS.some((f) => f.k === filter)) filter = 'sheet';
   const tabs = root.querySelector('#people-filter');
   const paint = async (animate) => {
     tabs.innerHTML = FILTERS.map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter ? 'active' : ''}">${f.l} <span class="zd-cnt${f.k === 'dups' ? ' pink' : ''}">${f.n}</span></a>`).join('');
     if (filter === 'animals') { await renderAnimals(body, ctx, { animate }); return; }
+    if (filter === 'sheet') { renderSheet(body, sorted, { onOpen: (p) => goToPerson(ctx, p) }); return; }
     const shown = sorted.filter(FILTERS.find((f) => f.k === filter).fn);
     // every tile is built (faces decoded) before any of them is shown
     const list = document.createElement('div');

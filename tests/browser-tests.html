@@ -6,6 +6,7 @@
 import { reduce, lifePath, personalYear, universalYear, birthdayNumber, expression, soulUrge, personality } from '../js/numerology.js';
 import { animalIndex, elementIndex, signFor } from '../js/chinese.js';
 import { sunSign } from '../js/western.js';
+import { sheetRow, sortSheet, filterSheet } from '../js/sheet-rows.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -473,6 +474,37 @@ test('shelves: the lookup net refuses a private name or Wikidata item in an addr
 });
 test('shelves: shelfOf reads both a person row and a case row; anything not Celebrity is Known', () => {
   eq([priv.shelfOf({ case_shelf: 'celebrity' }), priv.shelfOf({ case_shelf: null }), priv.shelfOf({ shelf: 'celebrity' }), priv.shelfOf({ shelf: 'known' }), priv.shelfOf({})], ['celebrity', 'known', 'celebrity', 'known', 'known']);
+});
+
+// ---- People Sheet (v235): her Excel's row, made-up people only ----
+const sp = (name, date, precision = 'day', occupation = '') => ({ id: name, display_name: name, birth_date: date, birth_precision: precision, occupation });
+test('sheet: a row is her Excel row: date digits, total of the digits, life path, energy = reduced day, animal, horoscope number', () => {
+  const a = sheetRow(sp('Test Ada', '1990-03-05', 'day', 'tester'));
+  eq([a.ok, a.digits, a.total, a.lp, a.energy, a.animal, a.sign, a.signNo, a.occupation], [true, ['', '5', '', '3', '1', '9', '9', '0'], 27, 9, 5, 'Horse', 'Pisces', 12, 'tester']);
+  const b = sheetRow(sp('Test Bo', '2001-11-22'));
+  eq([b.digits, b.total, b.lp, b.energy, b.animal, b.signNo], [['2', '2', '1', '1', '2', '0', '0', '1'], 9, 9, 22, 'Snake', 9]);
+});
+test('sheet: the Rabbit is printed Cat (her pick)', () => {
+  eq(sheetRow(sp('Test Cy', '1987-06-15')).animal, 'Cat');
+});
+test('sheet: no full birth date gives a row with no numbers, never a guess', () => {
+  const r = sheetRow(sp('Test Di', '1990-01-01', 'year'));
+  eq([r.ok, r.digits, r.lp, r.animal], [false, null, undefined, undefined]);
+  eq(sheetRow(sp('Test Ed', null, null)).ok, false);
+});
+test('sheet: near the lunar new year shows no animal, flagged', () => {
+  const r = sheetRow(sp('Test Fy', '2040-01-10')); // a year the new-year table does not cover
+  eq([r.ok, r.animal, r.animalNear], [true, null, true]);
+});
+test('sheet: sort puts rows without the value last in both directions, ties by name; filter by life path and find box', () => {
+  const rows = [sp('Test Gus', '1990-03-05'), sp('Test Hal', '2001-11-22'), sp('Test Ivy', null, null), sp('Test Jo', '1987-06-15', 'day', 'pilot')].map(sheetRow);
+  eq(sortSheet(rows, 'total', 1).map((r) => r.name), ['Test Hal', 'Test Gus', 'Test Jo', 'Test Ivy']);
+  eq(sortSheet(rows, 'year', 1).map((r) => r.name), ['Test Jo', 'Test Gus', 'Test Hal', 'Test Ivy']);
+  eq(sortSheet(rows, 'year', -1).map((r) => r.name), ['Test Hal', 'Test Gus', 'Test Jo', 'Test Ivy']);
+  eq(sortSheet(rows, 'name', 1).map((r) => r.name), ['Test Gus', 'Test Hal', 'Test Ivy', 'Test Jo']);
+  eq(filterSheet(rows, { lp: 9 }).map((r) => r.name).sort(), ['Test Gus', 'Test Hal']);
+  eq(filterSheet(rows, { q: 'pilot' }).map((r) => r.name), ['Test Jo']);
+  eq(filterSheet(rows, { q: 'cat' }).map((r) => r.name), ['Test Jo']);
 });
 
 const pass = results.filter(r => r.pass).length;
