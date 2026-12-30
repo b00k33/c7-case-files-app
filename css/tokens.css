@@ -73,7 +73,10 @@
   --sh-year: #c7efa3;     /* Y Y Y Y */
   --sh-total: #d56fcf;    /* Total, Life path (magenta: the one place gold is not the life path) */
   --sh-energy: #62c6f2;
-  --sh-chinese: #ecd3ea;
+  --sh-chinese: #ecd3ea;  /* no animal known (born near the lunar new year) */
+  /* her Excel's four trine fills, read from the file: yellow Rat · Dragon · Monkey, pale blue Ox · Snake · Rooster,
+     pale green Tiger · Horse · Dog, pale pink Cat · Goat · Pig */
+  --sh-cn-yellow: #ffff00; --sh-cn-blue: #cfecf7; --sh-cn-green: #dcedd5; --sh-cn-pink: #ecd5e9;
   --sh-ink: #111418;      /* text on the pastel cells */
   --sh-ink-on-dark: #fff; /* text on the strong sign colours */
   --sh-aries: #ff5a4d; --sh-taurus: #ff9f43; --sh-gemini: #8fd3ff; --sh-cancer: #1e90ff;

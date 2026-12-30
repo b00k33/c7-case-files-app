@@ -6,6 +6,12 @@
 // separate digit columns, the Rabbit printed Cat. The numbers come from
 // js/sheet-rows.js (full birth dates only, never a guess).
 import { sheetRow, sortSheet, filterSheet } from '../sheet-rows.js';
+import { zodiacGroup } from '../indicators.js';
+
+// Chinese column fill: 'excel' = her Excel's four pale trine fills (her 30 Dec pick,
+// "My Excel colours"); 'app' = the app's own animal colours, as on the Faces cards.
+// One word to switch back and forth.
+const CHINESE_FILL = 'excel';
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -35,9 +41,10 @@ function rowHtml(r) {
   const dg = r.digits.map((d, i) => `<td class="${COLS[i + 2][2]}">${d}</td>`).join('');
   const lpTxt = `${r.lp}${r.lpMaster ? '★' : ''}`;
   const an = r.animal ? esc(r.animal) : (r.animalNear ? '<span class="sh-dim" title="Born near the lunar new year">?</span>' : '');
+  const grp = r.animal ? zodiacGroup(r.animal) : null; // her trine colour: yellow, blue, green or pink
   const sg = r.sign ? `<span class="sh-sign sh-s-${r.sign.toLowerCase()}">${r.signNo} ${esc(r.sign)}</span>` : '';
   return `<tr data-id="${esc(r.id)}"><td class="sh-name">${esc(r.name)}</td><td class="sh-occ">${esc(r.occupation)}</td>${dg}`
-    + `<td class="sh-t">${r.total}</td><td class="sh-lp">${lpTxt}</td><td class="sh-e">${r.energy}</td><td class="sh-c">${an}</td><td class="sh-h">${sg}</td></tr>`;
+    + `<td class="sh-t">${r.total}</td><td class="sh-lp">${lpTxt}</td><td class="sh-e">${r.energy}</td><td class="sh-c${grp ? ` sh-c-${grp}` : ''}">${an}</td><td class="sh-h">${sg}</td></tr>`;
 }
 
 /**
@@ -58,7 +65,7 @@ export function renderSheet(body, people, { onOpen }) {
         <span class="sh-count mono"></span>
         <span class="sh-lpchips" role="group" aria-label="Life path"><span class="sh-lplabel">Life path</span>${LP_CHIPS.map((n) => `<button type="button" class="sh-chip" data-lp="${n}" aria-pressed="false">${n}</button>`).join('')}</span>
       </div>
-      <div class="sh-scroll"><table class="sh-table"><thead><tr>${COLS.map(([l, k, c]) => `<th class="${c}" data-sort="${k}" tabindex="0" role="button" aria-sort="none"><span>${l}</span><i></i></th>`).join('')}</tr></thead><tbody></tbody></table></div>
+      <div class="sh-scroll"><table class="sh-table sh-cn-${CHINESE_FILL}"><colgroup>${COLS.map(([, , c]) => `<col class="${c}">`).join('')}</colgroup><thead><tr>${COLS.map(([l, k, c]) => `<th class="${c}" data-sort="${k}" tabindex="0" role="button" aria-sort="none"><span>${l}</span><i></i></th>`).join('')}</tr></thead><tbody></tbody></table></div>
     </div>`;
   const tbody = body.querySelector('tbody');
   const count = body.querySelector('.sh-count');

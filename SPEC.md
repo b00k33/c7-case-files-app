@@ -1516,6 +1516,7 @@ the date as **separate digit columns**; the Rabbit printed **Cat**. Built exactl
   they are on the Faces tab. At 360 the Name column stays put and the rest scrolls sideways.
 - Life path is never 2 (v236, her word 2026-12-30): `lifePath()` returns the master 11 wherever the sum reduces to 2; no 2 chip. Her digit-total method (Sheet Total, keep 11/22/33) is not applied yet, waiting for her word.
 - 67/67 in `tests/browser-tests.html` (5 new Sheet tests, made-up names only). Looked at on a copy of her data at 1220
+- Chinese column fills and widths (v237, her words 30 Dec: "what happend to the chinese zodiac animal colors", "make the width of columns appropriate"): the Chinese cell takes her Excel's four trine fills, read from her file (yellow Rat/Dragon/Monkey, pale blue Ox/Snake/Rooster, pale green Tiger/Horse/Dog, pale pink Cat/Goat/Pig; `--sh-cn-*`); the app's own animal colours are one word away (`CHINESE_FILL = 'app'` in people-sheet.js). Chosen by 33 from her "My Excel colours" pick, not asked. Column widths follow her Excel's proportions (`<colgroup>`, fixed layout): Name 225px, digits 22px, numbers as wide as their header, Occupation takes the rest (no occupation cut at 1220 in a life path 9 view; 5 of 63 very long royal names still cut).
   and 360 wide in a test window; the copy was deleted. Not seen: folder mode, real sync, her phone.
 
 ## 118. Two shelves, Known and Celebrities: private means never synced, never looked up (v234, 2026-12-30)

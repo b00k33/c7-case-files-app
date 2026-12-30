@@ -3050,9 +3050,9 @@ button.chip:disabled { cursor: default; opacity: .55; }
 .sh-table th i { font-style: normal; margin-left: 2px; }
 .sh-table th.on { color: var(--brass); }
 .sh-table td.sh-name, .sh-table td.sh-occ { text-align: left; }
-.sh-table td.sh-name { position: sticky; left: 0; z-index: 1; background: var(--ink-1); font-weight: 700; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.sh-table td.sh-name { position: sticky; left: 0; z-index: 1; background: var(--ink-1); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
 .sh-table th.sh-name { left: 0; z-index: 3; text-align: left; }
-.sh-table td.sh-occ { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.sh-table td.sh-occ { overflow: hidden; text-overflow: ellipsis; }
 .sh-table tbody tr { cursor: pointer; }
 .sh-table tbody tr:hover td.sh-name, .sh-table tbody tr:hover td.sh-occ { background: color-mix(in srgb, var(--brass) 12%, var(--ink-1)); }
 .sh-table td.sh-d, .sh-table td.sh-e { background: var(--sh-day); }
@@ -3076,7 +3076,7 @@ button.chip:disabled { cursor: default; opacity: .55; }
 @media (max-width: 640px) {
   /* a finger needs more than an Excel row: still tight, but 26px */
   .sh-table th, .sh-table td { height: 26px; }
-  .sh-table td.sh-name { max-width: 130px; }
+
   .sh-find { flex: 1 1 100%; height: 40px; }
   .sh-scroll { max-height: calc(100vh - 130px); }
 }
@@ -3085,3 +3085,14 @@ button.chip:disabled { cursor: default; opacity: .55; }
   .sh-lpchips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
   .sh-chip { flex: none; }
 }
+/* Chinese column: her Excel's four trine fills (A, her pick) or the app's animal colours (B): .sh-cn-excel / .sh-cn-app on the table */
+.sh-cn-excel td.sh-c-yellow { background: var(--sh-cn-yellow); } .sh-cn-excel td.sh-c-blue { background: var(--sh-cn-blue); }
+.sh-cn-excel td.sh-c-green { background: var(--sh-cn-green); } .sh-cn-excel td.sh-c-pink { background: var(--sh-cn-pink); }
+.sh-cn-app td.sh-c-yellow { background: var(--zc-yellow); } .sh-cn-app td.sh-c-blue { background: var(--zc-blue); }
+.sh-cn-app td.sh-c-green { background: var(--zc-green); } .sh-cn-app td.sh-c-pink { background: var(--zc-pink); }
+.sh-cn-app td.sh-c-yellow, .sh-cn-app td.sh-c-blue, .sh-cn-app td.sh-c-green, .sh-cn-app td.sh-c-pink { color: var(--on-code); }
+/* column widths from her Excel (Name widest, digits 2 characters, numbers just their header); Occupation takes what is left */
+.sh-table { table-layout: fixed; min-width: 900px; }
+col.sh-name { width: 225px; } col.sh-d, col.sh-m, col.sh-y { width: 22px; }
+col.sh-t { width: 46px; } col.sh-lp { width: 66px; } col.sh-e { width: 58px; } col.sh-c { width: 68px; } col.sh-h { width: 92px; }
+@media (max-width: 640px) { col.sh-name { width: 130px; } .sh-table { min-width: 880px; } }
