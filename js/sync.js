@@ -13,7 +13,8 @@
 // change_log stays device-local audit and does not sync.
 
 import * as db from './db.js';
-import { markOutboxReady, setOutboxListener, nowISO, tidyNames, assignCasesToPlacelessPeople } from './store.js';
+import { markOutboxReady, setOutboxListener, nowISO, tidyNames, assignCasesToPlacelessPeople, backfillShelves } from './store.js';
+import { splitOutbox } from './privacy.js';
 import { SUPABASE_URL, SUPABASE_KEY, AUTH_STORAGE_KEY } from './config.js';
 
 const SYNC_TABLES = [
@@ -118,8 +119,15 @@ function applyRemote(record) {
     }
     return true;
   }
-  const data = record.data || {};
+  const data = { ...(record.data || {}) };
   const local = readLocalRow(entity, localId);
+  // the shelves (2026-12-30): only public rows are ever uploaded, so a case that
+  // arrives from the cloud is a Celebrity case; and the cloud never moves a case
+  // this laptop has marked Known back to Celebrity
+  if (entity === 'case_file') {
+    if (local && local.shelf === 'known') delete data.shelf;
+    else if (!local && !data.shelf) data.shelf = 'celebrity';
+  }
   // last-writer-wins per record: an older remote copy never overwrites newer
   // local. Equal timestamps are the SAME version.
   if (entity !== 'tagging' && cols.includes('updated_at')) {
@@ -243,11 +251,22 @@ async function push() {
   // queued_at comes along so the delete below can tell "the entry I just
   // uploaded" from "a newer edit to the same record, queued while I was on
   // the network" — deleting the latter lost that edit until the next change
-  const items = db.exec('SELECT entity, entity_id, queued_at FROM c7_outbox ORDER BY queued_at LIMIT 1000');
+  const queued = db.exec('SELECT entity, entity_id, queued_at FROM c7_outbox ORDER BY queued_at LIMIT 1000');
+  if (!queued.length) return;
+  // Known people never leave this laptop (privacy.js): their rows are dropped
+  // from the queue here, at the one place anything is uploaded, so every path
+  // that queues (edits, first sign-in, a re-queue) is covered. Unsorted counts as Known.
+  const { send: items, keep: held } = splitOutbox(queued);
+  if (held.length) {
+    db.runMany(held.map(({ entity, entity_id, queued_at }) => ['DELETE FROM c7_outbox WHERE entity=? AND entity_id=? AND queued_at=?', [entity, entity_id, queued_at]]));
+  }
   if (!items.length) return;
   const uid = session.user.id;
   for (let i = 0; i < items.length; i += PUSH_BATCH) {
-    const slice = items.slice(i, i + PUSH_BATCH);
+    // the shelf can change while an earlier batch was on the network: check this batch again
+    const { send: slice, keep: heldNow } = splitOutbox(items.slice(i, i + PUSH_BATCH));
+    if (heldNow.length) db.runMany(heldNow.map(({ entity, entity_id, queued_at }) => ['DELETE FROM c7_outbox WHERE entity=? AND entity_id=? AND queued_at=?', [entity, entity_id, queued_at]]));
+    if (!slice.length) continue;
     const pushedAt = nowISO();
     const rows = await Promise.all(slice.map(async ({ entity, entity_id }) => {
       const row = readLocalRow(entity, entity_id);
@@ -328,6 +347,8 @@ export async function syncNow() {
     // case yet" — same timing rule as tidyNames, after this device has
     // caught up, never before
     await assignCasesToPlacelessPeople();
+    // the shelves arrive (2026-12-30): once per database file, before anything is uploaded
+    await backfillShelves();
     await push();
     setState({ status: 'idle', pending: pendingCount(), lastSync: Date.now(), error: null, pulledAt: pulled ? Date.now() : state.pulledAt });
   } catch (e) {

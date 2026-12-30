@@ -190,7 +190,19 @@ function renderStepper(body, ctx, person, redraw) {
       btn.disabled = true; btn.textContent = 'Searching…';
       let matches = [];
       try { matches = await searchPeople(q); }
-      catch (e) { resultsSlot.innerHTML = `<div class="inline-note">Couldn't reach Wikidata — ${esc(e.message)}.</div>`; btn.disabled = false; btn.textContent = 'Look up on Wikipedia'; return; }
+      catch (e) {
+        btn.disabled = false; btn.textContent = 'Look up on Wikipedia';
+        if (/^Known people/.test(e.message)) {
+          // a new person is not sorted yet, so counts as Known: she says "Celebrity" here, once
+          resultsSlot.innerHTML = `<div class="inline-note">New people are kept private until sorted. <button type="button" class="btn btn-sm" id="npf-wk-celeb">Mark as Celebrity and look up</button></div>`;
+          resultsSlot.querySelector('#npf-wk-celeb').addEventListener('click', async () => {
+            try { await store.setCaseShelf(ctx.caseId, 'celebrity'); } catch (_) { /* the search below says what failed */ }
+            btn.click();
+          });
+          return;
+        }
+        resultsSlot.innerHTML = `<div class="inline-note">Couldn't reach Wikidata — ${esc(e.message)}.</div>`; return;
+      }
       btn.disabled = false; btn.textContent = 'Look up on Wikipedia';
       if (!matches.length) { resultsSlot.innerHTML = `<div class="inline-note">No match on Wikidata — add family by hand below.</div>`; return; }
       resultsSlot.innerHTML = matches.map((m, i) => `

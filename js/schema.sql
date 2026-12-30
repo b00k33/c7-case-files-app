@@ -13,6 +13,7 @@ CREATE TABLE case_file (
   world TEXT,                              -- set at creation only: the fictional world this case is about ('Harry Potter'); null = real research
   wikidata_id TEXT,                        -- series/company cases: the franchise or business's own Wikidata item, so a re-check can be re-run without duplicating rows
   hidden INTEGER DEFAULT 0,                -- "Move to People" on a thin person-kind case (2026-09-22)
+  shelf TEXT,                              -- 'celebrity' (public figures) | 'known' (people she knows) | null = not sorted yet, treated as known: private, never synced, never looked up (2026-12-30, js/privacy.js)
 
   -- a company/corporation case's own facts (2026-09-29, her ask: "add an
   -- option for me to add corporations/businesses including founding date,

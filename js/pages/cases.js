@@ -10,6 +10,7 @@
 // a wider screen.
 import { emptyState } from '../indicators.js';
 import { inlineNameForm, twoTapConfirm, inlineNote, clearInlineNote, duplicateNameBlock, zdIcon } from '../ui.js';
+import { getShelfView, setShelfView, shelfOf, CELEBRITY, KNOWN } from '../privacy.js';
 import { autoCaseName } from '../names.js';
 import { resolveAssetUrl, preloadImage } from '../assets.js';
 import { tokensHtml } from '../lifemap.js';
@@ -518,7 +519,10 @@ function liveliness(root) {
 export async function render(root, ctx) {
   const { store } = ctx;
   const opened = openedMap();
-  const cases = (await store.listCases()).filter((c) => c.kind !== 'fun' && !c.hidden);
+  const allCases = (await store.listCases()).filter((c) => c.kind !== 'fun' && !c.hidden);
+  const shelf = getShelfView();
+  const shelfCount = { celebrity: allCases.filter((c) => shelfOf(c) === CELEBRITY).length, known: allCases.filter((c) => shelfOf(c) === KNOWN).length };
+  const cases = allCases.filter((c) => shelfOf(c) === shelf);
   const withSums = await Promise.all(cases.map(async (c) => ({ c, sum: await store.caseSummary(c.id) })));
   const dupOf = findDuplicateCases(withSums);
   // most recently opened first — the one she was just in is at the top
@@ -559,6 +563,10 @@ export async function render(root, ctx) {
         </div>
         <div class="zd-btns">
           <button class="btn btn-primary" id="new-case-btn">${zdIcon('plus')}New</button>
+          <span class="zd-shelf" id="shelf-switch" role="group" aria-label="Shelf">
+            <button class="zb${shelf === CELEBRITY ? ' on' : ''}" data-shelf="celebrity" aria-pressed="${shelf === CELEBRITY}">Celebrities <span class="zd-cnt">${shelfCount.celebrity}</span></button>
+            <button class="zb${shelf === KNOWN ? ' on' : ''}" data-shelf="known" aria-pressed="${shelf === KNOWN}" title="People you know. Kept on this laptop: never synced, never looked up online.">Known <span class="zd-cnt">${shelfCount.known}</span></button>
+          </span>
           <span class="zd-sp"></span>
           ${personCases.length ? `<button class="btn btn-ghost btn-sm" id="move-all-btn" title="Every person-kind case (not family, event, series or company) stops being its own tile — nothing on any of them is deleted or reassigned, and each is reachable from People instead">Move all ${personCases.length} to People</button>` : ''}
         </div>
@@ -585,6 +593,12 @@ export async function render(root, ctx) {
     });
   }
 
+  root.querySelector('#shelf-switch').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-shelf]');
+    if (!b || b.dataset.shelf === shelf) return;
+    setShelfView(b.dataset.shelf);
+    render(root, ctx);
+  });
   root.querySelector('#new-case-btn').addEventListener('click', () => {
     const slot = root.querySelector('#new-case-slot');
     if (slot.querySelector('.inline-form')) return;

@@ -1788,6 +1788,10 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .zd-ic { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .zd-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .zd-sp { flex: 1; }
+/* the two shelves (2026-12-30): one segmented pair, the picked one filled */
+.zd-shelf { display: inline-flex; gap: 0; }
+.zd-shelf .zb { border-radius: 0; }
+.zd-shelf .zb.on { background: var(--brass); color: var(--on-code, #fff); }
 /* the Zanda button: squared, outlined, uppercase, icon first */
 .zb, .zd .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--ink-2); color: var(--brass); font: 700 12px var(--font-body); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; box-shadow: none; transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease; }
 .zd .btn-sm { height: 30px; min-height: 30px; padding: 0 11px; font-size: 11px; }

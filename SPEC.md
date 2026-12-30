@@ -1496,6 +1496,50 @@ anything the stamp's uppercase, wide-letter-spaced brass box looks more
 like an official rubber stamp in a grotesque sans than it did in a serif.
 44/44 in `tests/browser-tests.html`.
 
+## 118. Two shelves, Known and Celebrities: private means never synced, never looked up (v234, 2026-12-30)
+
+Her plan (relayed by 33 Executive PA, "synth22", approved: "Yes, go ahead"): a Sheet like her Excel over the same
+people, her own columns, families with timelines, and "keep my personally known people separate from celebrities".
+This section is step 2 of her approved order (pictures, then shelves with the privacy machinery, then the Excel
+import on a copy, then Families, then source screenshots). The Sheet itself is not built yet.
+
+- **The mark.** `case_file.shelf`: `'celebrity'`, `'known'`, or null (not sorted yet). A person's shelf is their
+  case's shelf (one person, one home). Only an explicit `'celebrity'` is public: **null counts as Known**, so nothing
+  leaks by being unsorted. `js/privacy.js` is the one place that decides it; no names, no data in that file.
+- **Where it comes from.** `createCase` with a `wikidata_id` marks a Celebrity case; anything else is unsorted. A
+  person with a Wikidata link promotes an unsorted case only when EVERYONE in it has a link
+  (`promoteCaseIfAllPublic`), so one famous name never publishes the friends in the same case. A one-time
+  `backfillShelves()` (meta flag `shelves_v1`, run where `assignCasesToPlacelessPeople` runs: after the first sync
+  pull, or when sync settles to 'off') marks the existing cases that have a Wikidata link (their own or any
+  person's) Celebrity; a case with no link stays unsorted (Known) until she sorts it, and the count is reported.
+  A case that arrives from the cloud is Celebrity (only public rows are uploaded) and the cloud never moves a case
+  she marked Known back (`sync.js` `applyRemote`).
+- **Never synced.** `sync.js` `push()` runs the outbox through `splitOutbox()` and DELETES the private items from
+  `c7_outbox`; that is the one place anything is uploaded, so first-sign-in's queue-everything is covered too.
+  `isPrivateRow()` follows every synced table to its case (person, relationship, event, evidence, claim, question,
+  finding, contradiction, distinct_pair by `case_id`; person_alias, address, style_image, inspo_person by person;
+  event_photo/video by event; evidence_shot/video_moment/evidence_link by evidence; tagging by its target). A row it
+  can't place is private. `source` and the shared tables (tag, inspo_theme, learn_*) are not about anyone and stay public.
+- **Pictures.** `assets.js` `flushUploads()` asks `pathPrivacy()`: a file any private row uses is dropped from the
+  upload queue for good; a file no row uses yet waits, never uploaded blind.
+- **Never looked up.** `lookup.js` `getJSON()`, which every Wikidata / Wikipedia / SPARQL request goes through, calls
+  `assertPublicUrl()`: it refuses an address naming a Known person's Wikidata item, or searching for / opening an
+  article under a Known person's name (aliases and birth names included, case and accents ignored). `fillFromWikidata`
+  refuses a case she marked Known and turns an unsorted case into Celebrity (she picked a Wikidata item for them).
+  The People "Find photos" button is hidden on the Known shelf. A name typed for the first time is not blocked: only
+  names already in a Known case are.
+- **The switch.** People and Cases each show `Celebrities | Known`, one at a time (`js/privacy.js` `getShelfView`,
+  localStorage `c7-shelf`, default Celebrities); People › Animals follows it. A person's ⋯ has "Move to Known" /
+  "Mark as Celebrity" (the whole case moves). Moving to Celebrity queues the case's rows for sync once
+  (`store.setCaseShelf`). Moving to Known stops any further upload but cannot recall copies already in the cloud.
+- **Known gaps, stated plainly.** The global "Find someone" search and some pickers still list both shelves. The data
+  folder is in OneDrive and OneDrive backs up the database file, Known people included: her 30 Dec pick, relayed by
+  33, is "Leave it in OneDrive", so nothing moves. Her Excel and anyone from it never go in code, tests, mocks or
+  commits (the deploy repo is public); tests use made-up names.
+- **Tests.** 61/61: six new, on an in-memory copy of the real schema: shelf rules, every row type through a Known
+  case, "a Known row never passes the outbox filter" (the failing test she asked for), picture privacy, names and
+  Wikidata items, the lookup net.
+
 ## 117. The tree first: a person opens on their family tree (v233, 2026-12-23)
 
 Her ask (2026-12-22, with a screenshot of Elizabeth I's profile): "i want relationship tree to be front and centre and easy to see, make images bigger, its the primary thing i want to see. i feel like alot of the app efatures i dont really use". Mocks of her own Tudors page (the private artifact "C7 tree first"), then 8 popup picks.

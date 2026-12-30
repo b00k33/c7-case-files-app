@@ -386,6 +386,95 @@ test('layoutTree: a bigger sibling-block face size reaches the block; the defaul
   eq(gb.w > gs.w && gb.h > gs.h, true);
 });
 
+// --- the two shelves (2026-12-30): a Known row must NEVER reach the upload queue ---
+// An in-memory copy of the real schema, made-up people only (nothing real here).
+let pq = null, pqErr = null;
+try {
+  await new Promise((res, rej) => { const s = document.createElement('script'); s.src = '../vendor/sql-wasm.js'; s.onload = res; s.onerror = () => rej(new Error('sql-wasm.js not loaded')); document.head.appendChild(s); });
+  const SQL = await window.initSqlJs({ locateFile: (f) => `../vendor/${f}` });
+  const mem = new SQL.Database();
+  mem.run(await (await fetch('../js/schema.sql', { cache: 'no-store' })).text());
+  // columns the app adds on open (db.js ADDED_COLUMNS) that schema.sql alone lacks
+  for (const [t, c] of [['event', 'photo_path'], ['case_file', 'shelf']]) { try { mem.run(`ALTER TABLE ${t} ADD COLUMN ${c} TEXT`); } catch (_) { /* already there */ } }
+  pq = (sql, params = []) => { const st = mem.prepare(sql); st.bind(params); const out = []; while (st.step()) out.push(st.getAsObject()); st.free(); return out; };
+  pq.run = (sql, params = []) => mem.run(sql, params);
+} catch (e) { pqErr = e; }
+const T = '2026-12-30T00:00:00Z';
+const priv = await import('../js/privacy.js');
+function seedShelves() {
+  const r = pq.run;
+  const cs = (id, shelf) => r('INSERT INTO case_file (id, name, kind, shelf, created_at, updated_at) VALUES (?,?,?,?,?,?)', [id, `Case ${id}`, 'person', shelf, T, T]);
+  cs('cK', 'known'); cs('cC', 'celebrity'); cs('cU', null);
+  const pe = (id, name, caseId, extra = {}) => r('INSERT INTO person (id, case_id, display_name, wikidata_id, photo_path, notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)', [id, caseId, name, extra.qid || null, extra.photo || null, extra.notes || null, T, T]);
+  pe('pK', 'Zed Alpha', 'cK', { photo: 'assets/pk.jpg' });
+  pe('pC', 'Yara Beta', 'cC', { qid: 'Q111', photo: 'assets/pc.jpg' });
+  pe('pU', 'Xan Gamma', 'cU', { photo: 'assets/pu.jpg' });
+  pe('pN', 'No Case', null);
+  pe('pQ', 'Wren Delta', 'cK', { notes: 'Wikidata https://www.wikidata.org/wiki/Q222' });
+  r('INSERT INTO person_alias (id, person_id, alias) VALUES (?,?,?)', ['aK', 'pK', 'Zeddy Álpha']);
+  r('INSERT INTO event (id, case_id, person_id, kind, title, photo_path) VALUES (?,?,?,?,?,?)', ['eK', 'cK', 'pK', 'milestone', 'Met', 'assets/ek.jpg']);
+  r('INSERT INTO event (id, case_id, person_id, kind, title) VALUES (?,?,?,?,?)', ['eC', 'cC', 'pC', 'milestone', 'Met']);
+  r('INSERT INTO relationship (id, case_id, a_id, b_id, kind) VALUES (?,?,?,?,?)', ['rK', 'cK', 'pK', 'pQ', 'spouse']);
+  r('INSERT INTO tag (id, name) VALUES (?,?)', ['t1', 'tag one']);
+  r('INSERT INTO tagging (tag_id, target_type, target_id) VALUES (?,?,?)', ['t1', 'person', 'pK']);
+  r('INSERT INTO tagging (tag_id, target_type, target_id) VALUES (?,?,?)', ['t1', 'person', 'pC']);
+  r('INSERT INTO evidence (id, case_id, type, title, file_path, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', ['vK', 'cK', 'photo', 'x', 'assets/vk.jpg', T, T]);
+  r('INSERT INTO evidence (id, case_id, type, title, file_path, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', ['vS', 'cK', 'photo', 'x', 'assets/shared.jpg', T, T]);
+  r('INSERT INTO evidence (id, case_id, type, title, file_path, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', ['vC', 'cC', 'photo', 'x', 'assets/shared.jpg', T, T]);
+}
+if (pq) { try { seedShelves(); } catch (e) { pqErr = e; } }
+const need = () => { if (!pq) throw new Error(`privacy test database not ready: ${pqErr && pqErr.message}`); if (pqErr) throw pqErr; };
+
+test('shelves: only an explicit celebrity case is public; unsorted, known and missing are private', () => {
+  need();
+  eq([priv.caseIsPrivate('cK', pq), priv.caseIsPrivate('cU', pq), priv.caseIsPrivate('cC', pq), priv.caseIsPrivate('nope', pq), priv.caseIsPrivate(null, pq)], [true, true, false, true, true]);
+  eq([priv.personIsPrivate('pK', pq), priv.personIsPrivate('pU', pq), priv.personIsPrivate('pN', pq), priv.personIsPrivate('pC', pq)], [true, true, true, false]);
+});
+test('shelves: every kind of row under a Known case is private, the same under a Celebrity case is not', () => {
+  need();
+  const known = [['case_file', 'cK'], ['person', 'pK'], ['person_alias', 'aK'], ['event', 'eK'], ['relationship', 'rK'], ['evidence', 'vK'], ['tagging', 't1:person:pK'], ['case_file', 'cU'], ['person', 'pU']];
+  for (const [e, id] of known) eq([e, id, priv.isPrivateRow(e, id, pq)], [e, id, true]);
+  for (const [e, id] of [['case_file', 'cC'], ['person', 'pC'], ['event', 'eC'], ['evidence', 'vC'], ['tagging', 't1:person:pC'], ['tag', 't1']]) eq([e, id, priv.isPrivateRow(e, id, pq)], [e, id, false]);
+});
+test('shelves: a Known row NEVER passes the sync outbox filter (the failing test she asked for)', () => {
+  need();
+  const items = [['case_file', 'cK'], ['person', 'pK'], ['person', 'pU'], ['person', 'pN'], ['person_alias', 'aK'], ['event', 'eK'], ['relationship', 'rK'], ['evidence', 'vK'], ['tagging', 't1:person:pK'], ['person', 'pC'], ['event', 'eC'], ['case_file', 'cC']]
+    .map(([entity, entity_id]) => ({ entity, entity_id, queued_at: T }));
+  const { send, keep } = priv.splitOutbox(items, pq);
+  eq(send.map((x) => x.entity_id), ['pC', 'eC', 'cC']);
+  eq(keep.length, 9);
+  // a row that no longer exists (hard-deleted) is a delete notice with no data: it goes up, so the deletion reaches her phone
+  eq(priv.splitOutbox([{ entity: 'relationship', entity_id: 'gone', queued_at: T }, { entity: 'person', entity_id: 'gone', queued_at: T }], pq).send.length, 2);
+  // a case-less or unplaceable row that still exists stays home
+  eq(priv.isPrivateRow('person', 'pN', pq), true);
+});
+test('shelves: a picture is uploaded only when nothing Known uses it', () => {
+  need();
+  eq(['assets/pk.jpg', 'assets/pu.jpg', 'assets/ek.jpg', 'assets/pc.jpg', 'assets/shared.jpg', 'assets/none.jpg'].map((p) => priv.pathPrivacy(p, pq)), ['private', 'private', 'private', 'public', 'private', 'unused']);
+});
+test('shelves: names of Known people (birth names, aliases, accents, case) are never looked up; Celebrities are', () => {
+  need();
+  eq([priv.isPrivateName('zed alpha', pq), priv.isPrivateName('  ZED   ALPHA ', pq), priv.isPrivateName('Zeddy Alpha', pq), priv.isPrivateName('Xan Gamma', pq), priv.isPrivateName('Yara Beta', pq), priv.isPrivateName('Somebody Else', pq)], [true, true, true, true, false, false]);
+  eq([priv.isPrivateQid('Q222', pq), priv.isPrivateQid('Q111', pq), priv.isPrivateQid('Q999', pq)], [true, false, false]);
+});
+test('shelves: the lookup net refuses a private name or Wikidata item in an address, passes a public one', () => {
+  need();
+  const bad = [
+    'https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Zed%20Alpha&language=en',
+    'https://en.wikipedia.org/api/rest_v1/page/summary/Zed_Alpha',
+    'https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Zed+Alpha&language=en',
+    'https://commons.wikimedia.org/w/api.php?action=query&gcmtitle=Category%3AZed_Alpha',
+    'https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q222&props=claims',
+    'https://query.wikidata.org/sparql?query=' + encodeURIComponent('SELECT ?c WHERE { ?c wdt:P40 wd:Q222 }'),
+  ];
+  for (const u of bad) { let threw = false; try { priv.assertPublicUrl(u, pq); } catch (e) { threw = e.message === priv.PRIVATE_MESSAGE; } eq([u, threw], [u, true]); }
+  priv.assertPublicUrl('https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Yara%20Beta', pq);
+  priv.assertPublicUrl('https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q111', pq);
+});
+test('shelves: shelfOf reads both a person row and a case row; anything not Celebrity is Known', () => {
+  eq([priv.shelfOf({ case_shelf: 'celebrity' }), priv.shelfOf({ case_shelf: null }), priv.shelfOf({ shelf: 'celebrity' }), priv.shelfOf({ shelf: 'known' }), priv.shelfOf({})], ['celebrity', 'known', 'celebrity', 'known', 'known']);
+});
+
 const pass = results.filter(r => r.pass).length;
 const fail = results.filter(r => !r.pass);
 const lines = results.map(r => (r.pass ? `PASS  ${r.name}` : `FAIL  ${r.name}\n      ${r.error}`));

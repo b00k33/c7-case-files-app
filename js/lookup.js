@@ -5,6 +5,7 @@
 // evidence item is linked to the person so the citation exists regardless.
 
 import { looksHurried } from './names.js';
+import { assertPublicUrl, assertPublicPerson } from './privacy.js';
 
 const WD = 'https://www.wikidata.org/w/api.php';
 const WP_SUMMARY = 'https://en.wikipedia.org/api/rest_v1/page/summary/';
@@ -49,6 +50,7 @@ function looksUnformatted(nameOrPerson) {
 }
 
 export async function getJSON(url) {
+  assertPublicUrl(url); // Known people are never looked up online (privacy.js)
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error(`Lookup failed (${res.status})`);
   return res.json();
@@ -552,6 +554,12 @@ function dateFields(b, d) {
  * family and the family page's batch add.
  */
 export async function fillFromWikidata(store, caseId, personId, qid) {
+  // she chose this Wikidata item for this person, so it is a public figure: a
+  // case not sorted yet becomes Celebrity; one she marked Known is refused
+  const own0 = await store.getPerson(personId);
+  const cs = own0 && own0.case_id ? await store.getCase(own0.case_id) : null;
+  if (cs && cs.shelf === 'known') throw new Error('Known people are never looked up online. Mark them Celebrity first.');
+  if (cs && !cs.shelf) await store.promoteCaseIfAllPublic(cs.id, personId); // only when everyone in the case has a Wikidata link
   const f = await fetchProfile(qid);
   const own = (prop) => `Source: Wikidata ${f.wikidataUrl} (${prop})${f.wikiUrl ? ` · Wikipedia ${f.wikiUrl}` : ''}`;
   const patch = {};

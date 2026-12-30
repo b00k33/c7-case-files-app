@@ -367,6 +367,7 @@ export async function render(root, ctx, personId, tab = null) {
                 <button type="button" id="edit-person-btn">${zdIcon('pen')}Edit</button>
                 <button type="button" id="inspo-btn" title="Put them on your Inspo board">${zdIcon('star')}Inspo</button>
                 ${person.wikidata_id ? `<a href="https://www.wikidata.org/wiki/${esc(person.wikidata_id)}" target="_blank" rel="noopener" title="This person's Wikidata record">${zdIcon('ext')}Wikidata</a>` : ''}
+                ${kase ? `<button type="button" id="shelf-btn" title="${kase.shelf === 'celebrity' ? 'Known people stay on this laptop: never synced, never looked up online' : 'A Celebrity can be looked up online and synced to your phone'}">${zdIcon('user')}${kase.shelf === 'celebrity' ? 'Move to Known' : 'Mark as Celebrity'}</button>` : ''}
                 ${movedToPeople ? `<button type="button" id="unmove-person-btn" title="This case is in People, not on the Cases grid">${zdIcon('list')}Move back to Cases</button>` : ''}
                 <label class="zd-status" title="Case status"><i class="zd-dot s-${esc(person.status || 'active')}"></i><select id="status-select" aria-label="Case status">${['active', 'watch', 'cold', 'archived'].map((s) => `<option value="${s}" ${s === (person.status || 'active') ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></label>
               </span>
@@ -602,6 +603,11 @@ export async function render(root, ctx, personId, tab = null) {
   // several partners: one Their story button opens a small list of them
   const storyBtn = root.querySelector('#story-menu-btn');
   if (storyBtn) wireMenu(storyBtn, root.querySelector('#story-menu'));
+  // ⋯ → the shelf: the whole case moves (a case with several people moves together)
+  root.querySelector('#shelf-btn')?.addEventListener('click', async () => {
+    await store.setCaseShelf(kase.id, kase.shelf === 'celebrity' ? 'known' : 'celebrity');
+    render(root, ctx, personId, tab);
+  });
   root.querySelector('#unmove-person-btn')?.addEventListener('click', async () => {
     await store.updateCase(kase.id, { hidden: 0 });
     render(root, ctx, personId, tab);
@@ -717,6 +723,8 @@ export async function render(root, ctx, personId, tab = null) {
   root.querySelector('#ll-pictures-btn')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     clearInlineNote(btn);
+    // this searches Wikidata with the titles of their events (schools, places): Celebrity cases only
+    if (!kase || kase.shelf !== 'celebrity') { inlineNote(btn, 'Known people are never looked up online. Mark them Celebrity first (⋯).'); return; }
     btn.disabled = true; btn.textContent = 'Collecting pictures…';
     try {
       const r = await collectEventPictures(store, events, (msg) => { btn.textContent = `Collecting pictures — ${msg}`; });

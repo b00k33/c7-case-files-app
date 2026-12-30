@@ -6,6 +6,7 @@
 
 import * as db from './db.js';
 import { titleCaseName, looksHurried } from './names.js';
+import { caseFilePaths } from './privacy.js';
 
 export function uuid() { return crypto.randomUUID(); }
 export function nowISO() { return new Date().toISOString(); }
@@ -82,11 +83,94 @@ export async function caseSummary(caseId) {
  */
 export async function listAllPeople() {
   return db.exec(
-    `SELECT p.*, c.name AS case_name, c.kind AS case_kind FROM person p
+    `SELECT p.*, c.name AS case_name, c.kind AS case_kind, c.shelf AS case_shelf FROM person p
      LEFT JOIN case_file c ON c.id = p.case_id
      WHERE p.deleted_at IS NULL AND (c.id IS NULL OR (c.deleted_at IS NULL AND c.kind != 'fun'))
      ORDER BY p.display_name COLLATE NOCASE`
   );
+}
+
+// ------------------------------------------------------------- the shelves --
+// 'celebrity' = a public figure; 'known' = someone she knows; null = not sorted
+// yet, which counts as Known (private) so nothing leaks by being unsorted.
+// What private means (never synced, never looked up online) lives in privacy.js.
+
+/** Put a whole case on a shelf. Moving to Celebrity queues the case for sync once, since it was held back. */
+export async function setCaseShelf(caseId, shelf) {
+  if (shelf !== 'known' && shelf !== 'celebrity') throw new Error('shelf must be known or celebrity');
+  const before = db.exec('SELECT shelf FROM case_file WHERE id=?', [caseId])[0];
+  if (!before) return null;
+  await updateCase(caseId, { shelf });
+  if (shelf === 'celebrity' && before.shelf !== 'celebrity') {
+    // everything the case holds was skipped by sync while private: queue it now
+    const mark = (entity, rows) => rows.forEach((r) => db.run('INSERT OR REPLACE INTO c7_outbox (entity, entity_id, queued_at) VALUES (?,?,?)', [entity, r.id, nowISO()]));
+    for (const t of ['person', 'relationship', 'distinct_pair', 'event', 'evidence', 'claim', 'question', 'finding', 'contradiction']) {
+      mark(t, db.exec(`SELECT id FROM ${t} WHERE case_id=?`, [caseId]));
+    }
+    const ids = (t, col, ref, rows) => db.exec(`SELECT id FROM ${t} WHERE ${col} IN (${rows.map(() => '?').join(',') || "''"})`, rows.map((r) => r.id));
+    const people = db.exec('SELECT id FROM person WHERE case_id=?', [caseId]);
+    const events = db.exec('SELECT id FROM event WHERE case_id=?', [caseId]);
+    const evid = db.exec('SELECT id FROM evidence WHERE case_id=?', [caseId]);
+    mark('person_alias', ids('person_alias', 'person_id', 'person', people));
+    mark('address', ids('address', 'person_id', 'person', people));
+    mark('style_image', ids('style_image', 'person_id', 'person', people));
+    mark('event_photo', ids('event_photo', 'event_id', 'event', events));
+    mark('event_video', ids('event_video', 'event_id', 'event', events));
+    mark('evidence_shot', ids('evidence_shot', 'evidence_id', 'evidence', evid));
+    mark('video_moment', ids('video_moment', 'evidence_id', 'evidence', evid));
+    mark('evidence_link', ids('evidence_link', 'evidence_id', 'evidence', evid));
+    // tags on its people, events and evidence (a tagging's outbox id is "tag:type:target")
+    for (const [type, rows] of [['person', people], ['event', events], ['evidence', evid]]) {
+      for (const r of rows) {
+        for (const t of db.exec('SELECT tag_id FROM tagging WHERE target_type=? AND target_id=?', [type, r.id])) {
+          db.run('INSERT OR REPLACE INTO c7_outbox (entity, entity_id, queued_at) VALUES (?,?,?)', ['tagging', `${t.tag_id}:${type}:${r.id}`, nowISO()]);
+        }
+      }
+    }
+    // its pictures were dropped from the upload queue while private: queue them again
+    db.run('CREATE TABLE IF NOT EXISTS c7_asset_queue (file_path TEXT PRIMARY KEY, mime TEXT, queued_at TEXT NOT NULL)');
+    for (const f of caseFilePaths(caseId)) db.run('INSERT OR REPLACE INTO c7_asset_queue (file_path, mime, queued_at) VALUES (?,?,?)', [f, null, nowISO()]);
+    if (outboxListener) { try { outboxListener(); } catch (_) { /* never let sync scheduling break a save */ } }
+  }
+  return getCase(caseId);
+}
+
+/**
+ * Once per database file (the same guard as tidyNames): a case that exists the
+ * day the shelves arrive and has a Wikidata link (its own, or any person in it)
+ * was built from Wikipedia and Wikidata, so it is marked Celebrity. A case with
+ * NO link stays unsorted, which counts as Known (private) until she sorts it:
+ * nothing can say it is a public figure, so nothing is uploaded on a guess.
+ * The run is instant and runs before the first upload (sync.js, main.js), and it
+ * only touches cases created before it ran. Returns the counts.
+ */
+export async function backfillShelves() {
+  if (db.exec("SELECT value FROM meta WHERE key='shelves_v1'")[0]?.value) return null;
+  const cases = db.exec('SELECT id, wikidata_id FROM case_file WHERE deleted_at IS NULL AND shelf IS NULL');
+  let marked = 0;
+  const left = [];
+  for (const c of cases) {
+    const linked = c.wikidata_id || db.exec('SELECT 1 FROM person WHERE case_id=? AND wikidata_id IS NOT NULL AND deleted_at IS NULL LIMIT 1', [c.id]).length;
+    if (linked) { await updateCase(c.id, { shelf: 'celebrity' }); marked++; } else left.push(c.id);
+  }
+  db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('shelves_v1', ?)", [String(Date.now())]);
+  return { marked, unsorted: left.length };
+}
+
+/**
+ * A Wikidata pick says a person is a public figure, but the shelf belongs to the
+ * whole case. So an unsorted case is promoted to Celebrity only when EVERYONE in
+ * it (apart from `exceptPersonId`, the one being matched right now) already has
+ * a Wikidata link. Otherwise it stays unsorted and she decides, so one famous
+ * name never publishes the friends in the same case.
+ */
+export async function promoteCaseIfAllPublic(caseId, exceptPersonId) {
+  const c = db.exec('SELECT shelf FROM case_file WHERE id=?', [caseId])[0];
+  if (!c || c.shelf) return false;
+  const others = db.exec('SELECT 1 FROM person WHERE case_id=? AND deleted_at IS NULL AND wikidata_id IS NULL AND id IS NOT ? LIMIT 1', [caseId, exceptPersonId || null]);
+  if (others.length) return false;
+  await setCaseShelf(caseId, 'celebrity');
+  return true;
 }
 
 /**
@@ -119,9 +203,11 @@ export async function createCase(obj) {
   const id = uuid();
   const now = nowISO();
   db.run(
-    `INSERT INTO case_file (id,name,kind,description,era_start,era_end,owner_id,world,wikidata_id,created_at,updated_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-    [id, obj.name, obj.kind || 'research', obj.description || null, obj.era_start ?? null, obj.era_end ?? null, 'local', obj.world || null, obj.wikidata_id || null, now, now]
+    `INSERT INTO case_file (id,name,kind,description,era_start,era_end,owner_id,world,wikidata_id,shelf,created_at,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    // a case that starts from a Wikidata item is a public figure; anything else
+    // is unsorted (null), which the app treats as Known: private (js/privacy.js)
+    [id, obj.name, obj.kind || 'research', obj.description || null, obj.era_start ?? null, obj.era_end ?? null, 'local', obj.world || null, obj.wikidata_id || null, obj.shelf || (obj.wikidata_id ? 'celebrity' : null), now, now]
   );
   logChange('case_file', id, 'insert', obj);
   return getCase(id);
@@ -179,6 +265,10 @@ export async function createPerson(obj) {
     ]
   );
   logChange('person', id, 'insert', obj);
+  // a person who comes from a Wikidata item is a public figure; an unsorted case
+  // becomes Celebrity only if everyone in it has a Wikidata link (promoteCaseIfAllPublic).
+  // A case she marked Known stays Known.
+  if (obj.wikidata_id && obj.case_id) await promoteCaseIfAllPublic(obj.case_id, id);
   return getPerson(id);
 }
 

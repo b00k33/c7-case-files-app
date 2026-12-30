@@ -16,6 +16,7 @@ import { armNewPersonFlow } from '../new-person-flow.js';
 import { searchPeople, fillFromWikidata, fetchItemPhoto, savePhotoFromUrl } from '../lookup.js';
 import { renderAnimals, animalsCount } from './people-animals.js';
 
+import { getShelfView, setShelfView, shelfOf, CELEBRITY, KNOWN } from '../privacy.js';
 const FILTER_KEY = 'c7-people-filter'; // the People filter tab she last picked
 let peopleSeen = false; // the page rises in when she arrives, not on a redraw after an edit
 window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/people')) peopleSeen = false; });
@@ -336,7 +337,12 @@ async function buildPicRow(p, ctx, dupInfo, onChanged) {
 
 export async function render(root, ctx) {
   const { store } = ctx;
-  const people = await store.listAllPeople();
+  // two shelves, never in one list (her plan, 2026-12-30): Celebrities (what she
+  // had before) and Known (people she knows; never synced, never looked up)
+  const everyone = await store.listAllPeople();
+  const shelf = getShelfView();
+  const shelfCount = { celebrity: everyone.filter((p) => shelfOf(p) === CELEBRITY).length, known: everyone.filter((p) => shelfOf(p) === KNOWN).length };
+  const people = everyone.filter((p) => shelfOf(p) === shelf);
   const missingPhotoCount = people.filter((p) => !p.photo_path && !p.photo_url).length;
 
   // Zanda-style redesign (her ask, 2026-10-23: "redesign the people page the
@@ -365,7 +371,11 @@ export async function render(root, ctx) {
         </div>
         <div class="zd-btns">
           <button class="zb zb-fill" id="new-person-btn">${zdIcon('plus')}Person</button>
-          ${missingPhotoCount ? `<button class="zb" id="find-photos-btn" title="Look up a picture on Wikipedia for everyone who doesn't have one">${zdIcon('img')}Find photos <span class="zd-cnt">${missingPhotoCount}</span></button>` : ''}
+          <span class="zd-shelf" id="shelf-switch" role="group" aria-label="Shelf">
+            <button class="zb${shelf === CELEBRITY ? ' on' : ''}" data-shelf="celebrity" aria-pressed="${shelf === CELEBRITY}">Celebrities <span class="zd-cnt">${shelfCount.celebrity}</span></button>
+            <button class="zb${shelf === KNOWN ? ' on' : ''}" data-shelf="known" aria-pressed="${shelf === KNOWN}" title="People you know. Kept on this laptop: never synced, never looked up online.">Known <span class="zd-cnt">${shelfCount.known}</span></button>
+          </span>
+          ${missingPhotoCount && shelf === CELEBRITY ? `<button class="zb" id="find-photos-btn" title="Look up a picture on Wikipedia for everyone who doesn't have one">${zdIcon('img')}Find photos <span class="zd-cnt">${missingPhotoCount}</span></button>` : ''}
           <span class="zd-sp"></span>
           <a class="zb" href="#/fashion">${zdIcon('star')}Fashion</a>
         </div>
@@ -379,6 +389,12 @@ export async function render(root, ctx) {
     </div>
   `;
 
+  root.querySelector('#shelf-switch').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-shelf]');
+    if (!b || b.dataset.shelf === shelf) return;
+    setShelfView(b.dataset.shelf);
+    render(root, ctx);
+  });
   root.querySelector('#new-person-btn').addEventListener('click', () => openAddPerson(root.querySelector('#new-person-slot'), ctx));
   const findPhotosBtn = root.querySelector('#find-photos-btn');
   if (findPhotosBtn) wireFindPhotos(findPhotosBtn, root.querySelector('#find-photos-slot'), ctx, people, () => render(root, ctx));

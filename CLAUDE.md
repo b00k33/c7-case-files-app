@@ -390,6 +390,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - A per-person Review filter also matches relationship claims via `value.a_id`/`b_id`/`of`. (v120)
 - A new synced table goes in `db.js` `MIGRATIONS`, `schema.sql` and `sync.js` `SYNC_TABLES`; a new column in `ADDED_COLUMNS`. (v166, v187, v196)
 - `c7_records.id` is a uuid; `tagging` ids are hashed (`taggingCloudId()`); read its key from `data` via `localEntityId()`, never parse `record.id`. One bad row fails its 100-row batch and blocks the queue forever. (v189)
+- Two shelves, Known and Celebrities (v234, SPEC §118): `case_file.shelf`, decided only in `js/privacy.js`. Only an explicit `'celebrity'` is public; null (unsorted) counts as Known. Private rows are never uploaded (`push()` drops them from the outbox, `flushUploads()` drops their pictures) and never looked up online (`getJSON()` refuses their names and Wikidata ids). Put a privacy decision at the single exit, never at each caller; a new synced table needs a line in `isPrivateRow`, a new picture column one in `FILE_COLUMNS`. Anything imported or new is unsorted until she marks it Celebrity. Nothing real from a Known person (or her Excel) goes in code, tests, mocks or commits: the deploy repo is public. (v234)
 - A save writes and backs up only when bytes changed; backups at most every 10 min (`BACKUP_GAP_MS`), no 0-byte files. (v223)
 - `getOrCreateFunCase` may fold only an empty duplicate Fun case. (v226)
 

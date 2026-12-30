@@ -10,6 +10,7 @@
 
 import * as db from './db.js';
 import { getClient, currentUserId } from './sync.js';
+import { pathPrivacy } from './privacy.js';
 
 export const BUCKET = 'c7-assets';
 const MAX_EDGE = 1600;
@@ -52,8 +53,15 @@ export async function flushUploads() {
   let done = 0;
   try {
     ensureQueue();
-    const rows = db.exec('SELECT file_path, mime FROM c7_asset_queue ORDER BY queued_at LIMIT 25');
+    // 200 looked at, 25 uploaded at most: files waiting for their row ('unused') never starve the rest
+    const rows = db.exec('SELECT file_path, mime FROM c7_asset_queue ORDER BY queued_at LIMIT 200');
     for (const r of rows) {
+      if (done >= 25) break;
+      // a picture of a Known person never goes to the cloud (privacy.js). Private:
+      // leave the queue for good. Not attached to anything yet: wait, don't upload.
+      const where = pathPrivacy(r.file_path);
+      if (where === 'private') { db.run('DELETE FROM c7_asset_queue WHERE file_path=?', [r.file_path]); continue; }
+      if (where === 'unused') continue;
       let url = null;
       try {
         url = await db.assetUrl(r.file_path);

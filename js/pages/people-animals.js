@@ -15,6 +15,10 @@ import { resolveAssetUrl, preloadImage, compressImage, queueUpload, flushUploads
 import { openShotViewer } from '../ui.js';
 import { fetchTallPhotos, getJSON, SPARQL } from '../lookup.js';
 import { markOpened } from './cases.js';
+import { getShelfView, shelfOf } from '../privacy.js';
+
+// Animals shows the shelf she picked on People, never both in one scroll
+const onShelf = (p) => shelfOf(p) === getShelfView();
 
 // a short word beside the control it is about (no side-lined note box: her
 // standing "no side lines" rule for anything new)
@@ -108,7 +112,7 @@ export async function renderAnimals(body, ctx, { animate = false } = {}) {
   let mode = 'face';
   try { mode = localStorage.getItem(MODE_KEY) === 'body' ? 'body' : 'face'; } catch { /* private window */ }
 
-  let people = await store.listAllPeople();
+  let people = (await store.listAllPeople()).filter(onShelf);
   // Wikidata's answer comes first, so nobody jumps rows under her eyes; a
   // slow answer never holds the page: after 5 s it is drawn, then redrawn
   // in place when the answer arrives
@@ -118,7 +122,7 @@ export async function renderAnimals(body, ctx, { animate = false } = {}) {
     body.innerHTML = '<div class="an-wait">Reading Wikipedia…</div>';
     const fill = fillOnce(store, asking);
     const n = await Promise.race([fill, new Promise((r) => setTimeout(() => r(-1), 5000))]);
-    if (n > 0) people = await store.listAllPeople();
+    if (n > 0) people = (await store.listAllPeople()).filter(onShelf);
     else if (n === -1) late = fill;
   }
 
@@ -194,7 +198,7 @@ export async function renderAnimals(body, ctx, { animate = false } = {}) {
     }
   }
 
-  const reload = async (glowId) => { people = await store.listAllPeople(); await paint({ keepScroll: true, glowId }); };
+  const reload = async (glowId) => { people = (await store.listAllPeople()).filter(onShelf); await paint({ keepScroll: true, glowId }); };
 
   // ---- the big view: ← → through the row the tapped picture is in
   function openViewer(p, rowEl) {

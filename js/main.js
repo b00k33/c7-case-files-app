@@ -345,6 +345,7 @@ async function boot() {
         tidyFallbackDone = true;
         store.tidyNames();
         store.assignCasesToPlacelessPeople();
+        store.backfillShelves();
       });
     } else {
       renderConnectScreen(state);
