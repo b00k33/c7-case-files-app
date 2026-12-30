@@ -89,6 +89,19 @@ test('lifePath: with a master number in the final total', () => {
   eq(r.ok, true); eq(r.master, true); eq(r.value, 11);
   eq(r.parts, { day: 9, dayReduced: 9, month: 1, monthReduced: 1, year: 1900, yearReduced: 1, total: 11 });
 });
+test('lifePath: never 2 — her word 2026-12-30, a 2 is the master 11 (flagged fromTwo)', () => {
+  let found = null;
+  for (let y = 1950; y <= 2005 && !found; y++) for (let m = 1; m <= 12 && !found; m++) for (let d = 1; d <= 28 && !found; d++) {
+    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const r = lifePath(iso);
+    if (r.ok && r.fromTwo) found = r;
+  }
+  eq(found !== null, true);
+  eq([found.value, found.master, found.fromTwo], [11, true, true]);
+  let any2 = false;
+  for (let y = 1900; y <= 2030; y += 1) for (let m = 1; m <= 12; m++) for (const d of [1, 9, 15, 22, 28]) { const r = lifePath(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); if (r.ok && r.value === 2) any2 = true; }
+  eq(any2, false);
+});
 test('lifePath: refuses to guess without a full date', () => {
   eq(lifePath(null), { ok: false, reason: 'needs a day and month' });
   eq(lifePath('1981'), { ok: false, reason: 'needs a day and month' });

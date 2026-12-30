@@ -10,7 +10,7 @@ import { sheetRow, sortSheet, filterSheet } from '../sheet-rows.js';
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 const SORT_KEY = 'c7-sheet-sort';
-const LP_CHIPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33];
+const LP_CHIPS = [1, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33]; // no 2: her word, a life path 2 is the master 11
 // header cells: label, sort key, column class. The four digit groups sort by day / month / year.
 const COLS = [
   ['Name', 'name', 'sh-name'], ['Occupation', 'occupation', 'sh-occ'],

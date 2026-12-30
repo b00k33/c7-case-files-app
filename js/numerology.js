@@ -56,11 +56,17 @@ export function lifePath(dateISO) {
   const monthReduced = reduce(parts.month, false).value;
   const yearReduced = reduce(parts.year, false).value;
   const total = dayReduced + monthReduced + yearReduced;
-  const final = reduce(total, true);
+  let final = reduce(total, true);
+  // her word, 2026-12-30: "no such thing as 2 life path, its 11 - master number".
+  // A life path of 2 is never shown anywhere; it is the master 11. (Only here:
+  // personal years and the other numbers keep their own rules.)
+  const fromTwo = final.value === 2;
+  if (fromTwo) final = { value: 11, master: true };
   return {
     ok: true,
     value: final.value,
     master: final.master,
+    fromTwo,
     parts: {
       day: parts.day, dayReduced,
       month: parts.month, monthReduced,

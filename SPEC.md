@@ -1514,7 +1514,8 @@ the date as **separate digit columns**; the Rabbit printed **Cat**. Built exactl
 - Rows are 18px on desktop (48 rows when the table fills a 900px-high window; 22 on the first screen because the
   header card is above it) and 26px at 360 wide (a finger). Faces are not on the Sheet rows (her "as tight as Excel");
   they are on the Faces tab. At 360 the Name column stays put and the rest scrolls sideways.
-- 66/66 in `tests/browser-tests.html` (5 new Sheet tests, made-up names only). Looked at on a copy of her data at 1220
+- Life path is never 2 (v236, her word 2026-12-30): `lifePath()` returns the master 11 wherever the sum reduces to 2; no 2 chip. Her digit-total method (Sheet Total, keep 11/22/33) is not applied yet, waiting for her word.
+- 67/67 in `tests/browser-tests.html` (5 new Sheet tests, made-up names only). Looked at on a copy of her data at 1220
   and 360 wide in a test window; the copy was deleted. Not seen: folder mode, real sync, her phone.
 
 ## 118. Two shelves, Known and Celebrities: private means never synced, never looked up (v234, 2026-12-30)
