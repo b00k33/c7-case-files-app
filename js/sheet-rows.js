@@ -61,7 +61,14 @@ export function sortSheet(rows, key, dir = 1) {
 }
 
 /** The single jobs in an occupation cell ("actor, film producer" is two), lower case, no repeats. */
+const occMemo = new Map();
 export function occupationKeys(text) {
+  const t = String(text || '');
+  let k = occMemo.get(t);
+  if (!k) { k = occupationKeysRaw(t); occMemo.set(t, k); }
+  return k;
+}
+function occupationKeysRaw(text) {
   return [...new Set(String(text || '').split(/[,;\/]/).map((s) => s.trim().toLowerCase()).filter(Boolean))];
 }
 

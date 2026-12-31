@@ -521,8 +521,12 @@ export async function render(root, ctx) {
   const opened = openedMap();
   const allCases = (await store.listCases()).filter((c) => c.kind !== 'fun' && !c.hidden);
   const shelf = getShelfView();
-  const shelfCount = { celebrity: allCases.filter((c) => shelfOf(c) === CELEBRITY).length, known: allCases.filter((c) => shelfOf(c) === KNOWN).length };
-  const cases = allCases.filter((c) => shelfOf(c) === shelf);
+  const countOn = (s) => allCases.filter((c) => c.kind !== 'person' && shelfOf(c) === s).length;
+  const shelfCount = { celebrity: countOn(CELEBRITY), known: countOn(KNOWN) };
+  // her word, 2026-12-31: "no single people in cases". A case about one person is
+  // not listed here (nothing is changed on it): the person is on the People page.
+  const groupCases = allCases.filter((c) => c.kind !== 'person');
+  const cases = groupCases.filter((c) => shelfOf(c) === shelf);
   const withSums = await Promise.all(cases.map(async (c) => ({ c, sum: await store.caseSummary(c.id) })));
   const dupOf = findDuplicateCases(withSums);
   // most recently opened first — the one she was just in is at the top
@@ -641,14 +645,27 @@ export async function render(root, ctx) {
     return;
   }
   // every tile is built (faces decoded) before any of them is shown
-  const list = document.createElement('div');
-  list.className = 'tile-grid';
   const onChanged = () => render(root, ctx);
   const rows = await Promise.all(withSums.map(({ c, sum }) => buildPicRow(c, sum, ctx, store, onChanged, dupOf.get(c.id))));
-  rows.forEach((r, i) => { r.style.setProperty('--i', String(Math.min(i, 24))); list.appendChild(r); });
   // the case she was last in carries a small "Last opened" tag
   if (rows[0] && opened[withSums[0].c.id]) rows[0].querySelector('.pic')?.insertAdjacentHTML('beforeend', '<span class="dash-last">Last opened</span>');
-  body.appendChild(list);
+  // her ask, 2026-12-31 ("improve the display of cases companies etc"): one titled
+  // band per kind (families, companies, series, events), newest opened first in each
+  const BANDS = [['family', 'Families'], ['company', 'Companies'], ['series', 'Series'], ['event', 'Events']];
+  const bandOf = (k) => (BANDS.some(([b]) => b === k) ? k : 'other');
+  let n = 0;
+  for (const [k, label] of [...BANDS, ['other', 'Other']]) {
+    const mine = rows.filter((_, i) => bandOf(withSums[i].c.kind) === k);
+    if (!mine.length) continue;
+    const band = document.createElement('section');
+    band.className = 'cs-band';
+    band.innerHTML = `<h2 class="cs-band-title">${label} <span class="zd-cnt">${mine.length}</span></h2>`;
+    const list = document.createElement('div');
+    list.className = 'tile-grid';
+    mine.forEach((r) => { r.style.setProperty('--i', String(Math.min(n++, 24))); list.appendChild(r); });
+    band.appendChild(list);
+    body.appendChild(band);
+  }
   liveliness(root);
 
   // (the page's own "Search everything" box left on 2026-09-07 — the one

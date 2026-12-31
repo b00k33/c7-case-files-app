@@ -3362,3 +3362,12 @@ blue; grey = everyone), the gap in points over each pair, people count under eac
 chance (meaning in the hover text). Biggest gaps are bars left (fewer, red) and right (more, green) of a centre line;
 a tap picks that job. Rule for this page: visuals first, few words. Tests 70/70; seen at 1220 on a copy. The page takes
 several seconds to open with 2,500 people (not timed, not fixed). Phone width not looked at.
+
+## v243 (2026-12-31): Cases in bands, no single people; Sheet draws as you scroll
+Her words, in order: "change this to family cases", "no singles just families", then "actually i want to keep the cases
+page but i want to improve the display of cases companies etc" and "no single people in cases". Built the last two (the
+first two were undone before any deploy). Cases lists no person-kind case (nothing changed on them: the person is on
+People), so the "Move all to People" button and the "about one person" count no longer appear. Tiles sit in titled
+bands: Families, Companies, Series, Events, Other; newest opened first inside each. Sheet: rows are drawn 300 at a time
+as she scrolls (ready for thousands of people); job lookups are remembered. Tests 70/70; seen at 1220 on a copy.
+Not looked at: phone width; a person-kind case can now only be reached from People.

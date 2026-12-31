@@ -103,10 +103,20 @@ export function renderSheet(body, people, { onOpen }) {
     if (b.dataset.clear) { occs.clear(); paint(); } else toggleJob(b.dataset.job);
   });
 
+  const scroller = body.querySelector('.sh-scroll');
+  const CHUNK = 300;
+  let shown = []; let drawn = 0;
+  const more = () => {
+    if (drawn >= shown.length) return;
+    tbody.insertAdjacentHTML('beforeend', shown.slice(drawn, drawn + CHUNK).map(rowHtml).join(''));
+    drawn += CHUNK;
+  };
+  scroller.addEventListener('scroll', () => { if (scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 600) more(); });
   const paint = () => {
     const rows = sortSheet(filterSheet(all, { q, lp, occs: [...occs] }), sort.key, sort.dir);
     paintJobs();
-    tbody.innerHTML = rows.map(rowHtml).join('');
+    // thousands of people: draw the first screens, add the rest as she scrolls down
+    shown = rows; drawn = 0; tbody.innerHTML = ''; scroller.scrollTop = 0; more();
     count.textContent = `${rows.length} of ${all.length}`;
     body.querySelectorAll('th[data-sort]').forEach((th) => {
       const on = th.dataset.sort === sort.key;
