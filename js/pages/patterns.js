@@ -4,7 +4,7 @@ import { exactBirth } from '../person-dates.js';
 import { searchPeople, fillFromWikidata } from '../lookup.js';
 import { renderWikiFeed, countUp, zdIcon, wireMenu } from '../ui.js';
 import { sheetRow } from '../sheet-rows.js';
-import { MEASURES, jobsWithDates, compareJob, topTrends } from '../occ-stats.js';
+import { MEASURES, jobsWithDates, compareJob } from '../occ-stats.js';
 import { shelfOf, getShelfView } from '../privacy.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -239,57 +239,37 @@ async function occupationStatsPanel(ctx) {
     panel.appendChild(emptyState({ missing: 'Not enough people yet.', why: 'A job needs 20 people with a full birth date before its numbers mean anything.' }));
     return panel;
   }
-  let job = jobs[0].name; // opens on the job with the most people
+  // her words, 2026-12-31: "i just want to know the majority and minority of lifepaths chinese
+  // zodiacs etc". So: three charts, most common first, MOST on the top row and LEAST on the
+  // bottom, for everyone or for one job. The comparison against everyone (the marker line, the
+  // more / fewer triangles, the two boards of gaps) is gone: she did not follow it.
+  const EVERYONE = '';
+  let job = EVERYONE; // opens on everyone
   const jobsAz = [...jobs].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-
-  const trends = topTrends(rows, { limit: 400 });
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
-  // her "improve the graph views" (2026-12-31): all three measures at once as
-  // column charts (colour = this job, grey = everyone), the gap in points over each
-  // pair, and the biggest gaps as bars left (fewer) and right (more) of a centre line
-  const pts = (c) => `${c.share >= c.baseShare ? '+' : '−'}${Math.abs((c.share - c.baseShare) * 100).toFixed(1)}`;
-  // her pick A, 2026-12-31 ("its not easy to see who is in the lead and who is the
-  // least"): rows sorted from most common to least common in this job, the top one
-  // marked LEAD and the bottom one LEAST; the thin grey line is everyone
   const chart = ([key, label, values]) => {
-    const cmp = compareJob(rows, job, key, values);
+    const cmp = compareJob(rows, job === EVERYONE ? null : job, key, values);
     const cells = [...cmp.cells].sort((a, b) => b.share - a.share || b.n - a.n);
-    const max = Math.max(...cells.map((c) => Math.max(c.share, c.baseShare)), 0.01);
+    const max = Math.max(...cells.map((c) => c.share), 0.01);
     const w = (x) => Math.max(x > 0 ? 1 : 0, Math.round((x / max) * 100));
     return `<div class="oc-chart oc-${key}"><div class="oc-title">${label}</div><div class="or-rows">${cells.map((c, i) => {
       const grp = key === 'animal' ? ` oc-cn-${zodiacGroup(c.value)}` : '';
-      const tip = `${c.value}: ${c.n} people, ${pct(c.share)} in this job, ${pct(c.baseShare)} of everyone (${pts(c)} points), ${c.expected.toFixed(1)} expected`;
-      const tag = i === 0 ? '<span class="or-tag or-lead">Lead</span>' : (i === cells.length - 1 ? '<span class="or-tag or-least">Least</span>' : '');
-      const mark = c.strong ? `<span class="${c.z > 0 ? 'os-up' : 'os-down'}"><b>${c.z > 0 ? '▲' : '▼'}</b></span>` : '';
+      const tip = `${c.value}: ${c.n} of ${cmp.n} people, ${pct(c.share)}`;
+      const tag = i === 0 ? '<span class="or-tag or-lead">Most</span>' : (i === cells.length - 1 ? '<span class="or-tag or-least">Least</span>' : '');
       return `<div class="or-row${i === 0 ? ' or-first' : ''}${i === cells.length - 1 ? ' or-last' : ''}${grp}" title="${esc(tip)}">
         <b class="or-val">${esc(c.value)}</b>
-        <span class="or-track"><i class="oc-job" style="width:${w(c.share)}%"></i><u style="left:${w(c.baseShare)}%"></u></span>
-        <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span><span class="or-tail">${mark}${tag}</span></div>`;
+        <span class="or-track"><i class="oc-job" style="width:${w(c.share)}%"></i></span>
+        <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span><span class="or-tail">${tag}</span></div>`;
     }).join('')}</div></div>`;
   };
   const paint = () => {
-    const n = jobs.find((j) => j.name === job).count;
-    const tMax = Math.max(...trends.map((t) => Math.abs(t.share - t.baseShare)), 0.01);
+    const n = job === EVERYONE ? dated : jobs.find((j) => j.name === job).count;
     panel.innerHTML = `
-      <div class="panel-title">Numbers by occupation · ${dated} people with a full birth date</div>
+      <div class="panel-title">Most and least · ${dated} people with a full birth date</div>
       <div class="row wrap os-bar" style="gap:8px 14px;align-items:center">
-        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Occupation">${esc(job)} <b>${n}</b> ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
-        <span class="oc-legend"><i class="oc-key oc-key-job"></i>${esc(job)}<i class="or-key-all"></i>everyone<span class="os-up" title="More than expected, unlikely to be chance (2 standard steps or more, at least 5 people expected)"><b>▲</b></span>more<span class="os-down" title="Fewer than expected, unlikely to be chance"><b>▼</b></span>fewer</span>
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one occupation">${job === EVERYONE ? 'Everyone' : esc(job)} <b>${n}</b> ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
       </div>
-      <div class="or-grid">${MEASURES.map(chart).join('')}</div>
-      
-      ${trends.length ? `<div class="og-boards">${[['up', 'More common than usual', trends.filter((t) => t.z > 0)], ['down', 'Rarer than usual', trends.filter((t) => t.z < 0)]].map(([dir, title, list]) => {
-        // her ask, 2026-12-31 ("biggest gaps section, improve the display"): two ranked
-        // boards, biggest gap first, the value as a coloured chip, the gap as the bar
-        const top = [...list].sort((a, b) => Math.abs(b.share - b.baseShare) - Math.abs(a.share - a.baseShare)).slice(0, 8);
-        return `<div class="og-board og-${dir}"><div class="oc-title">${title}</div>${top.length ? top.map((t, i) => {
-          const w = Math.max(3, Math.round((Math.abs(t.share - t.baseShare) / tMax) * 100));
-          const chip = t.key === 'animal' ? `oc-cn-${zodiacGroup(t.value)}` : `og-${t.key}`;
-          const tip = `${t.job}: ${t.label} ${t.value}, ${t.n} people, ${pct(t.share)} of this job against ${pct(t.baseShare)} of everyone, so about ${Math.round(t.expected)} would be usual`;
-          // her pick A, 2026-12-31 ("i dont understand fewer than expected"): real counts, how many the job has beside how many would be usual
-          return `<button type="button" class="os-trend og-row" data-job="${esc(t.job)}" title="${esc(tip)}"><span class="og-rank">${i + 1}</span><span class="og-job">${esc(t.job)}</span><span class="og-chip ${chip}">${t.key === 'lp' ? 'LP ' : (t.key === 'energy' ? 'E ' : '')}${esc(t.value)}</span><span class="og-has">has <b>${t.n}</b></span><span class="og-usual">usual ${Math.round(t.expected)}</span></button>`;
-        }).join('') : '<div class="os-note">None yet.</div>'}</div>`;
-      }).join('')}</div>` : '<div class="os-note">No gap is big enough to mark yet.</div>'}`;
+      <div class="or-grid">${MEASURES.map(chart).join('')}</div>`;
     // her pick, 2026-12-31 ("list of occupation seems randomly organised"): A to Z, with a search box
     const btn = panel.querySelector('.os-job-btn'); const menu = panel.querySelector('.os-job-menu');
     const find = panel.querySelector('.sh-occ-find'); const items = panel.querySelector('.sh-occ-items');
@@ -297,15 +277,15 @@ async function occupationStatsPanel(ctx) {
     const paintJobs = () => {
       const q = find.value.trim().toLowerCase();
       const list = jobsAz.filter((j) => !q || j.name.toLowerCase().includes(q));
-      items.innerHTML = list.length
-        ? list.map((j) => `<button type="button" class="sh-occ-item${j.name === job ? ' on' : ''}" data-job="${esc(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
+      const all = q ? '' : `<button type="button" class="sh-occ-item${job === EVERYONE ? ' on' : ''}" data-job=""><span>Everyone</span><b>${dated}</b></button>`;
+      items.innerHTML = list.length || all
+        ? all + list.map((j) => `<button type="button" class="sh-occ-item${j.name === job ? ' on' : ''}" data-job="${esc(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
         : '<div class="sh-occ-none">No job by that name.</div>';
     };
     btn.addEventListener('click', () => { if (!menu.hidden) { find.value = ''; paintJobs(); find.focus(); items.scrollTop = 0; } });
     find.addEventListener('input', paintJobs);
     find.addEventListener('keydown', (e) => { if (e.key === 'Enter') items.querySelector('[data-job]')?.click(); });
     items.addEventListener('click', (e) => { const b = e.target.closest('[data-job]'); if (!b) return; closeMenu(); job = b.dataset.job; paint(); });
-    panel.querySelectorAll('.os-trend').forEach((b) => b.addEventListener('click', () => { job = b.dataset.job; paint(); panel.scrollIntoView({ block: 'start' }); }));
   };
   paint();
   return panel;

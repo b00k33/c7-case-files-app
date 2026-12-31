@@ -3499,3 +3499,13 @@ path bars on Patterns gold; boards as real counts ("has 0, usual 6").
 Her words: "chinese zodiac colors need to be more distinct" (the three pale Excel fills looked alike on the dark
 ground). Her picks: the app's own four zodiac colours, on Patterns and the People Sheet. In `aurora` the
 `--sh-cn-*` tokens now read `--zc-*`; day, night and cute keep her Excel fills.
+
+## v254 (2026-12-31): Patterns shows most and least only
+
+Her words: "i dont understand fewer than expected", "rarer than usual doesnt make sense on its own", "i still
+dont get it" (three wordings and two explanations did not land), then: "i just want to know the majority and
+minority of lifepaths chinese zodiacs etc" and "based on the minority i can see which life path or energy is rare
+in the occupation". Built to that: the panel is "Most and least", three ranked charts with MOST on the top row and
+LEAST on the bottom, for Everyone (the default, new) or one occupation. Removed: the two boards, the "everyone"
+marker line, the more / fewer triangles and the legend. `topTrends` stays in `js/occ-stats.js` (tested, unused).
+Checked on a copy at 1220: tests 72/72, Everyone and a job picked, no errors.

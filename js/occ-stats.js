@@ -50,7 +50,8 @@ export function jobsWithDates(rows, min = 20) {
 export function compareJob(rows, job, key, values) {
   const ix = indexOf(rows);
   const all = ix.all[key];
-  const grp = (ix.jobs.get(job) || {})[key] || { n: 0, by: new Map() };
+  // job null = everyone
+  const grp = job == null ? all : ((ix.jobs.get(job) || {})[key] || { n: 0, by: new Map() });
   const N = grp.n; const T = all.n;
   return {
     job, n: N, total: T,
