@@ -1,6 +1,6 @@
 // The study library (her pick, 2026-12-31: "A study library, not in People"). People from
 // Wikidata who are counted on Patterns but are not in her People list, so the saved file and
-// the app's speed stay as they are. packs/study-people.json: [[Wikidata id, birth date, jobs]].
+// the app's speed stay as they are. packs/study-people.json: [[Wikidata id, birth date, jobs, f or m, name, country]].
 // Only full birth dates, born 1583 or later, one birth date on Wikidata. Read only.
 import { sheetRow } from './sheet-rows.js';
 
@@ -15,7 +15,7 @@ export async function loadStudyRows() {
 }
 
 export function toStudyRows(pack) {
-  return pack.map(([q, b, o]) => sheetRow({ id: q, display_name: '', occupation: o || '', birth_date: b, birth_precision: 'day' })).filter((r) => r.ok);
+  return pack.map(([q, b, o, g, n, c]) => ({ ...sheetRow({ id: q, display_name: n || '', occupation: o || '', birth_date: b, birth_precision: 'day' }), sex: g === 'f' || g === 'm' ? g : '', nat: c || '' })).filter((r) => r.ok);
 }
 
 /** Her rows plus the library people she does not already have (matched by Wikidata id). */
@@ -23,4 +23,41 @@ export function withStudy(ownRows, ownWikidataIds, studyRows) {
   const have = ownWikidataIds instanceof Set ? ownWikidataIds : new Set(ownWikidataIds);
   const extra = studyRows.filter((r) => !have.has(r.id));
   return { rows: [...ownRows, ...extra], added: extra.length };
+}
+
+// Women and men (her ask, 2026-12-31: "give breakdown between men and women"). Library rows carry
+// it as a fourth field. For the people of the other Wikipedia packs it is packs/wiki-gender.json:
+// { f: "Q1 Q2 ...", m: "Q3 ..." }, from Wikidata's "sex or gender". Read only.
+let sexCache = null;
+export async function loadSexMap() {
+  if (sexCache) return sexCache;
+  const map = new Map();
+  try {
+    const res = await fetch('packs/wiki-gender.json'); const j = res.ok ? await res.json() : {};
+    for (const k of ['f', 'm']) for (const q of String(j[k] || '').split(' ')) if (q) map.set(q, k);
+  } catch (_) { /* offline before the pack was cached: no split, the charts still draw */ }
+  sexCache = map;
+  return map;
+}
+/** 'f', 'm' or '': what she typed on the person wins, then the pack by Wikidata id. Never guessed from a name. */
+export function sexOf(gender, wikidataId, map) {
+  const g = String(gender || '').trim().toLowerCase();
+  if (/^(f|female|woman|girl)$/.test(g)) return 'f';
+  if (/^(m|male|man|boy)$/.test(g)) return 'm';
+  return (wikidataId && map && map.get(wikidataId)) || '';
+}
+
+// Nationality (her words 2026-12-31: "include nationality too"): Wikidata's country of citizenship,
+// the first one listed when there are several. Library rows carry it; packs/wiki-nat.json has it
+// for the people of the other Wikipedia packs: { "Country": "Q1 Q2 ..." }. What she typed on a person wins.
+let natCache = null;
+export async function loadNatMap() {
+  if (natCache) return natCache;
+  const map = new Map();
+  try {
+    const res = await fetch('packs/wiki-nat.json'); const j = res.ok ? await res.json() : {};
+    for (const [c, ids] of Object.entries(j)) for (const q of String(ids).split(' ')) if (q) map.set(q, c);
+  } catch (_) { /* no pack yet: no nationality line, the list still opens */ }
+  natCache = map;
+  return map;
 }

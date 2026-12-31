@@ -242,7 +242,7 @@ now. New build entries go in `HISTORY.md`; only a rule that still binds is added
 
 **Where a section above is older than a rule below, the newer rule wins.** Lines above known to be out of date: the
 phone tab order and home page (People is first since v213); "Contradictions" and "Dashboard (old)" were removed
-(v186); Import left the person tabs (v226); the test suite is 74/74, not 44/44; a person opens on the Tree tab
+(v186); Import left the person tabs (v226); the test suite is 75/75, not 44/44; a person opens on the Tree tab
 (Tree · Profile · Evidence · More), not Profile (v233).
 **Open, her word needed:** "anything visible gets a mock first" (code6 section) against "always push live" and the
 lively pages built without mocks (v205–v211). Until she says, show a mock for a new visible design.
@@ -338,9 +338,10 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Patterns charts are ranked rows, most common first, MOST on the top row and LEAST on the bottom, for Everyone or one occupation. She wants only majority and minority (her words 2026-12-31): no comparison against everyone, no "expected", no gap boards, no triangles. Do not bring them back. (v248, v254)
 - The look is Northern lights (`aurora`, her picks 2026-12-31, SPEC §123): mint, violet and gold only; never add a colour without her say so; pink only in the Chinese zodiac; a slim bar and a thin title line (name and count said once, there); Sheet palette A; Patterns boards as "has N, usual M". (v252)
 - Patterns occupation list is A to Z with a search box (her picks 2026-12-31, after "list of occupation seems randomly organised"); do not sort it by count again. (v251)
-- Wealth and the study library (her picks 2026-12-31, SPEC §124): Wikidata net worth, every figure shown with its year, never called current; the Wealth page and the library only read their packs. The study library is for counting on Patterns only: never added to People, no names, Celebrities shelf only, and Patterns says how many came from it. (v255)
+- Wealth and the study library (her picks 2026-12-31, SPEC §124): Wikidata net worth, every figure shown with its year, never called current; the Wealth page and the library only read their packs. The study library is for counting on Patterns only: never added to People, Celebrities shelf only (it carries names, sex and country since v258, her ask to open the list behind a bar), and Patterns says how many came from it. (v255)
 - Simple surface audit (her word through 33, 2026-12-31: simple outside, the system underneath, consistent): a count is said once per screen; a waiting pill shows only above zero; no pink outside the Chinese zodiac in any rule of `app.css`; status reads in plain words. A Wealth birth date is added only when a source was opened and holds it; a year alone stays a year. (v256)
 - Special life path totals (her words 2026-12-31: "impure 33 is 33/6, impure 22 is 22/4, 20 is 20/11, 28/1"; her pick: usual rows plus rows for the special ones): on Patterns only, under the usual life path rows, counted by the total of every digit of the birth date. The life path number itself is not changed by this. (v257)
+- Patterns bars (her words 2026-12-31, SPEC §124): each bar is split women solid, men lighter, shares beside it; a tapped row opens its people under the charts with the nationality shares on the head line. Sex and nationality come from Wikidata packs or from what she typed, never guessed from a name. (v258)
 - Patterns › Numbers by occupation (her words 2026-12-31: "use mostly visuals to communicate data"): charts carry the data, words stay a short key; do not add explanatory paragraphs or tables back. (v242)
 - Cases lists no single-person case (her word 2026-12-31: "no single people in cases") and shows its tiles in bands by kind: Families, Companies, Series, Events. She chose to keep the Cases page, not rename it. (v243)
 - Relatives and family cases (her pick 2026-12-31: "Everything Wikipedia lists", SPEC §122): a bulk add checks `store.listPeopleKeys()` (everyone, Fun & Zodiac too), runs one at a time (`wikiJob`), and turns the audit line off (`setBulkImport`). People in her own cases are never moved; Known people are never touched. (v250)
@@ -455,7 +456,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Setting `c7-current-case` in localStorage does not switch case; use `ctx.setCaseId`. (v225)
 - The hidden pane freezes animations/lazy images at frame one, never fires `ResizeObserver`, reports a touch pointer, can't fake hover; folder mode and real sync can't be tested. Report these as not seen. (v189, v205–v225)
 - In the hidden pane `img.decode()` never settles and a smooth scroll never moves: for a test, patch `Element.prototype.scrollIntoView` to `behavior: 'auto'` in that tab only, and add a style turning animation off to see the settled page. (v232)
-- `tests/browser-tests.html` (74/74 at `v257`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
+- `tests/browser-tests.html` (75/75 at `v258`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
 - Phone checks in the test window: the mobile size also emulates a touch phone, so C7's 44px phone button floor (`max-width: 640px`) applies; compare `document.documentElement.scrollWidth` with `innerWidth` (a wide child widens the whole page and `innerWidth` grows with it). (v233)
 - Interconnected or data-merge changes get an adversarial multi-lens review before push (ask what happens when merged things reference each other). (v86, v112)
 - A failed agent's "not confirmed" is not a refutation; re-check. Re-run coverage searches wider (e.g. `createPerson(` including `store.js`) and grep for reachability after removals. (v87, v89, v186)

@@ -3532,3 +3532,11 @@ Her words (through 33): "include impure e.g. birthdays on double digit days cna 
 - Not changed: the life path number itself (day, month and year reduced, then summed), the person page, the Sheet, Wealth.
 - Study library topped up to 66,306 people: every one of the 100 occupations now has 1,000 except researcher (304) and academic (978).
 - Tests 74/74. Seen on a copy at 1220 and 360: Everyone shows 28/1 7.2%, 33/6 5.3%, 22/4 3.6%, 20/11 2.2%; Patterns opens in under 3 seconds.
+
+## v258 (2026-12-31): Patterns: women and men in each bar, the list behind a bar, nationality
+Her words (through 33): "give breakdown between men and women"; her answer to the picture question: "i want to see of the total 6lp, what percentage are women vs men"; "include nationality too"; "if i want to see the actual list e.g. 81 people that are 3lp, i can open the list".
+- Each bar on Patterns is split: women solid, men the same colour lighter, with both shares beside it (of the people who have it recorded). No new colour.
+- Tap a row (the special total rows too): its people open under the charts, A to Z, 100 at a time, with name, birth date and nationality; the head line gives the count, the women and men shares, and the six most common nationalities. Her own people open their page; library and wealth people open their English Wikipedia page through Wikidata.
+- Data, all from Wikidata: sex or gender for 105,576 of 105,709 people (the 133 with another or two values are left out of the split); a name for 104,906; a country of citizenship for 93,202 (491 different ones; the first listed when there are several; old states such as Soviet Union stay as Wikidata has them). Library rows now carry `[id, birth date, jobs, f or m, name, country]` (6.9 MB); the other packs' people are in `packs/wiki-gender.json` and `packs/wiki-nat.json`. What she typed on a person (Gender, Nationality) wins over the packs.
+- The library is no longer name free: she asked to open the list. It is still never added to People.
+- Tests 75/75. Seen on a copy at 1220 and 360: Everyone, actor, Top 1000 richest (life path 3 opens 81 people), Show more, Close. Not seen: her own window, the other three grounds.

@@ -3351,3 +3351,26 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 .or-key { margin: 8px 0 2px; font-size: 11px; color: var(--text-3); }
 .oc-lp .or-special .or-val { width: 44px; }
 .oc-lp .or-special .oc-job { opacity: .5; }
+
+/* v258: women and men inside each bar (her ask): women solid, men the same colour lighter; no new colour */
+.or-track i s { position: absolute; right: 0; top: 0; bottom: 0; background: var(--ink-1); opacity: .55; text-decoration: none; }
+.or-sex { flex: none; width: 96px; text-align: right; font-size: 11px; color: var(--text-2); white-space: nowrap; }
+@media (max-width: 640px) { .or-sex { width: 80px; font-size: 10.5px; } .or-people { grid-template-columns: 1fr; } .os-panel .or-n { display: none; } .os-panel .or-tail { width: 48px; } .os-panel .or-track { min-width: 40px; } }
+
+/* v258: the people behind a bar (her ask): tap a row, its list opens under the charts */
+.or-row[data-k] { cursor: pointer; }
+.or-row[data-k]:hover .or-val, .or-row.or-open .or-val { color: var(--brass); }
+.or-row.or-open { background: color-mix(in srgb, var(--brass) 8%, transparent); }
+.or-list { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.or-list[hidden] { display: none; }
+.or-list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; color: var(--text-2); }
+.or-list-head b { color: var(--text); font-size: 14px; }
+.or-list-head .or-list-close { margin-left: auto; }
+.or-list-nat { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--text-2); }
+.or-list-nat b { color: var(--text); }
+.or-people { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 24px; }
+.or-person { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--line); font-size: 12.5px; min-width: 0; }
+.or-person a { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); text-decoration: none; }
+.or-person a:hover { color: var(--brass); }
+.or-person span { flex: none; color: var(--text-2); font-size: 11.5px; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.or-list-more { margin-top: 8px; }

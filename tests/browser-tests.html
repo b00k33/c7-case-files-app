@@ -11,7 +11,7 @@ import { jobsWithDates, compareJob, topTrends } from '../js/occ-stats.js';
 import { planPack, planCompanies } from '../js/wiki-pack.js';
 import { planFamilies } from '../js/wiki-families.js';
 import { wealthRows, rankCells, foundings, ageBand, money, yearAnimal } from '../js/wealth.js';
-import { toStudyRows, withStudy } from '../js/study.js';
+import { toStudyRows, withStudy, sexOf } from '../js/study.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -590,6 +590,12 @@ test('study library: only full dates, and nobody she already has is counted twic
   eq(lib.map((r) => r.id), ['Q1', 'Q2']);
   const s = withStudy([{ id: 'own', ok: true }], ['Q2'], lib);
   eq([s.added, s.rows.map((r) => r.id)], [1, ['own', 'Q1']]);
+});
+
+test('women and men: her own word wins, then the pack by Wikidata id, never a guess', () => {
+  const map = new Map([['Q1', 'f'], ['Q2', 'm']]);
+  eq([sexOf('Female', 'Q2', map), sexOf('', 'Q1', map), sexOf('', 'Q2', map), sexOf('unknown', 'Q9', map), sexOf(null, null, map)], ['f', 'f', 'm', '', '']);
+  eq(toStudyRows([['Q5', '1990-03-04', 'actor', 'f'], ['Q6', '1990-03-04', 'actor']]).map((r) => r.sex), ['f', '']);
 });
 
 const pass = results.filter(r => r.pass).length;
