@@ -11,6 +11,7 @@ import { foldName } from './privacy.js';
 
 export const PACK_GROUPS = [
   ['actors', 'Actors'], ['scientists', 'Scientists'], ['inventors', 'Inventors'], ['founders', 'Founders and business'],
+  ['politicians', 'Politicians and leaders'], ['singers', 'Singers and musicians'], ['athletes', 'Athletes'], ['writers', 'Writers'],
 ];
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }

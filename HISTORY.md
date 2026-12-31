@@ -3371,3 +3371,14 @@ People), so the "Move all to People" button and the "about one person" count no 
 bands: Families, Companies, Series, Events, Other; newest opened first inside each. Sheet: rows are drawn 300 at a time
 as she scrolls (ready for thousands of people); job lookups are remembered. Tests 70/70; seen at 1220 on a copy.
 Not looked at: phone width; a person-kind case can now only be reached from People.
+
+## v244 (2026-12-31): 5,000 more famous people in the Wikipedia pack
+Her words: "add 1000 profiles of people for statistical analysis", "from wiki", "include athletes", "in fact make that
+5000". The pack now has 6,942 people: the first four groups plus Politicians and leaders 951, Singers and musicians
+1,250, Athletes 1,399 (football, basketball, tennis, boxing, track), Writers 1,400. Same rules as v241 (full birth date,
+born 1583 or later, one birth date on Wikidata), plus at least 20 language Wikipedias. Politicians were pulled by
+country (30 countries, most famous first) because the first list was full of obscure names; they stop at 951. A person
+sits in one group only (politicians are sorted first, so a leader who also wrote is a politician). She taps People ›
+From Wikipedia › Add. On a copy: 4,969 added in 19 s, 31 skipped as already there; Sheet opens in 0.8 s and Patterns in
+2.5 s with 7,475 people. Not seen: her real data, sync of the new people, phone width. Tests not re-run for this data-only
+change (70/70 at v243).
