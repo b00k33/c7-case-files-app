@@ -247,17 +247,23 @@ async function occupationStatsPanel(ctx) {
   // column charts (colour = this job, grey = everyone), the gap in points over each
   // pair, and the biggest gaps as bars left (fewer) and right (more) of a centre line
   const pts = (c) => `${c.share >= c.baseShare ? '+' : '−'}${Math.abs((c.share - c.baseShare) * 100).toFixed(1)}`;
+  // her pick A, 2026-12-31 ("its not easy to see who is in the lead and who is the
+  // least"): rows sorted from most common to least common in this job, the top one
+  // marked LEAD and the bottom one LEAST; the thin grey line is everyone
   const chart = ([key, label, values]) => {
     const cmp = compareJob(rows, job, key, values);
-    const max = Math.max(...cmp.cells.map((c) => Math.max(c.share, c.baseShare)), 0.01);
-    const h = (x) => Math.max(x > 0 ? 2 : 0, Math.round((x / max) * 100));
-    return `<div class="oc-chart oc-${key}"><div class="oc-title">${label}</div><div class="oc-cols">${cmp.cells.map((c) => {
+    const cells = [...cmp.cells].sort((a, b) => b.share - a.share || b.n - a.n);
+    const max = Math.max(...cells.map((c) => Math.max(c.share, c.baseShare)), 0.01);
+    const w = (x) => Math.max(x > 0 ? 1 : 0, Math.round((x / max) * 100));
+    return `<div class="oc-chart oc-${key}"><div class="oc-title">${label}</div><div class="or-rows">${cells.map((c, i) => {
       const grp = key === 'animal' ? ` oc-cn-${zodiacGroup(c.value)}` : '';
-      const tip = `${c.value}: ${c.n} people, ${pct(c.share)} in this job, ${pct(c.baseShare)} of everyone, ${c.expected.toFixed(1)} expected`;
-      return `<div class="oc-col${c.strong ? (c.z > 0 ? ' os-up' : ' os-down') : ''}${grp}" title="${esc(tip)}">
-        <div class="oc-gap">${c.strong ? (c.z > 0 ? '▲ ' : '▼ ') : ''}${pts(c)}</div>
-        <div class="oc-bars"><span class="oc-b oc-job" style="height:${h(c.share)}%"><b>${pct(c.share)}</b></span><span class="oc-b oc-all" style="height:${h(c.baseShare)}%"><b>${pct(c.baseShare)}</b></span></div>
-        <div class="oc-val">${esc(c.value)}</div><div class="oc-n">${c.n}</div></div>`;
+      const tip = `${c.value}: ${c.n} people, ${pct(c.share)} in this job, ${pct(c.baseShare)} of everyone (${pts(c)} points), ${c.expected.toFixed(1)} expected`;
+      const tag = i === 0 ? '<span class="or-tag or-lead">Lead</span>' : (i === cells.length - 1 ? '<span class="or-tag or-least">Least</span>' : '');
+      const mark = c.strong ? `<span class="${c.z > 0 ? 'os-up' : 'os-down'}"><b>${c.z > 0 ? '▲' : '▼'}</b></span>` : '';
+      return `<div class="or-row${i === 0 ? ' or-first' : ''}${i === cells.length - 1 ? ' or-last' : ''}${grp}" title="${esc(tip)}">
+        <b class="or-val">${esc(c.value)}</b>
+        <span class="or-track"><i class="oc-job" style="width:${w(c.share)}%"></i><u style="left:${w(c.baseShare)}%"></u></span>
+        <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span><span class="or-tail">${mark}${tag}</span></div>`;
     }).join('')}</div></div>`;
   };
   const paint = () => {
@@ -267,9 +273,9 @@ async function occupationStatsPanel(ctx) {
       <div class="panel-title">Numbers by occupation · ${dated} people with a full birth date</div>
       <div class="row wrap os-bar" style="gap:8px 14px;align-items:center">
         <select class="os-job" aria-label="Occupation">${jobs.map((j) => `<option value="${esc(j.name)}"${j.name === job ? ' selected' : ''}>${esc(j.name)} (${j.count})</option>`).join('')}</select>
-        <span class="oc-legend"><i class="oc-key oc-key-job"></i>${esc(job)}<i class="oc-key oc-key-all"></i>everyone<span class="os-up" title="More than expected, unlikely to be chance (2 standard steps or more, at least 5 people expected)"><b>▲</b></span>more<span class="os-down" title="Fewer than expected, unlikely to be chance"><b>▼</b></span>fewer</span>
+        <span class="oc-legend"><i class="oc-key oc-key-job"></i>${esc(job)}<i class="or-key-all"></i>everyone<span class="os-up" title="More than expected, unlikely to be chance (2 standard steps or more, at least 5 people expected)"><b>▲</b></span>more<span class="os-down" title="Fewer than expected, unlikely to be chance"><b>▼</b></span>fewer</span>
       </div>
-      ${MEASURES.map(chart).join('')}
+      <div class="or-grid">${MEASURES.map(chart).join('')}</div>
       
       <div class="section-label" style="margin-top:14px">Biggest gaps, every job</div>
       ${trends.length ? `<div class="os-trends">${trends.map((t) => {

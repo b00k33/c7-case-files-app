@@ -3419,3 +3419,11 @@ Ready for the size: `occ-stats.js` counts once in one pass (Patterns 9.0 s to 2.
 "Show 120 more". On a copy: 17,960 people and 997 companies added in 67 s; Sheet opens in 2.2 s; find 74 ms; 1,447 jobs
 in the occupation list. Tests 71/71. Not seen: her real data, sync of ~19,000 new rows (never tested at this size),
 the saved file size after the add, phone width, the other pages (Cases search, global search) at 20,000 people.
+
+## v248 (2026-12-31): Patterns charts ranked, lead and least marked
+Her words (through 33): "its not easy to see who is in the leada nd who is the least. improve view". Asked with three
+pictures in a popup; her pick: A, "Most common first". Each of the three charts is now rows sorted from the most common
+value in the picked job to the least common; the top row carries LEAD (green), the bottom LEAST (red); the bar keeps its
+colour (life path magenta, her four animal fills, energy blue), the thin dark line on each row is everyone's share, ▲ ▼
+still mark gaps unlikely to be chance. Three charts side by side from 1100px, stacked below. The column charts of v242
+are replaced. Tests 71/71; seen at 1220 and 360 on a copy (no sideways overflow at 360).
