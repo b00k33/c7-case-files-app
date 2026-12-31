@@ -1680,3 +1680,13 @@ export async function seedExampleCase() {
 
   return kase;
 }
+
+/** Every tag on every person in one query: Map(person id -> tag rows). For pages that would otherwise ask once per person. */
+export function listTagsByPerson() {
+  const out = new Map();
+  for (const r of db.exec("SELECT tg.target_id AS _pid, t.* FROM tagging tg JOIN tag t ON t.id = tg.tag_id WHERE tg.target_type='person'")) {
+    if (!out.has(r._pid)) out.set(r._pid, []);
+    out.get(r._pid).push(r);
+  }
+  return out;
+}

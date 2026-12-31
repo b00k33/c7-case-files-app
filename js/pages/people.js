@@ -453,10 +453,26 @@ export async function render(root, ctx) {
     // every tile is built (faces decoded) before any of them is shown
     const list = document.createElement('div');
     list.className = `tile-grid${animate ? ' zd-tiles-in' : ''}`;
-    const rows = await Promise.all(shown.map((p) => buildPicRow(p, ctx, dupOf.get(p.id), onChanged)));
-    rows.forEach((r, i) => { r.style.setProperty('--i', String(Math.min(i, 24))); list.appendChild(r); });
+    // thousands of people: 120 faces at a time, the rest on a tap (2026-12-31)
+    const PAGE = 120;
+    let drawn = 0;
+    const addPage = async () => {
+      const next = await Promise.all(shown.slice(drawn, drawn + PAGE).map((p) => buildPicRow(p, ctx, dupOf.get(p.id), onChanged)));
+      next.forEach((r, i) => { r.style.setProperty('--i', String(Math.min(i, 24))); list.appendChild(r); });
+      drawn += next.length;
+      body.querySelector('.pp-more')?.remove();
+      if (drawn < shown.length) {
+        const more = document.createElement('button');
+        more.type = 'button'; more.className = 'btn btn-ghost pp-more';
+        more.textContent = `Show ${Math.min(PAGE, shown.length - drawn)} more (${shown.length - drawn} left)`;
+        more.addEventListener('click', addPage);
+        body.appendChild(more);
+      }
+      tiltTiles(list);
+      return next;
+    };
     body.replaceChildren(list);
-    tiltTiles(list);
+    const rows = await addPage();
     // once they've landed, the arrival class goes so hover and tilt glide again
     if (animate) setTimeout(() => list.classList.remove('zd-tiles-in'), 1200 + Math.min(rows.length, 24) * 32);
   };

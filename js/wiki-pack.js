@@ -12,6 +12,8 @@ import { foldName } from './privacy.js';
 export const PACK_GROUPS = [
   ['actors', 'Actors'], ['scientists', 'Scientists'], ['inventors', 'Inventors'], ['founders', 'Founders and business'],
   ['politicians', 'Politicians and leaders'], ['singers', 'Singers and musicians'], ['athletes', 'Athletes'], ['writers', 'Writers'],
+  ['directors', 'Directors and producers'], ['artists', 'Artists, architects, designers'], ['composers', 'Composers and rappers'], ['thinkers', 'Philosophers, historians, economists'],
+  ['media', 'Journalists, presenters, comedians, models'], ['doctors', 'Doctors and lawyers'], ['military', 'Military and astronauts'], ['sports2', 'More sports'],
 ];
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }

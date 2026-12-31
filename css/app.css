@@ -3215,3 +3215,5 @@ body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 .zd-head .zd-name, .zd .shelf-h1 { font-size: 22px; }
 .pt-chip.on, .fs-chip.on { background: var(--brass); color: var(--on-brass); }
 .cs-band-more { margin-left: auto; font: 600 12px var(--font-body); text-transform: none; letter-spacing: 0; color: var(--brass); }
+.wp-groups { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.pp-more { display: block; margin: 16px auto 0; }

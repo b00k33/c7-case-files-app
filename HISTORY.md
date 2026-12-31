@@ -3407,3 +3407,15 @@ page is consistent".
   Review / Evidence / Import.
 - Tests 71/71. On a copy: 997 companies added, Companies tab 1,001 rows, Cases opens in 0.7 s. The audit fixes were not
   looked at page by page in the test window (CSS and attribute changes only). Phone width not looked at.
+
+## v247 (2026-12-31): the Wikipedia list reaches 20,000 people; pages made ready for that size
+Her words: "make the database 20,000 people". `packs/wiki-people.json` now holds exactly 20,000 (2.3 MB): 13,058 new in
+eight groups: directors and producers 1,468; artists, architects, designers 2,423; composers and rappers 1,434;
+philosophers, historians, economists 833; journalists, presenters, comedians, models 1,179; doctors and lawyers 1,150;
+military and astronauts 1,527; more sports 3,044. Same date rules; the least famous of the new ones has 5 language
+Wikipedias (the first 6,942 had 20 or more), because that is what 20,000 takes. A person is in one group only.
+Ready for the size: `occ-stats.js` counts once in one pass (Patterns 9.0 s to 2.1 s at 20,466 people);
+`store.listTagsByPerson()` replaces one query per person on Patterns; Faces and No photo draw 120 tiles at a time with
+"Show 120 more". On a copy: 17,960 people and 997 companies added in 67 s; Sheet opens in 2.2 s; find 74 ms; 1,447 jobs
+in the occupation list. Tests 71/71. Not seen: her real data, sync of ~19,000 new rows (never tested at this size),
+the saved file size after the add, phone width, the other pages (Cases search, global search) at 20,000 people.

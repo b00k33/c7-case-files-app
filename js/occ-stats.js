@@ -2,6 +2,7 @@
 // people with numerology and astrology"; her picks: life path, Chinese animal and
 // energy, each by occupation). Pure functions over Sheet rows (js/sheet-rows.js):
 // only people with a full birth date count, never a guess.
+// Counted once per list of rows (one pass), so 20,000 people stay quick.
 import { occupationKeys } from './sheet-rows.js';
 
 export const MEASURES = [
@@ -11,12 +12,32 @@ export const MEASURES = [
 ];
 
 const has = (r, key) => r.ok && r[key] != null && r[key] !== '';
+const bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+
+// rows array -> { dated: Map(job -> people with a full date), all: {key: {n, by}}, jobs: Map(job -> {key: {n, by}}) }
+const indexes = new WeakMap();
+function indexOf(rows) {
+  let ix = indexes.get(rows);
+  if (ix) return ix;
+  const blank = () => Object.fromEntries(MEASURES.map(([k]) => [k, { n: 0, by: new Map() }]));
+  ix = { dated: new Map(), all: blank(), jobs: new Map() };
+  for (const r of rows) {
+    if (!r.ok) continue;
+    const keys = occupationKeys(r.occupation);
+    for (const j of keys) { bump(ix.dated, j); if (!ix.jobs.has(j)) ix.jobs.set(j, blank()); }
+    for (const [k] of MEASURES) {
+      if (!has(r, k)) continue;
+      ix.all[k].n += 1; bump(ix.all[k].by, r[k]);
+      for (const j of keys) { const c = ix.jobs.get(j)[k]; c.n += 1; bump(c.by, r[k]); }
+    }
+  }
+  indexes.set(rows, ix);
+  return ix;
+}
 
 /** Jobs with at least `min` people who have a full birth date, most people first. */
 export function jobsWithDates(rows, min = 20) {
-  const m = new Map();
-  rows.filter((r) => r.ok).forEach((r) => occupationKeys(r.occupation).forEach((k) => m.set(k, (m.get(k) || 0) + 1)));
-  return [...m.entries()].filter(([, n]) => n >= min).map(([name, count]) => ({ name, count }))
+  return [...indexOf(rows).dated.entries()].filter(([, n]) => n >= min).map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
@@ -27,15 +48,15 @@ export function jobsWithDates(rows, min = 20) {
  * to be chance (|z| >= 2) and the expected count is at least 5.
  */
 export function compareJob(rows, job, key, values) {
-  const all = rows.filter((r) => has(r, key));
-  const grp = all.filter((r) => occupationKeys(r.occupation).includes(job));
-  const N = grp.length; const T = all.length;
+  const ix = indexOf(rows);
+  const all = ix.all[key];
+  const grp = (ix.jobs.get(job) || {})[key] || { n: 0, by: new Map() };
+  const N = grp.n; const T = all.n;
   return {
     job, n: N, total: T,
     cells: values.map((v) => {
-      const inAll = all.filter((r) => r[key] === v).length;
-      const n = grp.filter((r) => r[key] === v).length;
-      const p0 = T ? inAll / T : 0;
+      const n = grp.by.get(v) || 0;
+      const p0 = T ? (all.by.get(v) || 0) / T : 0;
       const expected = N * p0;
       const sd = Math.sqrt(N * p0 * (1 - p0));
       const z = sd ? (n - expected) / sd : 0;

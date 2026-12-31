@@ -120,7 +120,8 @@ async function traitsGalleryPanel(ctx) {
 
   const people = await store.listAllPeople();
   const tagsByPerson = {};
-  for (const p of people) tagsByPerson[p.id] = await store.listTagsForTarget('person', p.id);
+  const allTags = store.listTagsByPerson(); // one query, not one per person (20,000 people)
+  for (const p of people) tagsByPerson[p.id] = allTags.get(p.id) || [];
 
   // every trait actually in use, anywhere — excludes the event-outcome
   // tags ('outcome:worked'/'outcome:failed'), which ride this same tag
