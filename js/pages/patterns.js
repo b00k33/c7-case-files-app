@@ -262,6 +262,18 @@ async function occupationStatsPanel(ctx) {
   let job = EVERYONE; // opens on everyone
   const jobsAz = [...jobs].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
+  // her pick 2026-12-31 ("impure 33 is 33/6, impure 22 is 22/4, 20 is 20/11, 28/1"): the usual rows stay,
+  // and these four totals of all the digits of the birth date get their own rows under them
+  const SPECIAL = [[33, '33/6'], [22, '22/4'], [20, '20/11'], [28, '28/1']];
+  const specialRows = (rich, max) => {
+    const pool = (rich ? rich[2] : (job === EVERYONE ? rows : rows.filter((r) => occupationKeys(r.occupation).includes(job)))).filter((r) => r.ok);
+    if (!pool.length) return '';
+    const cells = SPECIAL.map(([t, label]) => { const n = pool.filter((r) => r.total === t).length; return { label, n, share: n / pool.length }; }).sort((a, b) => b.n - a.n);
+    return `<div class="or-key">By the total of every digit</div>` + cells.map((c) => `<div class="or-row or-special" title="${esc(`${c.label}: ${c.n} of ${pool.length} people, ${pct(c.share)}`)}">
+        <b class="or-val">${c.label}</b>
+        <span class="or-track"><i class="oc-job" style="width:${Math.min(100, Math.max(c.n > 0 ? 1 : 0, Math.round((c.share / max) * 100)))}%"></i></span>
+        <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span><span class="or-tail"></span></div>`).join('');
+  };
   const chart = ([key, label, values]) => {
     const rich = richOf(job);
     const cmp = rich ? compareJob(rich[2], null, key, values) : compareJob(rows, job === EVERYONE ? null : job, key, values);
@@ -276,7 +288,7 @@ async function occupationStatsPanel(ctx) {
         <b class="or-val">${esc(c.value)}</b>
         <span class="or-track"><i class="oc-job" style="width:${w(c.share)}%"></i></span>
         <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span><span class="or-tail">${tag}</span></div>`;
-    }).join('')}</div></div>`;
+    }).join('')}${key === 'lp' ? specialRows(rich, max) : ''}</div></div>`;
   };
   const paint = () => {
     const rich = richOf(job);

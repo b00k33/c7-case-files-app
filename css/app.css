@@ -3346,3 +3346,8 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 
 /* v256 audit: a header card whose name went to the title line and has no facts left keeps no empty row */
 .zd-who:has(.zd-name.zd-lifted):not(:has(.zd-meta > *)) { display: none; }
+
+/* v257: the special totals under the life path rows (her pick): same gold, lighter, no new colour */
+.or-key { margin: 8px 0 2px; font-size: 11px; color: var(--text-3); }
+.oc-lp .or-special .or-val { width: 44px; }
+.oc-lp .or-special .oc-job { opacity: .5; }
