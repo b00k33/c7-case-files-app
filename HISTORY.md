@@ -3559,3 +3559,7 @@ She asked "show me the seven look choices" and picked, one picture question each
 7. People tabs: Sheet, Faces, Companies; the three filters of the faces are small chips inside Faces (tap again to clear).
 - Tests 75/75. Seen on a copy at 1220: People Sheet and Faces with the chips, the dot, the strip, Cases bands. Not seen: phone width for these seven, the band words (her copy has too few families and companies to show them), the other three grounds.
 - Found, not fixed here: on a Faces tile the "Possible duplicate" and "Not the same person" buttons are cut off at the left. Flagged as its own job.
+
+## v261 (2027-01-01): duplicate buttons stay inside a Faces tile
+Found during the v260 check: on a 150px Faces tile the "Possible duplicate" and "Not the same person" buttons were wider than the tile and, pushed to the right end of their row, ran off its left edge. CSS only: the row starts at the left, the buttons take at most the tile's width and wrap their words. Wording and colours unchanged.
+- Tests 75/75. Seen on a copy at 1220 and 360 with the Possible duplicates chip on: 120 tiles, no button outside its tile.

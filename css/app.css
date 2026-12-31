@@ -3403,3 +3403,10 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 /* 7. the filters of the faces: small chips under the three tabs */
 .pp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pp-chips[hidden] { display: none; }
+
+/* v261: on a narrow Faces tile the duplicate buttons were wider than the tile and ran off its left edge:
+   they now stay inside the tile and wrap their words */
+.zd-people .tile .foot:has(.dup-flag) { justify-content: flex-start; }
+.zd-people .tile .foot .badges { min-width: 0; max-width: 100%; }
+.zd-people .tile .badges .dup-flag, .zd-people .tile .badges .not-dup { max-width: 100%; height: auto; min-height: 24px; padding-top: 3px; padding-bottom: 3px; white-space: normal; text-align: left; line-height: 1.25; }
+.zd-people .tile .badges .not-dup { margin-left: 0 !important; }
