@@ -3461,3 +3461,11 @@ Her asks: "include their family members to generate family cases", scope "Everyt
 - Checked on a copy in one hidden test window: tests 72/72; doubles removed in 6 s; 12,991 people and 997
   companies added in 55 s; families built with no failures. Not checked: sync with this many rows, folder mode
   and the 10 minute backups at this size, phone width for the new panel.
+
+## v251 (2026-12-31): Patterns occupation list A to Z with a search box
+
+Her words: "list of occupation seems randomly organised" (it was most people first, unlabelled). Her picks from
+the popup: A to Z, and a search box. The native select became the Sheet's menu (`.sh-occ-menu`): job name and
+count on the button, "Find a job" box, list in alphabet order opening at A, Enter picks the first match. The page
+still opens on the job with the most people. Checked at 1220 and 360 on a copy: 125 jobs in order, typing "ten"
+leaves tennis coach and tennis player, a pick redraws the charts. Tests 72/72.

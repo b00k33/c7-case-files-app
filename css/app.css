@@ -3271,3 +3271,7 @@ body:has(#page-root .zd-head .zd-name) #page-title, body:has(#page-root .shelf-h
 .wp-fam { margin-bottom: var(--sp-3); }
 .wp-fam-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .wp-fam-counts b { font-size: 16px; }
+
+/* Patterns: the occupation picker, A to Z with a search box (her pick 2026-12-31). Reuses the Sheet's menu. */
+.os-job-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.os-job-btn b { font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }

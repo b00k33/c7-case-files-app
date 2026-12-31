@@ -2,7 +2,7 @@ import { lifePath } from '../numerology.js';
 import { emptyState, zodiacGroup } from '../indicators.js';
 import { exactBirth } from '../person-dates.js';
 import { searchPeople, fillFromWikidata } from '../lookup.js';
-import { renderWikiFeed, countUp, zdIcon } from '../ui.js';
+import { renderWikiFeed, countUp, zdIcon, wireMenu } from '../ui.js';
 import { sheetRow } from '../sheet-rows.js';
 import { MEASURES, jobsWithDates, compareJob, topTrends } from '../occ-stats.js';
 import { shelfOf, getShelfView } from '../privacy.js';
@@ -239,7 +239,8 @@ async function occupationStatsPanel(ctx) {
     panel.appendChild(emptyState({ missing: 'Not enough people yet.', why: 'A job needs 20 people with a full birth date before its numbers mean anything.' }));
     return panel;
   }
-  let job = jobs[0].name;
+  let job = jobs[0].name; // opens on the job with the most people
+  const jobsAz = [...jobs].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
   const trends = topTrends(rows, { limit: 400 });
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
@@ -272,7 +273,7 @@ async function occupationStatsPanel(ctx) {
     panel.innerHTML = `
       <div class="panel-title">Numbers by occupation · ${dated} people with a full birth date</div>
       <div class="row wrap os-bar" style="gap:8px 14px;align-items:center">
-        <select class="os-job" aria-label="Occupation">${jobs.map((j) => `<option value="${esc(j.name)}"${j.name === job ? ' selected' : ''}>${esc(j.name)} (${j.count})</option>`).join('')}</select>
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Occupation">${esc(job)} <b>${n}</b> ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
         <span class="oc-legend"><i class="oc-key oc-key-job"></i>${esc(job)}<i class="or-key-all"></i>everyone<span class="os-up" title="More than expected, unlikely to be chance (2 standard steps or more, at least 5 people expected)"><b>▲</b></span>more<span class="os-down" title="Fewer than expected, unlikely to be chance"><b>▼</b></span>fewer</span>
       </div>
       <div class="or-grid">${MEASURES.map(chart).join('')}</div>
@@ -288,7 +289,21 @@ async function occupationStatsPanel(ctx) {
           return `<button type="button" class="os-trend og-row" data-job="${esc(t.job)}" title="${esc(tip)}"><span class="og-rank">${i + 1}</span><span class="og-job">${esc(t.job)}</span><span class="og-chip ${chip}">${t.key === 'lp' ? 'LP ' : (t.key === 'energy' ? 'E ' : '')}${esc(t.value)}</span><span class="og-track"><i style="width:${w}%"></i></span><b class="og-pts">${pts(t)}</b><span class="or-n">${t.n}</span></button>`;
         }).join('') : '<div class="os-note">None yet.</div>'}</div>`;
       }).join('')}</div>` : '<div class="os-note">No gap is big enough to mark yet.</div>'}`;
-    panel.querySelector('.os-job').addEventListener('change', (e) => { job = e.target.value; paint(); });
+    // her pick, 2026-12-31 ("list of occupation seems randomly organised"): A to Z, with a search box
+    const btn = panel.querySelector('.os-job-btn'); const menu = panel.querySelector('.os-job-menu');
+    const find = panel.querySelector('.sh-occ-find'); const items = panel.querySelector('.sh-occ-items');
+    const closeMenu = wireMenu(btn, menu);
+    const paintJobs = () => {
+      const q = find.value.trim().toLowerCase();
+      const list = jobsAz.filter((j) => !q || j.name.toLowerCase().includes(q));
+      items.innerHTML = list.length
+        ? list.map((j) => `<button type="button" class="sh-occ-item${j.name === job ? ' on' : ''}" data-job="${esc(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
+        : '<div class="sh-occ-none">No job by that name.</div>';
+    };
+    btn.addEventListener('click', () => { if (!menu.hidden) { find.value = ''; paintJobs(); find.focus(); items.scrollTop = 0; } });
+    find.addEventListener('input', paintJobs);
+    find.addEventListener('keydown', (e) => { if (e.key === 'Enter') items.querySelector('[data-job]')?.click(); });
+    items.addEventListener('click', (e) => { const b = e.target.closest('[data-job]'); if (!b) return; closeMenu(); job = b.dataset.job; paint(); });
     panel.querySelectorAll('.os-trend').forEach((b) => b.addEventListener('click', () => { job = b.dataset.job; paint(); panel.scrollIntoView({ block: 'start' }); }));
   };
   paint();
