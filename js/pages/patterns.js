@@ -37,7 +37,7 @@ function wireBatchTag(btn, slot, ctx) {
     if (slot.children.length) { slot.innerHTML = ''; return; }
     slot.innerHTML = `
       <div class="field"><label>Trait</label><input type="text" id="tp-trait" placeholder="dimples"></div>
-      <div class="field"><label>Names — one per line, or comma separated</label><textarea id="tp-names" style="min-height:90px" placeholder="Ariana Grande&#10;Kate Middleton"></textarea></div>
+      <div class="field"><label>Names, one per line or comma separated</label><textarea id="tp-names" style="min-height:90px" placeholder="Ariana Grande&#10;Kate Middleton"></textarea></div>
       <div class="row wrap" style="gap:8px" id="tp-actions"><button class="btn btn-primary btn-sm" id="tp-go">Tag them</button><button class="btn btn-ghost btn-sm" id="tp-cancel">Cancel</button></div>
       <div id="tp-progress" style="margin-top:6px"></div>
     `;
@@ -61,13 +61,13 @@ function wireBatchTag(btn, slot, ctx) {
       const step = (i) => { barEl.style.width = `${Math.round((i / names.length) * 100)}%`; };
       for (let i = 0; i < names.length; i++) {
         const name = names[i];
-        nowEl.textContent = `${i + 1} of ${names.length} — ${name}`;
+        nowEl.textContent = `${i + 1} of ${names.length} · ${name}`;
         step(i);
         const already = existing.find((p) => p.display_name.trim().toLowerCase() === name.toLowerCase());
         if (already) {
           await store.tagTarget(tagId, 'person', already.id);
           matched++;
-          feed.addLine(`${already.display_name} — tagged`);
+          feed.addLine(`${already.display_name} tagged`);
           continue;
         }
         try {
@@ -80,7 +80,7 @@ function wireBatchTag(btn, slot, ctx) {
           await store.tagTarget(tagId, 'person', person.id);
           existing.push(person);
           created++;
-          feed.addLine(`${m.label} — added from Wikidata and tagged`);
+          feed.addLine(`${m.label} added from Wikidata and tagged`);
         } catch (e) { failed.push(name); }
       }
       step(names.length);
@@ -89,7 +89,7 @@ function wireBatchTag(btn, slot, ctx) {
       // and tags — deferred to her own tap on "Done" rather than firing it
       // immediately, so the summary doesn't vanish the instant it appears
       // (same reasoning as the life-events sheet's own "Done" step)
-      prog.insertAdjacentHTML('beforeend', `<div class="inline-note pt-done" style="border-left-color:var(--green)">Done — ${created} added, ${matched} already here, all tagged “${esc(trait)}.”${failed.length ? ` Couldn't find: ${failed.map(esc).join(', ')}.` : ''}</div>`);
+      prog.insertAdjacentHTML('beforeend', `<div class="inline-note pt-done" style="border-left-color:var(--green)">Done: ${created} added, ${matched} already here, all tagged “${esc(trait)}.”${failed.length ? ` Couldn't find: ${failed.map(esc).join(', ')}.` : ''}</div>`);
       slot.querySelector('#tp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="tp-done">Done</button>';
       slot.querySelector('#tp-done').addEventListener('click', () => ctx.rerender());
     });
@@ -113,7 +113,7 @@ async function traitsGalleryPanel(ctx) {
   panel.style.marginBottom = 'var(--sp-4)';
   panel.innerHTML = `
     <div class="row between wrap" style="gap:8px">
-      <div class="panel-title">Traits gallery — a trait, crossed with life path 9 or a birthday on the 9th</div>
+      <div class="panel-title">Traits gallery</div>
       <button class="btn btn-ghost btn-sm" id="tag-people-btn">+ Tag people</button>
     </div>
     <div id="tag-people-slot"></div>
@@ -138,7 +138,7 @@ async function traitsGalleryPanel(ctx) {
   if (!traitNames.length) {
     panel.appendChild(emptyState({
       missing: 'No traits noted on anyone yet.',
-      why: 'Add one from a person\'s own Edit sheet — "Traits you\'ve noticed" — or the "+ Tag people" button above, which finds or adds a whole pasted list at once.',
+      why: 'Add one from a person\'s own Edit sheet, "Traits you\'ve noticed", or the "+ Tag people" button above, which finds or adds a whole pasted list at once.',
     }));
     return panel;
   }
@@ -182,7 +182,7 @@ async function traitsGalleryPanel(ctx) {
     if (!life9.length && !day9.length) {
       resultsEl.appendChild(emptyState({
         missing: `Nobody tagged “${current}” is life path 9 or born on the 9th.`,
-        why: `${holders.length} ${holders.length === 1 ? 'person has' : 'people have'} this trait — ${withLP.length} of them have a full birth date to check against.`,
+        why: `${holders.length} ${holders.length === 1 ? 'person has' : 'people have'} this trait. ${withLP.length} of them have a full birth date to check against.`,
       }));
       return;
     }
@@ -255,6 +255,8 @@ async function occupationStatsPanel(ctx) {
   // a field gathers its jobs (she typed "medicine" and found no job by that name, 2026-12-31)
   const MEDICAL = /medic|physician|surgeon|nurse|psychiatr|pharmac|neurolog|dentist|pa?ediatric|cardiolog|oncolog|epidemiolog|anatomist|patholog|virolog|immunolog|physiolog|midwi|gyna?ecolog|obstetric|dermatolog|radiolog|ana?esth|ophthalmolog|urolog|acupunctur|herbalist/;
   const medRows = rows.filter((r) => r.ok && occupationKeys(r.occupation).some((k) => MEDICAL.test(k)));
+  const FIELDS = [['field:economics', 'Economics (all economics jobs)', /econom/], ['field:law', 'Law (all law jobs)', /lawyer|jurist|judge|attorney|barrister|solicitor|magistrate|notary|prosecutor|legal/]];
+  FIELDS.forEach(([id, label, re]) => { const fr = rows.filter((r) => r.ok && occupationKeys(r.occupation).some((k) => re.test(k))); if (fr.length >= 20) RICH.unshift([id, label, fr]); });
   if (medRows.length >= 20) RICH.unshift(['field:medicine', 'Medicine (all medical jobs)', medRows]);
   const richOf = (j) => RICH.find((r) => r[0] === j);
   let job = EVERYONE; // opens on everyone
@@ -282,7 +284,7 @@ async function occupationStatsPanel(ctx) {
     panel.innerHTML = `
       <div class="panel-title">Most and least · ${dated} people with a full birth date${study.added ? ` <span class="we-of">${study.added} of them from the study library</span>` : ''}</div>
       <div class="row wrap os-bar" style="gap:8px 14px;align-items:center">
-        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one occupation">${rich ? rich[1] : (job === EVERYONE ? 'Everyone' : esc(job))} <b>${n}</b> ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one occupation">${rich ? rich[1] : (job === EVERYONE ? 'Everyone' : esc(job))}${job === EVERYONE && !rich ? '' : ` <b>${n}</b>`} ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
       </div>
       <div class="or-grid">${MEASURES.map(chart).join('')}</div>${rich && rich[0].startsWith('rich:') ? '<div class="os-note"><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>' : ''}`;
     // her pick, 2026-12-31 ("list of occupation seems randomly organised"): A to Z, with a search box

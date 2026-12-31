@@ -79,7 +79,7 @@ function wireFindPhotos(btn, slot, ctx, people, onChanged) {
     for (const p of missing) {
       if (cancelled) return;
       checked++;
-      prog.textContent = `${checked} of ${missing.length} — ${p.display_name}`;
+      prog.textContent = `${checked} of ${missing.length} · ${p.display_name}`;
       try {
         let qid = p.wikidata_id;
         if (!qid) {
@@ -95,7 +95,7 @@ function wireFindPhotos(btn, slot, ctx, people, onChanged) {
       } catch (e) { failed.push(p.display_name); }
     }
     if (cancelled) return;
-    prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--brass)">Done — ${found} of ${missing.length} found${failed.length ? `. No luck for: ${failed.slice(0, 6).map(esc).join(', ')}${failed.length > 6 ? `, +${failed.length - 6} more` : ''}` : ''}.</div>`;
+    prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--brass)">Done: ${found} of ${missing.length} found${failed.length ? `. No luck for: ${failed.slice(0, 6).map(esc).join(', ')}${failed.length > 6 ? `, +${failed.length - 6} more` : ''}` : ''}.</div>`;
     slot.querySelector('#fp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="fp-done">Done</button>';
     slot.querySelector('#fp-done').addEventListener('click', onChanged);
   });
@@ -146,7 +146,7 @@ function wireAddPersonLookup(form, ctx, store) {
   btn.type = 'button';
   btn.className = 'btn btn-ghost btn-sm if-wiki';
   btn.textContent = 'Look up on Wikipedia';
-  btn.title = 'Find this person on Wikipedia and fill them in from the record — dates, picture, evidence come with it';
+  btn.title = 'Find this person on Wikipedia and fill them in from the record: dates, picture, evidence come with it';
   rowEl.insertBefore(btn, rowEl.querySelector('.if-cancel'));
   const results = document.createElement('div');
   results.className = 'if-wiki-results';
@@ -160,9 +160,9 @@ function wireAddPersonLookup(form, ctx, store) {
     btn.disabled = true; btn.textContent = 'Searching…';
     let matches = [];
     try { matches = await searchPeople(name); }
-    catch (e) { inlineNote(btn, `Couldn't reach Wikidata — ${e.message}. Are you online?`); }
+    catch (e) { inlineNote(btn, `Couldn't reach Wikidata: ${e.message}. Are you online?`); }
     btn.disabled = false; btn.textContent = 'Look up on Wikipedia';
-    if (!matches.length) { if (!btn.nextElementSibling?.classList.contains('inline-note')) inlineNote(btn, 'No match on Wikidata — likely a private person; Create makes them by name.'); return; }
+    if (!matches.length) { if (!btn.nextElementSibling?.classList.contains('inline-note')) inlineNote(btn, 'No match on Wikidata. Likely a private person; Create makes them by name.'); return; }
     results.innerHTML = '<div class="section-label" style="margin-top:8px">Fill them in from a Wikipedia record</div>';
     for (const m of matches) {
       const row = document.createElement('div');
@@ -273,7 +273,7 @@ function wireDupFlag(row, p, dupInfo, store, onChanged) {
   const notDupBtn = row.querySelector('.not-dup');
   if (notDupBtn) {
     twoTapConfirm(notDupBtn, {
-      confirmLabel: 'Sure — different people, stop asking?',
+      confirmLabel: 'Sure? Different people, stop asking',
       onConfirm: async () => { await store.markPeopleDistinct(p.case_id || dupInfo.keepPerson.case_id, p.id, dupInfo.keepPerson.id); onChanged(); },
     });
   }
@@ -304,7 +304,7 @@ function wirePlacelessEditor(row, p, ctx, onChanged) {
     delBtn.textContent = 'Remove';
     slot.appendChild(delBtn);
     twoTapConfirm(delBtn, {
-      confirmLabel: 'Remove them — sure?',
+      confirmLabel: 'Remove them, sure?',
       onConfirm: async () => { await store.softDeletePerson(p.id); onChanged(); },
     });
   });
@@ -321,7 +321,7 @@ async function buildPicRow(p, ctx, dupInfo, onChanged) {
     <div class="pic"></div>
     <div class="main">
       <div class="line"><div class="title">${esc(p.display_name)}</div></div>
-      ${placeless ? `<div class="line"><span class="where" title="Not part of a case yet — pick them from Family, an Event or a Series' + Add person">No case yet</span></div>`
+      ${placeless ? `<div class="line"><span class="where" title="Not part of a case yet: pick them from Family, an Event or a Series' + Add person">No case yet</span></div>`
         : (!sameName && p.case_name ? `<div class="line"><span class="where" title="The case this person lives in">${esc(p.case_name)}</span></div>` : '')}
       <div class="line"><div class="lm-tokens">${tokensHtml(p, { compact: true })}</div></div>
       ${dupInfo ? `<div class="line foot"><div class="badges">${dupFlagHtml(p, dupInfo)}</div></div>` : ''}
@@ -359,7 +359,7 @@ export async function render(root, ctx) {
     <div class="stack zd zd-people${enter ? ' zd-enter' : ''}">
       <div class="zd-head">
         <div class="zd-top">
-          <span class="zd-since">${zdIcon('user')}<span><b data-count="${people.length}">${people.length}</b> ${people.length === 1 ? 'person' : 'people'} · every case</span></span>
+          <span class="zd-since">${zdIcon('user')}<span><b data-count="${people.length}">${people.length}</b> ${people.length === 1 ? 'person' : 'people'}</span></span>
         </div>
         <div class="zd-who">
           <div class="zd-id">
@@ -443,7 +443,7 @@ export async function render(root, ctx) {
   if (!FILTERS.some((f) => f.k === filter)) filter = 'sheet';
   const tabs = root.querySelector('#people-filter');
   const paint = async (animate) => {
-    tabs.innerHTML = FILTERS.map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter ? 'active' : ''}">${f.l} <span class="zd-cnt${f.k === 'dups' ? ' pink' : ''}">${f.n}</span></a>`).join('');
+    tabs.innerHTML = FILTERS.map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter ? 'active' : ''}">${f.l}${f.k === 'sheet' || f.k === 'all' ? '' : ` <span class="zd-cnt${f.k === 'dups' ? ' pink' : ''}">${f.n}</span>`}</a>`).join('');
     // the Sheet gets the whole screen: the big header card shrinks to one slim row
     root.querySelector('.zd-people').classList.toggle('zd-sheetmode', filter === 'sheet' || filter === 'companies');
     if (filter === 'companies') { renderSheet(body, coRows, { occLabel: 'Kind', onOpen: (c) => ctx.setCaseId(c.id).then(() => ctx.navigate('#/company')) }); return; }

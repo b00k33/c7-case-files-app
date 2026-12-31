@@ -563,18 +563,14 @@ export async function render(root, ctx) {
         <div class="zd-who"><div class="zd-id">
           <div class="zd-name">Cases</div>
           <div class="zd-meta">
-            ${kindCount('family') ? `<span>${zdIcon('tree')}${kindCount('family')} famil${kindCount('family') === 1 ? 'y' : 'ies'}</span>` : ''}
-            ${kindCount('event') ? `<span>${zdIcon('cal')}${kindCount('event')} event${kindCount('event') === 1 ? '' : 's'}</span>` : ''}
-            ${kindCount('series') ? `<span>${zdIcon('star')}${kindCount('series')} series</span>` : ''}
-            ${kindCount('company') ? `<span>${zdIcon('brief')}${kindCount('company')} compan${kindCount('company') === 1 ? 'y' : 'ies'}</span>` : ''}
             ${personCases.length ? `<span>${zdIcon('user')}${personCases.length} about one person</span>` : ''}
           </div>
         </div></div>
-        <div class="zd-stats dash-waiting">
-          <span class="zd-stat${waiting.review ? ' hot' : ''}">${zdIcon('check')}<span><b data-count="${waiting.review}">${waiting.review}</b> to review</span></span>
-          <span class="zd-stat${waiting.inbox ? ' hot' : ''}">${zdIcon('img')}<span><b data-count="${waiting.inbox}">${waiting.inbox}</b> image${waiting.inbox === 1 ? '' : 's'} waiting</span></span>
-          <span class="zd-stat pink${waiting.questions ? ' hot' : ''}">${zdIcon('star')}<span><b data-count="${waiting.questions}">${waiting.questions}</b> open question${waiting.questions === 1 ? '' : 's'}</span></span>
-        </div>
+        ${waiting.review || waiting.inbox || waiting.questions ? `<div class="zd-stats dash-waiting">
+          ${waiting.review ? `<span class="zd-stat hot">${zdIcon('check')}<span><b data-count="${waiting.review}">${waiting.review}</b> to review</span></span>` : ''}
+          ${waiting.inbox ? `<span class="zd-stat hot">${zdIcon('img')}<span><b data-count="${waiting.inbox}">${waiting.inbox}</b> image${waiting.inbox === 1 ? '' : 's'} waiting</span></span>` : ''}
+          ${waiting.questions ? `<span class="zd-stat pink hot">${zdIcon('star')}<span><b data-count="${waiting.questions}">${waiting.questions}</b> open question${waiting.questions === 1 ? '' : 's'}</span></span>` : ''}
+        </div>` : ''}
         <div class="zd-btns">
           <button class="btn btn-primary" id="new-case-btn">${zdIcon('plus')}New</button>
           <span class="zd-shelf" id="shelf-switch" role="group" aria-label="Shelf">
@@ -648,8 +644,8 @@ export async function render(root, ctx) {
   if (!cases.length) {
     body.appendChild(emptyState({
       missing: 'No case files yet.',
-      why: 'A case is about one person, a family, a major event, or a series. Everything you attach — evidence, relations, contradictions — lives inside it.',
-      action: '+ New case',
+      why: 'A case is about one person, a family, a major event, or a series. Everything you attach, evidence and relations, lives inside it.',
+      action: 'New',
       onAction: () => root.querySelector('#new-case-btn').click(),
     }));
     return;

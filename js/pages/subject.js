@@ -351,7 +351,7 @@ export async function render(root, ctx, personId, tab = null) {
             <span class="hint">${person.photo_path || person.photo_url ? 'change' : '+ picture'}</span>
           </div>
           <div class="zd-id">
-            <div class="zd-name">${esc(person.display_name)}${person.ref_code ? ` <small>${esc(person.ref_code)}</small>` : ''}${person.kind !== 'person' ? ` <small>· ${esc(person.kind)}</small>` : ''}${sincePill ? ` <span class="zd-since">${esc(sincePill)}</span>` : ''}</div>
+            <div class="zd-name">${esc(person.display_name)}${person.kind !== 'person' ? ` <small>· ${esc(person.kind)}</small>` : ''}${sincePill ? ` <span class="zd-since">${esc(sincePill)}</span>` : ''}</div>
             <div class="zd-meta">${metaBits.join('')}</div>
             ${aliases.length ? `<div class="row wrap" style="margin-top:6px;gap:6px">${aliases.map((a) => `<span class="chip">${esc(a.alias)} · ${esc(a.kind)}</span>`).join('')}</div>` : ''}
           </div>
@@ -640,7 +640,7 @@ export async function render(root, ctx, personId, tab = null) {
     { k: 'Marital', text: marital, missing: 'marital status' },
   ];
   const strip = root.querySelector('#basics-strip');
-  strip.innerHTML = basics.map((b) => `<div class="k">${b.k}</div><div class="v ${b.text ? 'set' : 'missing'}" title="${b.text ? 'Tap to edit' : 'Tap to fill in'}">${b.text ? esc(b.text) : `— <span style="font-size:10px">${b.missing}</span>`}</div>`).join('');
+  strip.innerHTML = basics.map((b) => `<div class="k">${b.k}</div><div class="v ${b.text ? 'set' : 'missing'}" title="${b.text ? 'Tap to edit' : 'Tap to fill in'}">${b.text ? esc(b.text) : '—'}</div>`).join('');
   // every fact opens Edit in one tap: Edit itself moved into ⋯ (her pick,
   // 2026-12-23), so the facts are the writer beside what she reads (review,
   // 2026-12-23). A Their story chip under Marital still goes to the story.
@@ -1055,7 +1055,6 @@ export async function render(root, ctx, personId, tab = null) {
     row('Nationality', person.nationality),
     row('Marital', marital ? `${marital}${!person.marital_status && spouseName ? ' <span style="color:var(--text-3);font-size:10px">(from relationships)</span>' : ''}` : null),
     row('Occupation', person.occupation),
-    row('Ref · status', `${person.ref_code || '—'} · ${person.status}`),
   ].join('');
 
   // ---- import information: paste, parse, save, report ----

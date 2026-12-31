@@ -118,7 +118,7 @@ export function renderSheet(body, people, { onOpen, occLabel }) {
     paintJobs();
     // thousands of people: draw the first screens, add the rest as she scrolls down
     shown = rows; drawn = 0; tbody.innerHTML = ''; scroller.scrollTop = 0; more();
-    count.textContent = `${rows.length} of ${all.length}`;
+    count.textContent = rows.length === all.length ? '' : `${rows.length} of ${all.length}`;
     body.querySelectorAll('th[data-sort]').forEach((th) => {
       const on = th.dataset.sort === sort.key;
       th.classList.toggle('on', on);

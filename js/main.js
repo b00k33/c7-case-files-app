@@ -308,7 +308,7 @@ function renderSaveState(state) {
   // the phone folds save state into the sync dot (red = a failed write)
   const chip = document.getElementById('sync-chip');
   if (chip) chip.dataset.save = state.saveState;
-  const labels = { saved: 'saved', saving: 'saving…', unsaved: 'unsaved changes', error: 'save failed — ' + (state.error || 'unknown error') };
+  const labels = { saved: 'saved', saving: 'saving…', unsaved: 'unsaved changes', error: 'save failed: ' + (state.error || 'unknown error') };
   saveStateText.textContent = labels[state.saveState] || state.saveState;
 }
 
@@ -323,11 +323,11 @@ function renderConnectScreen(state) {
   } else {
     body = `
       <h1>C7 Case Files</h1>
-      <p>Pick the <span class="mono">c7-case-files</span> folder — the one with <span class="mono">data/</span> inside it — so the app can read and write your database on this computer. Nothing leaves this folder.</p>
+      <p>Pick the <span class="mono">c7-case-files</span> folder, the one with <span class="mono">data/</span> inside it, so the app can read and write your database on this computer. Nothing leaves this folder.</p>
       ${state.error ? `<p class="err">${state.error}</p>` : ''}
       <button class="btn btn-primary" id="connect-btn">${state.status === 'connecting' ? 'Connecting…' : 'Connect data folder'}</button>
       <p style="margin-top:20px;font-size:12px;color:var(--text-3)">No folder handy, or on a phone?</p>
-      <button class="btn btn-ghost btn-sm" id="browser-storage-btn">Skip the folder — keep data in this browser</button>
+      <button class="btn btn-ghost btn-sm" id="browser-storage-btn">Skip the folder, keep data in this browser</button>
       <p style="font-size:11px;color:var(--text-3);max-width:380px">Your case files then live in this browser's own storage and arrive by cloud sync once you sign in. The folder is only needed once, on the computer that already holds your data.</p>
     `;
   }
@@ -435,8 +435,8 @@ function renderSyncChip(s) {
   else if (s.status === 'syncing') syncChip.textContent = '⇅ syncing…';
   else if (s.status === 'error') syncChip.textContent = '⇅ sync problem';
   else syncChip.textContent = s.pending > 0 ? `⇅ ${s.pending} waiting` : `⇅ synced ${elapsed(s.lastSync)}`;
-  syncChip.title = updateWaiting ? 'A new version of the app is ready — tap, then Update'
-    : (s.error || (sync.currentUser() ? `Signed in as ${sync.currentUser()}` : 'Not signed in — tap to set up sync'));
+  syncChip.title = updateWaiting ? 'A new version of the app is ready: tap, then Update'
+    : (s.error || (sync.currentUser() ? `Signed in as ${sync.currentUser()}` : 'Not signed in: tap to set up sync'));
 }
 sync.subscribe(renderSyncChip);
 // after each successful sync, push any queued image copies to the cloud
@@ -496,7 +496,7 @@ function insertUpdateButton(body) {
   const w = document.createElement('div');
   w.style.margin = '0 0 20px';
   w.innerHTML = `
-    <button class="btn btn-primary btn-sm" id="sy-update">Update ready — tap to reload</button>
+    <button class="btn btn-primary btn-sm" id="sy-update">Update ready: tap to reload</button>
     <p style="color:var(--text-3);font-size:11px;margin:8px 0 0">A new version downloaded in the background. It only switches over when you tap.</p>
   `;
   w.querySelector('#sy-update').addEventListener('click', () => {
@@ -516,7 +516,7 @@ function renderSyncDrawer(body) {
       <h3 class="title" style="margin-bottom:4px">Cloud sync</h3>
       <p style="color:var(--text-2);font-size:12px;margin:0 0 16px">
         Sign in and this device shares one set of case files with your other devices.
-        Your data stays in your own private account — the same sign-in Book33 sync uses.
+        Your data stays in your own private account, the same sign-in Book33 sync uses.
       </p>
       <div class="field"><label>Email</label><input type="email" id="sy-email" autocomplete="username"></div>
       <div class="field"><label>Password</label><input type="password" id="sy-pass" autocomplete="current-password"></div>
@@ -544,7 +544,7 @@ function renderSyncDrawer(body) {
     <h3 class="title" style="margin-bottom:4px">Cloud sync</h3>
     <div class="mono" style="font-size:12px;color:var(--text-2);margin-bottom:16px">Signed in as ${user}</div>
     <div class="stack" style="gap:6px;font-size:12px">
-      <div class="row between"><span class="section-label">Status</span><span class="mono">${s.status === 'error' ? 'problem — see below' : s.status}</span></div>
+      <div class="row between"><span class="section-label">Status</span><span class="mono">${({ error: 'Problem, see below', idle: 'Up to date', syncing: 'Syncing', off: 'Off' })[s.status] || s.status}</span></div>
       <div class="row between"><span class="section-label">Last synced</span><span class="mono">${s.lastSync ? elapsed(s.lastSync) : 'not yet'}</span></div>
       <div class="row between"><span class="section-label">Waiting to upload</span><span class="mono">${s.pending || 0}</span></div>
       <div class="row between"><span class="section-label">This device holds</span><span class="mono">${deviceCounts()}</span></div>
@@ -587,7 +587,7 @@ function appendBackupButton(body) {
     ${(() => { const f = store.getLastPlacelessFixResult(); return f ? `<p style="color:var(--text-3);font-size:11px;margin:12px 0 0"><span style="color:var(--brass)">${f.count} ${f.count === 1 ? 'person' : 'people'} given their own case</span> — ${f.names.slice(0, 3).join(', ')}${f.names.length > 3 ? '…' : ''}</p>` : ''; })()}
     <p class="mono" style="color:var(--text-3);font-size:11px;margin:16px 0 0">App version ${window.C7_VERSION || 'unknown'}</p>
     <button class="btn btn-ghost btn-sm" id="sy-force-update" style="margin-top:12px">Stuck on an old version? Force update</button>
-    <p style="color:var(--text-3);font-size:11px;margin:8px 0 0">Wipes only this app's downloaded code and re-fetches it fresh. Your cases and people are safe — they live in the cloud and on this device separately.</p>
+    <p style="color:var(--text-3);font-size:11px;margin:8px 0 0">Wipes only this app's downloaded code and re-fetches it fresh. Your cases and people are safe: they live in the cloud and on this device separately.</p>
   `;
   // a manual escape hatch for whatever the "update ready" chip/button pair
   // above doesn't catch — bypasses the browser's own update-detection
@@ -691,11 +691,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 (function navMore() {
   const KEY = 'c7-nav-all';
   const EXTRA = /^#\/(review|inbox|shelf|inspo|learn|fun)\b/;
-  const apply = (on) => document.body.classList.toggle('nav-all', on);
+  const apply = (show) => {
+    document.body.classList.toggle('nav-all', show);
+    document.querySelectorAll('.nav-more .label').forEach((l) => { l.textContent = show ? '‹ Less' : 'More ▾'; });
+  };
   let on = false;
   try { on = localStorage.getItem(KEY) === '1'; } catch { /* private window */ }
   apply(on || EXTRA.test(location.hash));
-  window.addEventListener('hashchange', () => { if (EXTRA.test(location.hash)) apply(true); });
+  window.addEventListener('hashchange', () => { apply(on || EXTRA.test(location.hash)); });
   document.querySelectorAll('.nav-more').forEach((m) => m.addEventListener('click', (e) => {
     e.preventDefault();
     on = !document.body.classList.contains('nav-all');

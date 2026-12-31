@@ -11,10 +11,10 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&am
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
 
 /** One ranked chart. cls picks the bar colour (oc-lp gold, oc-energy mint, oc-animal by group, oc-plain violet). */
-export function rankChartHtml(cls, label, { cells, total }, { tags = true, animal = false } = {}) {
+export function rankChartHtml(cls, label, { cells, total }, { tags = true, animal = false, said = null } = {}) {
   const max = Math.max(...cells.map((c) => c.share), 0.01);
   const w = (x) => Math.max(x > 0 ? 1 : 0, Math.round((x / max) * 100));
-  return `<div class="oc-chart ${cls}"><div class="oc-title">${esc(label)} <span class="we-of">${total}</span></div><div class="or-rows">${cells.map((c, i) => {
+  return `<div class="oc-chart ${cls}"><div class="oc-title">${esc(label)}${total === said ? '' : ` <span class="we-of">${total}</span>`}</div><div class="or-rows">${cells.map((c, i) => {
     const grp = animal ? ` oc-cn-${zodiacGroup(c.value)}` : '';
     const tag = !tags ? '' : (i === 0 ? '<span class="or-tag or-lead">Most</span>' : (i === cells.length - 1 ? '<span class="or-tag or-least">Least</span>' : ''));
     return `<div class="or-row${i === 0 ? ' or-first' : ''}${i === cells.length - 1 ? ' or-last' : ''}${grp}" title="${esc(`${c.value}: ${c.n} of ${total}, ${pct(c.share)}`)}">
@@ -64,10 +64,10 @@ export async function render(root, ctx) {
 
       <div class="panel"><div class="panel-title">Most and least · ${dated.length} of ${rows.length} with a full birth date</div>
         <div class="or-grid we-grid4">
-          ${rankChartHtml('oc-lp', 'Life path', byKey('lp'))}
-          ${rankChartHtml('oc-animal', 'Chinese animal', byKey('animal'), { animal: true })}
-          ${rankChartHtml('oc-energy', 'Energy', byKey('energy'))}
-          ${rankChartHtml('oc-plain', 'Star sign', rankCells(dated, (r) => r.sign, SIGNS))}
+          ${rankChartHtml('oc-lp', 'Life path', byKey('lp'), { said: dated.length })}
+          ${rankChartHtml('oc-animal', 'Chinese animal', byKey('animal'), { animal: true, said: dated.length })}
+          ${rankChartHtml('oc-energy', 'Energy', byKey('energy'), { said: dated.length })}
+          ${rankChartHtml('oc-plain', 'Star sign', rankCells(dated, (r) => r.sign, SIGNS), { said: dated.length })}
         </div>
       </div>
 
@@ -96,7 +96,7 @@ export async function render(root, ctx) {
       </div>
 
       <div class="panel"><div class="panel-title">The list</div>
-        <div class="we-scroll"><table class="we-table"><thead><tr><th>#</th><th class="l">Name</th><th>Net worth</th><th>Figure from</th><th>Born</th><th>LP</th><th>E</th><th>Chinese</th><th>Sign</th><th class="l">Country</th><th class="l">Founded</th></tr></thead>
+        <div class="we-scroll"><table class="we-table"><thead><tr><th>#</th><th class="l">Name</th><th>Net worth</th><th>Figure from</th><th>Born</th><th>Life path</th><th>Energy</th><th>Chinese</th><th>Sign</th><th class="l">Country</th><th class="l">Founded</th></tr></thead>
         <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l"><b>${esc(r.name)}</b></td><td>${money(r.worth)}</td><td>${r.worthYear || 'no year'}</td><td>${r.ok ? r.year : ''}</td><td class="we-lp">${r.ok ? r.lp : ''}</td><td class="we-e">${r.ok ? r.energy : ''}</td><td>${esc(r.animal || '')}</td><td>${esc(r.sign || '')}</td><td class="l">${esc(r.country)}</td><td class="l">${esc(r.companies.map((c) => `${c.n}${c.d ? ` ${String(c.d).slice(0, 4)}` : ''}`).slice(0, 3).join(', '))}</td></tr>`).join('')}</tbody></table></div>
       </div>
     </div>`;

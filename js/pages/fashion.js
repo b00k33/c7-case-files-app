@@ -167,7 +167,7 @@ export async function render(root, ctx, personId) {
   root.innerHTML = `
     <div class="stack">
       <div class="zd-head">
-        <div class="zd-top"><span class="zd-since fs-count">${zdIcon('img')}<span><b data-count="${images.length}">${images.length}</b> ${images.length === 1 ? 'image' : 'images'}</span></span></div>
+        <div class="zd-top"><span class="zd-since fs-count">${zdIcon('img')}<span><b data-count="${images.length}">${images.length}</b> ${images.length === 1 ? 'picture' : 'pictures'}</span></span></div>
         <div class="zd-who"><div class="zd-id"><div class="zd-name">Fashion</div></div></div>
         <div class="zd-btns"><button class="btn btn-primary" id="add-style-btn">${zdIcon('plus')}Picture</button></div>
       </div>
@@ -220,7 +220,7 @@ export async function render(root, ctx, personId) {
   const body = root.querySelector('#fash-body');
   if (!shown.length) {
     body.appendChild(emptyState({
-      missing: images.length ? 'Nothing here yet.' : 'No fashion images yet.',
+      missing: images.length ? 'Nothing here yet.' : 'No fashion pictures yet.',
       why: 'Add a picture by hand, or — for someone well documented — try the Wikidata pull in "Picture."',
       action: '+ Add',
       onAction: () => renderAddForm(addSlot, ctx, allPeople, () => render(root, ctx)),
