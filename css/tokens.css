@@ -325,6 +325,8 @@
   --sh-total: transparent; --sh-energy: transparent; --sh-lp: transparent;
   --sh-ink-num: var(--text); --sh-ink-total: var(--text); --sh-ink-lp: var(--gold); --sh-ink-e: var(--brass);
   --oc-energy: var(--brass);
+  /* her pick A, 2026-12-31 ("chinese zodiac colors need to be more distinct"): the four groups use the zodiac code itself, on Patterns and on the Sheet */
+  --sh-cn-yellow: var(--zc-yellow); --sh-cn-blue: var(--zc-blue); --sh-cn-green: var(--zc-green); --sh-cn-pink: var(--zc-pink);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }

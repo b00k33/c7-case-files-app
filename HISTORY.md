@@ -3493,3 +3493,9 @@ path bars on Patterns gold; boards as real counts ("has 0, usual 6").
 - `.zd-cnt.pink` and the Their Story pill are violet now (no pink outside the zodiac).
 - Checked on a copy in one hidden test window at 1900, 1220 and 360: tests 72/72, nine pages opened with no error,
   the look picker round trips. Not seen: her real window, the installed app's first update, motion.
+
+## v253 (2026-12-31): Chinese zodiac groups in the zodiac code colours
+
+Her words: "chinese zodiac colors need to be more distinct" (the three pale Excel fills looked alike on the dark
+ground). Her picks: the app's own four zodiac colours, on Patterns and the People Sheet. In `aurora` the
+`--sh-cn-*` tokens now read `--zc-*`; day, night and cute keep her Excel fills.
