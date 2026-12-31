@@ -3547,3 +3547,15 @@ Her words: "add a nationality picker beside the job picker" and "allow for multi
 - The job picker now ticks: a tap adds or removes a job or group and the menu stays open; Everyone clears the ticks. Several picked = everyone who has any of them, each person once. The button reads "actor + 2 more" with the count.
 - Tests 75/75. Seen on a copy at 1220: three picks, a country, a row opened, reset. At 360 the country menu ran off the right edge; fixed in CSS (menus open from the left of the row), that fix not seen again in the window.
 - Known: a person who is both in her People and in the wealth pack can count twice when a wealth group is mixed with a job; the country list also shows what she typed herself on her own people (so "American" beside "United States").
+
+## v260 (2026-12-31): her seven look picks from the simple surface audit
+She asked "show me the seven look choices" and picked, one picture question each:
+1. Sync and save on the title line: one quiet dot (words only for an update, a sync problem or a failed save). The dot still opens the sync drawer.
+2. One two way switch: a framed strip, the picked half filled (Celebrities | Known, Top 100 | Top 1000). The tree's Family | Everyone already has this look; it stays 30px high to fit its bar.
+3. Table headers: Wealth follows the Sheet (plain bold).
+4. Section headings: the Patterns heading everywhere, so Cases bands are sentence case, 15px, thin line.
+5. People, Faces: the fact line above the buttons is removed.
+6. Cases band words: "Recent first" on Families, "All companies" (link) on Companies.
+7. People tabs: Sheet, Faces, Companies; the three filters of the faces are small chips inside Faces (tap again to clear).
+- Tests 75/75. Seen on a copy at 1220: People Sheet and Faces with the chips, the dot, the strip, Cases bands. Not seen: phone width for these seven, the band words (her copy has too few families and companies to show them), the other three grounds.
+- Found, not fixed here: on a Faces tile the "Possible duplicate" and "Not the same person" buttons are cut off at the left. Flagged as its own job.

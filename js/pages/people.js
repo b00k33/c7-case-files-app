@@ -364,11 +364,6 @@ export async function render(root, ctx) {
         <div class="zd-who">
           <div class="zd-id">
             <div class="zd-name">People</div>
-            <div class="zd-meta">
-              <span>${zdIcon('brief')}<span><b data-count="${caseCount}">${caseCount}</b> case${caseCount === 1 ? '' : 's'}</span></span>
-              <span>${zdIcon('img')}<span><b data-count="${people.length - missingPhotoCount}">${people.length - missingPhotoCount}</b> with a photo</span></span>
-              ${placelessCount ? `<span>${zdIcon('pin')}<span><b data-count="${placelessCount}">${placelessCount}</b> not in a case yet</span></span>` : ''}
-            </div>
           </div>
         </div>
         <div class="zd-btns">
@@ -387,6 +382,7 @@ export async function render(root, ctx) {
       <div id="new-person-slot"></div>
       <div class="zd-card">
         <div class="tab-strip zd-tabs" id="people-filter"></div>
+        <div class="pp-chips" id="people-chips" hidden></div>
         <div class="zd-people-body" id="people-body"></div>
       </div>
     </div>
@@ -442,8 +438,15 @@ export async function render(root, ctx) {
   try { filter = localStorage.getItem(FILTER_KEY) || 'sheet'; } catch { /* private window */ }
   if (!FILTERS.some((f) => f.k === filter)) filter = 'sheet';
   const tabs = root.querySelector('#people-filter');
+  const chips = root.querySelector('#people-chips');
   const paint = async (animate) => {
-    tabs.innerHTML = FILTERS.map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter ? 'active' : ''}">${f.l}${f.k === 'sheet' || f.k === 'all' ? '' : ` <span class="zd-cnt${f.k === 'dups' ? ' pink' : ''}">${f.n}</span>`}</a>`).join('');
+    // her pick 2026-12-31: three tabs (Sheet, Faces, Companies); the three filters of the faces are small chips inside Faces
+    const VIEWS = ['sheet', 'all', 'companies'];
+    const inFaces = !VIEWS.includes(filter) || filter === 'all';
+    tabs.innerHTML = FILTERS.filter((f) => VIEWS.includes(f.k)).map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter || (f.k === 'all' && inFaces) ? 'active' : ''}">${f.l}${f.k === 'companies' ? ` <span class="zd-cnt">${f.n}</span>` : ''}</a>`).join('');
+    const chipFs = FILTERS.filter((f) => !VIEWS.includes(f.k));
+    chips.hidden = !inFaces || !chipFs.length;
+    chips.innerHTML = chipFs.map((f) => `<button type="button" class="sh-chip${f.k === filter ? ' on' : ''}" data-f="${f.k === filter ? 'all' : f.k}" aria-pressed="${f.k === filter}">${f.l} ${f.n}</button>`).join('');
     // the Sheet gets the whole screen: the big header card shrinks to one slim row
     root.querySelector('.zd-people').classList.toggle('zd-sheetmode', filter === 'sheet' || filter === 'companies');
     if (filter === 'companies') { renderSheet(body, coRows, { occLabel: 'Kind', onOpen: (c) => ctx.setCaseId(c.id).then(() => ctx.navigate('#/company')) }); return; }
@@ -476,18 +479,20 @@ export async function render(root, ctx) {
     // once they've landed, the arrival class goes so hover and tilt glide again
     if (animate) setTimeout(() => list.classList.remove('zd-tiles-in'), 1200 + Math.min(rows.length, 24) * 32);
   };
-  tabs.addEventListener('click', async (e) => {
+  const onPick = async (e) => {
     const a = e.target.closest('[data-f]');
     if (!a) return;
     e.preventDefault();
-    if (a.dataset.f === filter) return;
+    if (a.dataset.f === filter || (a.dataset.f === 'all' && a.closest('#people-filter') && filter === 'all')) return;
     filter = a.dataset.f;
     try { localStorage.setItem(FILTER_KEY, filter); } catch { /* private window */ }
     // the old tiles drop away before the new ones rise in
     const old = body.querySelector('.tile-grid');
     if (old && !calm()) { old.classList.add('pp-out'); await new Promise((r) => setTimeout(r, 170)); }
     paint(true);
-  });
+  };
+  tabs.addEventListener('click', onPick);
+  chips.addEventListener('click', onPick);
   await paint(enter);
   if (enter) countUp(root);
 }

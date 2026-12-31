@@ -667,7 +667,7 @@ export async function render(root, ctx) {
     band.className = 'cs-band';
     const moreFam = k === 'family' && faAll.length > mine.length;
     const more = k === 'company' && coAll.length > mine.length;
-    band.innerHTML = `<h2 class="cs-band-title">${label} <span class="zd-cnt">${more ? coAll.length : (moreFam ? faAll.length : mine.length)}</span>${moreFam ? `<span class="cs-band-more">Yours and the ones you opened first. Find any family or person in the search box at the top</span>` : ''}${more ? `<a class="cs-band-more" href="#/people">The ${mine.length} opened last. All of them: People, Companies tab</a>` : ''}</h2>`;
+    band.innerHTML = `<h2 class="cs-band-title">${label} <span class="zd-cnt">${more ? coAll.length : (moreFam ? faAll.length : mine.length)}</span>${moreFam ? `<span class="cs-band-more cs-band-note">Recent first</span>` : ''}${more ? `<a class="cs-band-more" href="#/people">All companies</a>` : ''}</h2>`;
     const list = document.createElement('div');
     list.className = 'tile-grid';
     mine.forEach((r) => { r.style.setProperty('--i', String(Math.min(n++, 24))); list.appendChild(r); });

@@ -3377,3 +3377,29 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 
 /* v259: two pickers on Patterns; on the phone both menus open from the left edge of their row so neither runs off the screen */
 @media (max-width: 640px) { .os-bar { position: relative; } .os-bar .sh-occ-wrap { position: static; } .os-bar .sh-occ-menu { left: 0; right: auto; max-width: calc(100vw - 48px); } }
+
+/* v260: her seven look picks (2026-12-31) */
+/* 1. sync and save: one quiet dot on the title line; words only for an update, a sync problem or a failed save */
+@media (min-width: 641px) {
+  .sync-chip:not([data-update="1"]):not([data-state="error"]) { font-size: 0; line-height: 0; width: 24px; height: 24px; padding: 0; border-radius: 50%; background: none; position: relative; }
+  .sync-chip:not([data-update="1"]):not([data-state="error"])::before { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); }
+  .sync-chip[data-state="idle"]:not([data-update="1"])::before { background: var(--green); }
+  .sync-chip[data-state="syncing"]:not([data-update="1"])::before { background: var(--brass); }
+  .sync-chip[data-save="unsaved"]:not([data-update="1"]):not([data-state="error"])::before { box-shadow: 0 0 0 2px var(--ink-0), 0 0 0 3px var(--amber); }
+  .sync-chip[data-save="error"]:not([data-update="1"]):not([data-state="error"])::before { background: var(--red); }
+  #save-state:not([data-state="error"]) { display: none; }
+}
+/* 2. one two way switch: a framed strip, the picked half filled */
+.zd-shelf { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--ink-2); }
+.zd-shelf .zb { height: 34px; min-height: 34px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--text-2); font-size: 11.5px; }
+.zd-shelf .zb:last-child { border-right: 0; }
+.zd-shelf .zb:hover { background: color-mix(in srgb, var(--brass) 8%, var(--ink-2)); color: var(--brass); }
+.zd-shelf .zb.on, .zd-shelf .zb.on:hover { background: var(--brass); color: var(--on-brass); }
+/* 3. table headers follow the Sheet */
+.we-table th { font: 700 12px var(--font-body); color: var(--text); }
+/* 4. one section heading: the panel title look */
+.cs-band-title { border-bottom: 1px solid var(--line); font: 700 15px var(--font-body); text-transform: none; letter-spacing: 0; }
+.cs-band-note { color: var(--text-2); font-weight: 400; }
+/* 7. the filters of the faces: small chips under the three tabs */
+.pp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pp-chips[hidden] { display: none; }
