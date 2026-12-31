@@ -3354,3 +3354,11 @@ and energy by occupation.
   and the biggest gaps across jobs with 30+. `js/occ-stats.js`.
 - Tests 70/70. On a copy of her data: 1,892 added in 4 s, 50 skipped, 0 double names, a second run offers 0.
   Not seen: her real data (she taps Add herself), sync of the new people, phone width.
+
+## v242 (2026-12-31): numbers by occupation as charts
+Her words: "improve the graph views" and "use mostly visuals to communicate data". The table and the measure switch are
+gone: for the picked job, three column charts at once (life path magenta, Chinese animal in her four fills, energy
+blue; grey = everyone), the gap in points over each pair, people count under each column, ▲ ▼ on gaps unlikely to be
+chance (meaning in the hover text). Biggest gaps are bars left (fewer, red) and right (more, green) of a centre line;
+a tap picks that job. Rule for this page: visuals first, few words. Tests 70/70; seen at 1220 on a copy. The page takes
+several seconds to open with 2,500 people (not timed, not fixed). Phone width not looked at.

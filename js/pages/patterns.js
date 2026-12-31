@@ -1,5 +1,5 @@
 import { lifePath } from '../numerology.js';
-import { emptyState } from '../indicators.js';
+import { emptyState, zodiacGroup } from '../indicators.js';
 import { exactBirth } from '../person-dates.js';
 import { searchPeople, fillFromWikidata } from '../lookup.js';
 import { renderWikiFeed, countUp } from '../ui.js';
@@ -239,32 +239,44 @@ async function occupationStatsPanel(ctx) {
     return panel;
   }
   let job = jobs[0].name;
-  let mKey = 'lp';
+
   const trends = topTrends(rows);
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
-  const paint = () => {
-    const [, mLabel, values] = MEASURES.find((m) => m[0] === mKey);
-    const cmp = compareJob(rows, job, mKey, values);
+  // her "improve the graph views" (2026-12-31): all three measures at once as
+  // column charts (colour = this job, grey = everyone), the gap in points over each
+  // pair, and the biggest gaps as bars left (fewer) and right (more) of a centre line
+  const pts = (c) => `${c.share >= c.baseShare ? '+' : '−'}${Math.abs((c.share - c.baseShare) * 100).toFixed(1)}`;
+  const chart = ([key, label, values]) => {
+    const cmp = compareJob(rows, job, key, values);
     const max = Math.max(...cmp.cells.map((c) => Math.max(c.share, c.baseShare)), 0.01);
-
+    const h = (x) => Math.max(x > 0 ? 2 : 0, Math.round((x / max) * 100));
+    return `<div class="oc-chart oc-${key}"><div class="oc-title">${label}</div><div class="oc-cols">${cmp.cells.map((c) => {
+      const grp = key === 'animal' ? ` oc-cn-${zodiacGroup(c.value)}` : '';
+      const tip = `${c.value}: ${c.n} people, ${pct(c.share)} in this job, ${pct(c.baseShare)} of everyone, ${c.expected.toFixed(1)} expected`;
+      return `<div class="oc-col${c.strong ? (c.z > 0 ? ' os-up' : ' os-down') : ''}${grp}" title="${esc(tip)}">
+        <div class="oc-gap">${c.strong ? (c.z > 0 ? '▲ ' : '▼ ') : ''}${pts(c)}</div>
+        <div class="oc-bars"><span class="oc-b oc-job" style="height:${h(c.share)}%"><b>${pct(c.share)}</b></span><span class="oc-b oc-all" style="height:${h(c.baseShare)}%"><b>${pct(c.baseShare)}</b></span></div>
+        <div class="oc-val">${esc(c.value)}</div><div class="oc-n">${c.n}</div></div>`;
+    }).join('')}</div></div>`;
+  };
+  const paint = () => {
+    const n = jobs.find((j) => j.name === job).count;
+    const tMax = Math.max(...trends.map((t) => Math.abs(t.share - t.baseShare)), 0.01);
     panel.innerHTML = `
       <div class="panel-title">Numbers by occupation · ${dated} people with a full birth date</div>
-      <div class="row wrap os-bar" style="gap:8px">
+      <div class="row wrap os-bar" style="gap:8px 14px;align-items:center">
         <select class="os-job" aria-label="Occupation">${jobs.map((j) => `<option value="${esc(j.name)}"${j.name === job ? ' selected' : ''}>${esc(j.name)} (${j.count})</option>`).join('')}</select>
-        <span class="os-measures" role="group" aria-label="Measure">${MEASURES.map(([k, l]) => `<button type="button" class="sh-chip${k === mKey ? ' on' : ''}" data-m="${k}" aria-pressed="${k === mKey}">${l}</button>`).join('')}</span>
+        <span class="oc-legend"><i class="oc-key oc-key-job"></i>${esc(job)}<i class="oc-key oc-key-all"></i>everyone<span class="os-up" title="More than expected, unlikely to be chance (2 standard steps or more, at least 5 people expected)"><b>▲</b></span>more<span class="os-down" title="Fewer than expected, unlikely to be chance"><b>▼</b></span>fewer</span>
       </div>
-      <table class="os-table"><thead><tr><th>${mLabel}</th><th>People</th><th>In this job</th><th>Everyone</th><th>Expected</th><th></th></tr></thead><tbody>
-        ${cmp.cells.map((c) => `<tr class="${c.strong ? (c.z > 0 ? 'os-up' : 'os-down') : ''}"><td>${esc(c.value)}</td><td>${c.n}</td>
-          <td><span class="os-barcell"><i style="width:${Math.round((c.share / max) * 100)}%"></i><b>${pct(c.share)}</b></span></td>
-          <td><span class="os-barcell os-base"><i style="width:${Math.round((c.baseShare / max) * 100)}%"></i><b>${pct(c.baseShare)}</b></span></td>
-          <td>${c.expected.toFixed(1)}</td><td>${c.strong ? (c.z > 0 ? 'more than expected' : 'fewer than expected') : ''}</td></tr>`).join('')}
-      </tbody></table>
-      <div class="os-note">${cmp.n} people with the job ${esc(job)}, against all ${cmp.total}. A row is marked only when the gap is unlikely to be chance (2 standard steps or more, and at least 5 people expected). With many jobs checked at once, a few marks will still be chance.</div>
-      <div class="section-label" style="margin-top:12px">Biggest gaps across every job with 30 or more people</div>
-      ${trends.length ? `<div class="os-trends">${trends.map((t) => `<button type="button" class="os-trend ${t.z > 0 ? 'os-up' : 'os-down'}" data-job="${esc(t.job)}" data-m="${t.key}"><b>${esc(t.job)}</b> · ${t.label} ${esc(t.value)}: ${t.n} people, ${pct(t.share)} against ${pct(t.baseShare)}</button>`).join('')}</div>` : '<div class="os-note">No gap is big enough to mark yet.</div>'}`;
+      ${MEASURES.map(chart).join('')}
+      
+      <div class="section-label" style="margin-top:14px">Biggest gaps, every job</div>
+      ${trends.length ? `<div class="os-trends">${trends.map((t) => {
+        const w = Math.round((Math.abs(t.share - t.baseShare) / tMax) * 100);
+        return `<button type="button" class="os-trend ${t.z > 0 ? 'os-up' : 'os-down'}" data-job="${esc(t.job)}"><span class="ot-name"><b>${esc(t.job)}</b> · ${t.label} ${esc(t.value)}</span><span class="ot-track"><i style="width:${w / 2}%"></i></span><span class="ot-num">${pts(t)} · ${t.n} people</span></button>`;
+      }).join('')}</div>` : '<div class="os-note">No gap is big enough to mark yet.</div>'}`;
     panel.querySelector('.os-job').addEventListener('change', (e) => { job = e.target.value; paint(); });
-    panel.querySelectorAll('.os-measures [data-m]').forEach((b) => b.addEventListener('click', () => { mKey = b.dataset.m; paint(); }));
-    panel.querySelectorAll('.os-trend').forEach((b) => b.addEventListener('click', () => { job = b.dataset.job; mKey = b.dataset.m; paint(); }));
+    panel.querySelectorAll('.os-trend').forEach((b) => b.addEventListener('click', () => { job = b.dataset.job; paint(); panel.scrollIntoView({ block: 'start' }); }));
   };
   paint();
   return panel;
