@@ -52,7 +52,8 @@ function rowHtml(r) {
  * Paint the Sheet into `body`. people: the open shelf's people (already filtered).
  * onOpen(person): where a tap on a row goes.
  */
-export function renderSheet(body, people, { onOpen }) {
+export function renderSheet(body, people, { onOpen, occLabel }) {
+  const OCC = occLabel || 'Occupation';
   const byId = new Map(people.map((p) => [String(p.id), p]));
   const all = people.map(sheetRow);
   let sort = readSort();
@@ -68,12 +69,12 @@ export function renderSheet(body, people, { onOpen }) {
     <div class="sh-wrap">
       <div class="sh-bar">
         <input class="sh-find" type="search" placeholder="Find in this list" aria-label="Find in this list">
-        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn" aria-haspopup="true" aria-expanded="false">Occupation ▾</button><div class="sh-occ-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn" aria-haspopup="true" aria-expanded="false">${OCC} ▾</button><div class="sh-occ-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
         <span class="sh-count mono"></span>
         <span class="sh-picked"></span>
         <span class="sh-lpchips" role="group" aria-label="Life path"><span class="sh-lplabel">Life path</span>${LP_CHIPS.map((n) => `<button type="button" class="sh-chip" data-lp="${n}" aria-pressed="false">${n}</button>`).join('')}</span>
       </div>
-      <div class="sh-scroll"><table class="sh-table sh-cn-${CHINESE_FILL}"><colgroup>${COLS.map(([, , c]) => `<col class="${c}">`).join('')}</colgroup><thead><tr>${COLS.map(([l, k, c]) => `<th class="${c}" data-sort="${k}" tabindex="0" role="button" aria-sort="none"><span>${l}</span><i></i></th>`).join('')}</tr></thead><tbody></tbody></table></div>
+      <div class="sh-scroll"><table class="sh-table sh-cn-${CHINESE_FILL}"><colgroup>${COLS.map(([, , c]) => `<col class="${c}">`).join('')}</colgroup><thead><tr>${COLS.map(([l, k, c]) => `<th class="${c}" data-sort="${k}" tabindex="0" role="button" aria-sort="none"><span>${k === 'occupation' ? OCC : l}</span><i></i></th>`).join('')}</tr></thead><tbody></tbody></table></div>
     </div>`;
   const tbody = body.querySelector('tbody');
   const count = body.querySelector('.sh-count');
@@ -88,7 +89,7 @@ export function renderSheet(body, people, { onOpen }) {
       ? list.map((j) => `<button type="button" class="sh-occ-item${occs.has(j.name) ? ' on' : ''}" data-job="${esc(j.name)}" aria-pressed="${occs.has(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
       : '<div class="sh-occ-none">No job by that name.</div>';
     occBtn.classList.toggle('on', occs.size > 0);
-    occBtn.textContent = occs.size ? `Occupation · ${occs.size} ▾` : 'Occupation ▾';
+    occBtn.textContent = occs.size ? `${OCC} · ${occs.size} ▾` : `${OCC} ▾`;
     picked.innerHTML = [...occs].map((o) => `<button type="button" class="sh-pick" data-job="${esc(o)}" title="Remove this job">${esc(o)} ×</button>`).join('')
       + (occs.size > 1 ? '<button type="button" class="sh-pick sh-pick-clear" data-clear="1">Clear</button>' : '');
   };

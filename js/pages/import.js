@@ -400,7 +400,7 @@ function renderPasteTab(body, ctx, people) {
       parseBtn.disabled = !people.length;
     } else {
       modeBodyEl.innerHTML = `
-        <div class="field"><label>Name</label><input type="text" id="np-name" placeholder="e.g. Arthur, Prince of Wales"></div>
+        <div class="field"><label>Name</label><input type="text" id="np-name" placeholder="Arthur, Prince of Wales"></div>
         ${people.length ? `
           <div class="field"><label>Related to (optional)</label>
             <div class="row" style="gap:8px">

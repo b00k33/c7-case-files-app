@@ -2048,7 +2048,7 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 }
 /* the shared page headings become header cards too: Shelf, Inspo and Learn's
    .shelf-topbar, and the Event / Series / Company opening panel */
-.zd .shelf-topbar { background: var(--ink-2); border: 1px solid var(--line); border-left: 6px solid var(--brass); border-radius: 6px; padding: 16px 20px; margin-bottom: var(--sp-4); align-items: center; box-shadow: var(--lift-1); }
+.zd .shelf-topbar { background: var(--ink-2); border: 0; border-radius: 6px; padding: 16px 20px; margin-bottom: var(--sp-4); align-items: center; box-shadow: var(--lift-1); }
 .zd .shelf-eyebrow { display: inline-flex; align-items: center; background: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; margin-bottom: 8px; font: 600 12px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--text-2); }
 .zd .shelf-h1 { font: 700 22px/1.25 var(--font-title); color: var(--text); }
 .zd .shelf-stat { font-size: 13px; color: var(--text-2); }
@@ -3207,3 +3207,11 @@ body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 .cs-band { margin-top: var(--sp-4); }
 .cs-band:first-child { margin-top: 0; }
 .cs-band-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--brass); font: 700 13px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
+
+/* Consistency pass (v246, from the page audit) */
+.sh-find, .sh-occ-find, .os-job, .sh-occ-btn { min-height: 0; }
+@media (max-width: 640px) { .sh-find, .sh-occ-find, .os-job, .sh-occ-btn { min-height: 40px; } }
+.zd .seg button, .zd .tabs button { height: 34px; }
+.zd-head .zd-name, .zd .shelf-h1 { font-size: 22px; }
+.pt-chip.on, .fs-chip.on { background: var(--brass); color: var(--on-brass); }
+.cs-band-more { margin-left: auto; font: 600 12px var(--font-body); text-transform: none; letter-spacing: 0; color: var(--brass); }

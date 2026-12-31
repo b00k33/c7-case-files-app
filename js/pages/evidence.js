@@ -93,7 +93,7 @@ function mountNewSourceForm(store, sel, { onCreated, onCancel }) {
   sel.style.display = 'none';
   const anchor = sel.closest('.row') || sel;
   const form = inlineNameForm({
-    placeholder: 'e.g. "Sexton\'s podcast"',
+    placeholder: '"Sexton\'s podcast"',
     submitLabel: 'Add source',
     onSubmit: async (name) => {
       const src = await store.createSource({ name, kind: 'secondary' });

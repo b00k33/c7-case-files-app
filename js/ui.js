@@ -51,7 +51,7 @@ export function inlineNameForm({ label, placeholder = '', value = '', submitLabe
     ${withFictional ? `
     <div class="row wrap" style="gap:8px;margin-top:6px;align-items:center">
       <label class="row" style="gap:4px;font-size:12px;color:var(--text-3);align-items:center"><input type="checkbox" class="if-fictional"> Fictional (a made-up world, not real research)</label>
-      <input type="text" class="if-world" placeholder="World, e.g. Harry Potter" style="display:none;flex:1 1 140px;min-width:0">
+      <input type="text" class="if-world" placeholder="World: Harry Potter" style="display:none;flex:1 1 140px;min-width:0">
     </div>` : ''}
   `;
   const input = wrap.querySelector('input');

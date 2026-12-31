@@ -62,37 +62,90 @@ export async function addPack(store, rows, onProgress = () => {}) {
   return { added: rows.length - failed.length, failed };
 }
 
+
+// Companies, brands and cryptos with a full founding date (her ask, 2026-12-31:
+// "add 1000 birthdays/founding dates for companies cryptos businesses etc").
+// packs/wiki-companies.json rows { q, n, b, t }: Wikidata id, name, founding date,
+// kind of business. Each becomes a company case with its founding date filled in.
+let coCache = null;
+export async function loadCompanies() {
+  if (!coCache) {
+    const res = await fetch('packs/wiki-companies.json');
+    coCache = res.ok ? await res.json() : [];
+  }
+  return coCache;
+}
+
+/** New companies against the cases already here (same Wikidata id, or same name on a company case). Pure. */
+export function planCompanies(rows, cases) {
+  const qids = new Set(cases.map((c) => c.wikidata_id).filter(Boolean));
+  const names = new Set(cases.filter((c) => c.kind === 'company').map((c) => foldName(c.name)));
+  const toAdd = []; const have = [];
+  for (const r of rows) {
+    const key = foldName(r.n);
+    if (qids.has(r.q) || names.has(key)) { have.push(r); continue; }
+    qids.add(r.q); names.add(key);
+    toAdd.push(r);
+  }
+  return { toAdd, have };
+}
+
+export async function addCompanies(store, rows, onProgress = () => {}) {
+  let done = 0; const failed = [];
+  for (const r of rows) {
+    try {
+      const kase = await store.createCase({ name: r.n, kind: 'company', wikidata_id: r.q, shelf: 'celebrity', description: r.t || null });
+      await store.updateCase(kase.id, { founding_date: r.b, founding_date_precision: 'day' });
+    } catch (e) { failed.push(r.n); }
+    done += 1;
+    if (done % 20 === 0 || done === rows.length) { onProgress(done, rows.length); await new Promise((res) => setTimeout(res, 0)); }
+  }
+  return { added: rows.length - failed.length, failed };
+}
 /** The panel under the People buttons: pick groups, see the counts, tap Add. */
 export async function openWikiPack(slot, ctx, onDone) {
   if (slot.querySelector('.wp-panel')) { slot.innerHTML = ''; return; }
   slot.innerHTML = '<div class="panel wp-panel"><div class="wp-note">Opening the list.</div></div>';
   const panel = slot.querySelector('.wp-panel');
-  let pack; let existing;
-  try { pack = await loadPack(); existing = await ctx.store.listAllPeople(); } catch (e) { panel.innerHTML = `<div class="inline-note">${esc(e.message)}</div>`; return; }
-  const picked = new Set(PACK_GROUPS.map(([k]) => k));
+  let pack; let existing; let cos; let cases;
+  try {
+    pack = await loadPack(); existing = await ctx.store.listAllPeople();
+    cos = await loadCompanies(); cases = await ctx.store.listCases();
+  } catch (e) { panel.innerHTML = `<div class="inline-note">${esc(e.message)}</div>`; return; }
+  const inPack = new Set(pack.map((r) => r.g));
+  const groups = PACK_GROUPS.filter(([k]) => inPack.has(k));
+  const picked = new Set(groups.map(([k]) => k));
+  let withCos = cos.length > 0;
+  const coPlan = planCompanies(cos, cases);
   const paint = () => {
     const plan = planPack(pack.filter((r) => picked.has(r.g)), existing);
+    const coAdd = withCos ? coPlan.toAdd : [];
+    const total = plan.toAdd.length + coAdd.length;
     panel.innerHTML = `
-      <div class="panel-title">Add famous people from Wikipedia</div>
-      <div class="wp-note">The most famous in each group, with a full birth date. People already here are skipped. They go on the Celebrities shelf. No pictures are added: use Find photos after.</div>
-      <div class="wp-groups">${PACK_GROUPS.map(([k, l]) => {
+      <div class="panel-title">Add from Wikipedia</div>
+      <div class="wp-note">The most famous in each group, with a full birth date. Anyone already here is skipped. They go on the Celebrities shelf. No pictures are added: use Find photos after.</div>
+      <div class="wp-groups">${groups.map(([k, l]) => {
         const rows = pack.filter((r) => r.g === k);
         const p = planPack(rows, existing);
-        return `<label class="wp-group"><input type="checkbox" data-g="${k}"${picked.has(k) ? ' checked' : ''}><span><b>${l}</b> ${rows.length} in the list, ${p.have.length} already here</span></label>`;
-      }).join('')}</div>
-      <div class="row wrap wp-actions" style="gap:8px"><button class="btn btn-primary btn-sm" id="wp-go"${plan.toAdd.length ? '' : ' disabled'}>Add ${plan.toAdd.length} people</button><button class="btn btn-ghost btn-sm" id="wp-cancel">Cancel</button></div>
+        return `<label class="wp-group"><input type="checkbox" data-g="${k}"${picked.has(k) ? ' checked' : ''}><span><b>${l}</b> ${rows.length}, ${p.have.length} here</span></label>`;
+      }).join('')}${cos.length ? `<label class="wp-group"><input type="checkbox" id="wp-cos"${withCos ? ' checked' : ''}><span><b>Companies, brands and cryptos</b> ${cos.length}, ${coPlan.have.length} here</span></label>` : ''}</div>
+      <div class="row wrap wp-actions" style="gap:8px"><button class="btn btn-primary btn-sm" id="wp-go"${total ? '' : ' disabled'}>Add ${plan.toAdd.length} people${coAdd.length ? ` and ${coAdd.length} companies` : ''}</button><button class="btn btn-ghost btn-sm" id="wp-cancel">Cancel</button></div>
       <div class="wp-progress"></div>`;
     panel.querySelectorAll('[data-g]').forEach((c) => c.addEventListener('change', () => { if (c.checked) picked.add(c.dataset.g); else picked.delete(c.dataset.g); paint(); }));
+    panel.querySelector('#wp-cos')?.addEventListener('change', (e) => { withCos = e.target.checked; paint(); });
     panel.querySelector('#wp-cancel').addEventListener('click', () => { slot.innerHTML = ''; });
     panel.querySelector('#wp-go').addEventListener('click', async () => {
       const prog = panel.querySelector('.wp-progress');
       panel.querySelectorAll('input, button').forEach((b) => { b.disabled = true; });
       prog.innerHTML = '<div class="pt-now mono"></div><div class="pt-bar"><i></i></div>';
-      const res = await addPack(ctx.store, plan.toAdd, (i, n) => {
-        prog.querySelector('.pt-now').textContent = `${i} of ${n}`;
-        prog.querySelector('.pt-bar i').style.width = `${Math.round((i / n) * 100)}%`;
-      });
-      prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--green)">Added ${res.added} people.${res.failed.length ? ` Could not add ${res.failed.length}: ${res.failed.slice(0, 10).map(esc).join(', ')}.` : ''}</div>`;
+      const tick = (base) => (i) => {
+        prog.querySelector('.pt-now').textContent = `${base + i} of ${total}`;
+        prog.querySelector('.pt-bar i').style.width = `${Math.round(((base + i) / total) * 100)}%`;
+      };
+      const res = await addPack(ctx.store, plan.toAdd, tick(0));
+      const coRes = await addCompanies(ctx.store, coAdd, tick(plan.toAdd.length));
+      res.failed.push(...coRes.failed);
+      prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--green)">Added ${res.added} people${coAdd.length ? ` and ${coRes.added} companies` : ''}.${res.failed.length ? ` Could not add ${res.failed.length}: ${res.failed.slice(0, 10).map(esc).join(', ')}.` : ''}</div>`;
       panel.querySelector('.wp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="wp-done">Done</button>';
       panel.querySelector('#wp-done').addEventListener('click', () => onDone());
     });

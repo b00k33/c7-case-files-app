@@ -8,7 +8,7 @@ import { animalIndex, elementIndex, signFor } from '../js/chinese.js';
 import { sunSign } from '../js/western.js';
 import { sheetRow, sortSheet, filterSheet, occupationKeys, occupationList } from '../js/sheet-rows.js';
 import { jobsWithDates, compareJob, topTrends } from '../js/occ-stats.js';
-import { planPack } from '../js/wiki-pack.js';
+import { planPack, planCompanies } from '../js/wiki-pack.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -545,6 +545,12 @@ test('wikipedia pack: people already here (same id or same name) are skipped, no
   const pack = [{ g: 'actors', q: 'Q1', n: 'Test Ann' }, { g: 'actors', q: 'Q2', n: 'Test Bob' }, { g: 'actors', q: 'Q3', n: 'Test Cy' }, { g: 'actors', q: 'Q4', n: 'test cy' }];
   const plan = planPack(pack, [{ display_name: 'Someone', wikidata_id: 'Q1' }, { display_name: 'TEST BOB', wikidata_id: null }]);
   eq([plan.toAdd.map((r) => r.q), plan.have.map((r) => r.q)], [['Q3'], ['Q1', 'Q2', 'Q4']]);
+});
+
+test('wikipedia companies: a company already here (same id, or same name on a company case) is skipped', () => {
+  const rows = [{ q: 'Q10', n: 'Test Co' }, { q: 'Q11', n: 'Test Bank' }, { q: 'Q12', n: 'Test Coin' }];
+  const plan = planCompanies(rows, [{ kind: 'company', name: 'Other', wikidata_id: 'Q10' }, { kind: 'company', name: 'TEST BANK', wikidata_id: null }, { kind: 'person', name: 'Test Coin', wikidata_id: null }]);
+  eq([plan.toAdd.map((r) => r.q), plan.have.map((r) => r.q)], [['Q12'], ['Q10', 'Q11']]);
 });
 
 const pass = results.filter(r => r.pass).length;

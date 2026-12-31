@@ -220,8 +220,8 @@ export async function render(root, ctx) {
     body.innerHTML = `
       ${lectures.map(lectureCard).join('') || '<p class="shelf-stat">No lectures yet. Paste a link below to add the first.</p>'}
       <div class="card learn-add-lecture">
-        <input class="input" id="ll-url" placeholder="Paste a lecture link (YouTube, Vimeo, or any page)" autocomplete="off">
-        <input class="input" id="ll-title" placeholder="Title (optional — filled in for YouTube and Vimeo)" autocomplete="off">
+        <input type="text" class="input" id="ll-url" placeholder="Paste a lecture link (YouTube, Vimeo, or any page)" autocomplete="off">
+        <input type="text" class="input" id="ll-title" placeholder="Title (optional — filled in for YouTube and Vimeo)" autocomplete="off">
         <div class="inspo-form-actions"><button class="btn btn-primary btn-sm" id="ll-add">Add lecture</button><span class="shelf-stat" id="ll-msg"></span></div>
       </div>`;
     lectures.forEach((l) => { paintMoments(l.id, true); wireLecture(l); });
@@ -253,8 +253,8 @@ export async function render(root, ctx) {
         <div class="learn-moments" data-moments="${esc(l.id)}"></div>
         <div class="learn-addmoment">
           <div class="learn-add-row">
-            <input class="input learn-time" data-f="time" placeholder="1:23:45" autocomplete="off" aria-label="Time in the video">
-            <input class="input learn-text" data-f="text" placeholder="What did they say or teach?" autocomplete="off">
+            <input type="text" class="input learn-time" data-f="time" placeholder="1:23:45" autocomplete="off" aria-label="Time in the video">
+            <input type="text" class="input learn-text" data-f="text" placeholder="What did they say or teach?" autocomplete="off">
             <button type="button" class="btn btn-primary btn-sm" data-act="add-moment">Add</button>
           </div>
           <div class="learn-kinds" role="group" aria-label="Kind of moment">
@@ -393,8 +393,8 @@ export async function render(root, ctx) {
   function momentEdit(m) {
     return `
       <div class="learn-moment editing" data-m="${esc(m.id)}">
-        <input class="input learn-time" data-e="time" value="${formatTimestamp(m.seconds)}" aria-label="Time">
-        <input class="input learn-text" data-e="text" value="${esc(m.text)}" aria-label="Text">
+        <input type="text" class="input learn-time" data-e="time" value="${formatTimestamp(m.seconds)}" aria-label="Time">
+        <input type="text" class="input learn-text" data-e="text" value="${esc(m.text)}" aria-label="Text">
         <select class="input" data-e="kind" aria-label="Kind">${MOMENT_KINDS.map((k) => `<option value="${k.key}" ${k.key === m.kind ? 'selected' : ''}>${k.label}</option>`).join('')}</select>
         <button type="button" class="btn btn-primary btn-sm" data-mact="save">Save</button>
         <button type="button" class="btn btn-ghost btn-sm" data-mact="cancel">Cancel</button>
@@ -413,7 +413,7 @@ export async function render(root, ctx) {
       <div class="card learn-start">
         <h3>Start with a lecture</h3>
         <p class="shelf-stat">Paste a YouTube or Vimeo link. The teacher comes from the channel's name and the lecture is ready for timestamps.</p>
-        <input class="input" id="ls-url" placeholder="Paste a lecture link…" autocomplete="off">
+        <input type="text" class="input" id="ls-url" placeholder="Paste a lecture link…" autocomplete="off">
         <div class="inspo-form-actions">
           <button type="button" class="btn btn-primary btn-sm" id="ls-go">Start</button>
           <button type="button" class="btn btn-ghost btn-sm" id="ls-hand">Add a teacher by name</button>
@@ -510,15 +510,15 @@ export async function render(root, ctx) {
     slot.innerHTML = `
       <div class="card inspo-form">
         <h3>${t ? 'Edit teacher' : 'Add teacher'}</h3>
-        <label>Name<input class="input" id="lt-name" value="${esc(t?.name || '')}" autocomplete="off"></label>
-        <label>Subject <span class="shelf-stat">(groups your teachers — Chinese medicine, Business…)</span><input class="input" id="lt-subject" list="lt-subjects" value="${esc(t?.subject || '')}" autocomplete="off"><datalist id="lt-subjects">${subjects.map((s) => `<option value="${esc(s)}">`).join('')}</datalist></label>
+        <label>Name<input type="text" class="input" id="lt-name" value="${esc(t?.name || '')}" autocomplete="off"></label>
+        <label>Subject <span class="shelf-stat">(groups your teachers — Chinese medicine, Business…)</span><input type="text" class="input" id="lt-subject" list="lt-subjects" value="${esc(t?.subject || '')}" autocomplete="off"><datalist id="lt-subjects">${subjects.map((s) => `<option value="${esc(s)}">`).join('')}</datalist></label>
         <div class="inspo-lookup">
           <button type="button" class="btn btn-ghost btn-sm" id="lt-find">Find on Wikidata</button>
           <label class="btn btn-ghost btn-sm inspo-upload">Upload photo<input type="file" accept="image/*" id="lt-file" hidden></label>
           <span class="shelf-stat" id="lt-photo-state">${pend.keepPath || pend.photoUrl ? 'Photo set' : 'No photo'}</span>
         </div>
         <div id="lt-results" class="inspo-results"></div>
-        <label>Known for <span class="shelf-stat">(optional, one line)</span><input class="input" id="lt-tag" value="${esc(t?.tagline || '')}" autocomplete="off"></label>
+        <label>Known for <span class="shelf-stat">(optional, one line)</span><input type="text" class="input" id="lt-tag" value="${esc(t?.tagline || '')}" autocomplete="off"></label>
         <label>Same person in C7? <span class="shelf-stat">(optional — shares their photo, adds a link)</span>
           <select class="input" id="lt-link"><option value="">Not linked</option>${c7People.map((x) => `<option value="${esc(x.id)}" ${x.id === pend.person_id ? 'selected' : ''}>${esc(x.display_name)}${x.case_name ? ' — ' + esc(x.case_name) : ''}</option>`).join('')}</select>
         </label>

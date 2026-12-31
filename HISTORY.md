@@ -3387,3 +3387,23 @@ change (70/70 at v243).
 Found from her screenshot: the Sheet hides the title bar (v238), and that bar holds the "update ready" chip, so on People
 she could not see that a new version was waiting. Now the bar comes back while an update waits (`body.update-waiting`).
 Not run in a test window (a waiting update cannot be staged there); CSS and one line of JS.
+
+## v246 (2026-12-31): 1,000 companies with founding dates; first consistency fixes
+Her words: "add 1000 birthdays/founding dates for companies cryptos businesses etc" and "audit the whole app so each
+page is consistent".
+- `packs/wiki-companies.json`: 1,000 companies, brands, football clubs, TV channels, stock exchanges and all 36
+  cryptocurrencies Wikidata has with a full founding date (most famous first, one founding date only, 1583 or later).
+  People › From Wikipedia has a "Companies, brands and cryptos" tick; each becomes a company case (Celebrity shelf,
+  founding date filled, its kind in the description). `loadCompanies`, `planCompanies`, `addCompanies` in wiki-pack.js.
+- People gets a "Companies" tab: the Sheet, with founding date digits, life path, animal and sign; the Occupation
+  column reads "Kind". A row opens the company case.
+- Cases: the Companies band shows the 24 opened last and links to that tab (a thousand tiles would swamp the page).
+- Audit (one read-only pass over every page, 20 ranked differences). Fixed now, the safe ones: unstyled text boxes on
+  Inspo, Learn and My Shelf (`type="text"`); find boxes and dropdowns line up (min-height); "e.g." removed from five
+  placeholders; segmented switches one height; header titles one size; picked filter chips one colour; My Shelf, Inspo
+  and Learn header loses its left edge to match the others. Waiting for her pick (they change layout): header cards
+  for Patterns, Fashion, Fun, Import, Questions, Family; Event / Series / Business headers; page name said twice;
+  browser popups on Inspo and Learn; add-button wording; counts as badges; Fashion has no way back; internal codes on
+  Review / Evidence / Import.
+- Tests 71/71. On a copy: 997 companies added, Companies tab 1,001 rows, Cases opens in 0.7 s. The audit fixes were not
+  looked at page by page in the test window (CSS and attribute changes only). Phone width not looked at.

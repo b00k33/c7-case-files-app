@@ -165,7 +165,7 @@ export async function render(root, ctx) {
     body.innerHTML = `
       <div class="card inspo-form">
         <h3>New theme</h3>
-        <input class="input" id="th-name" placeholder="e.g. Productivity" maxlength="40" autocomplete="off">
+        <input type="text" class="input" id="th-name" placeholder="Productivity" maxlength="40" autocomplete="off">
         <div class="inspo-suggest">${SUGGESTED.filter((s) => !themes.some((t) => t.name.toLowerCase() === s.toLowerCase())).map((s) => `<button type="button" class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         <div class="inspo-form-actions"><button class="btn btn-primary btn-sm" id="th-save">Add theme</button><button class="btn btn-ghost btn-sm" id="th-cancel">Cancel</button></div>
       </div>`;
@@ -276,14 +276,14 @@ export async function render(root, ctx) {
     slot.innerHTML = `
       <div class="card inspo-form">
         <h3>${p ? 'Edit person' : 'Add person'}</h3>
-        <label>Name<input class="input" id="ip-name" value="${esc(p?.name || '')}" autocomplete="off"></label>
+        <label>Name<input type="text" class="input" id="ip-name" value="${esc(p?.name || '')}" autocomplete="off"></label>
         <div class="inspo-lookup">
           <button type="button" class="btn btn-ghost btn-sm" id="ip-find">Find on Wikidata</button>
           <label class="btn btn-ghost btn-sm inspo-upload">Upload photo<input type="file" accept="image/*" id="ip-file" hidden></label>
           <span class="inspo-photo-state shelf-stat" id="ip-photo-state">${pend.keepPath || pend.photoUrl ? 'Photo set' : 'No photo'}</span>
         </div>
         <div id="ip-results" class="inspo-results"></div>
-        <label>Known for <span class="shelf-stat">(optional, one line)</span><input class="input" id="ip-tag" value="${esc(p?.tagline || '')}" autocomplete="off"></label>
+        <label>Known for <span class="shelf-stat">(optional, one line)</span><input type="text" class="input" id="ip-tag" value="${esc(p?.tagline || '')}" autocomplete="off"></label>
         <label>Quotes <span class="shelf-stat">(one per line)</span><textarea class="input" id="ip-quotes" rows="4">${esc(p?.quotes || '')}</textarea></label>
         <label>Accomplishments <span class="shelf-stat">(one per line)</span><textarea class="input" id="ip-wins" rows="4">${esc(p?.accomplishments || '')}</textarea></label>
         <label>Same person in C7? <span class="shelf-stat">(optional — shares their photo, adds a link)</span>

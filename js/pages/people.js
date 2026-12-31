@@ -433,6 +433,11 @@ export async function render(root, ctx) {
   const SHOW_ANIMALS_TAB = false;
   const animalsN = SHOW_ANIMALS_TAB ? animalsCount(people) : 0;
   if (animalsN) FILTERS.push({ k: 'animals', l: 'Animals', fn: () => false, n: animalsN });
+  // companies, brands and cryptos with a full founding date read like people on the
+  // Sheet: the date as digits, life path, animal and sign (her ask, 2026-12-31)
+  const coRows = (await store.listCases()).filter((c) => c.kind === 'company' && shelfOf(c) === shelf && c.founding_date && c.founding_date_precision === 'day')
+    .map((c) => ({ id: c.id, display_name: c.name, occupation: c.description || '', birth_date: c.founding_date, birth_precision: 'day' }));
+  if (coRows.length) FILTERS.push({ k: 'companies', l: 'Companies', fn: () => false, n: coRows.length });
   let filter = 'sheet';
   try { filter = localStorage.getItem(FILTER_KEY) || 'sheet'; } catch { /* private window */ }
   if (!FILTERS.some((f) => f.k === filter)) filter = 'sheet';
@@ -440,7 +445,8 @@ export async function render(root, ctx) {
   const paint = async (animate) => {
     tabs.innerHTML = FILTERS.map((f) => `<a href="#/people" data-f="${f.k}" class="${f.k === filter ? 'active' : ''}">${f.l} <span class="zd-cnt${f.k === 'dups' ? ' pink' : ''}">${f.n}</span></a>`).join('');
     // the Sheet gets the whole screen: the big header card shrinks to one slim row
-    root.querySelector('.zd-people').classList.toggle('zd-sheetmode', filter === 'sheet');
+    root.querySelector('.zd-people').classList.toggle('zd-sheetmode', filter === 'sheet' || filter === 'companies');
+    if (filter === 'companies') { renderSheet(body, coRows, { occLabel: 'Kind', onOpen: (c) => ctx.setCaseId(c.id).then(() => ctx.navigate('#/company')) }); return; }
     if (filter === 'animals') { await renderAnimals(body, ctx, { animate }); return; }
     if (filter === 'sheet') { renderSheet(body, sorted, { onOpen: (p) => goToPerson(ctx, p) }); return; }
     const shown = sorted.filter(FILTERS.find((f) => f.k === filter).fn);

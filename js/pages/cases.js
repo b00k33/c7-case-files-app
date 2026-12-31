@@ -329,7 +329,7 @@ function wireCaseMenu(menuBtn, slot, c, ctx, store, onChanged) {
       slot.appendChild(inlineNameForm({
         label: 'Which made-up world is this? Leave it as Fictional if the world has no name.',
         value: c.world || 'Fictional',
-        placeholder: 'World, e.g. Harry Potter',
+        placeholder: 'World: Harry Potter',
         submitLabel: 'Save',
         onSubmit: async (world) => { await store.updateCase(c.id, { world }); onChanged(); },
       }));
@@ -527,7 +527,13 @@ export async function render(root, ctx) {
   // not listed here (nothing is changed on it): the person is on the People page.
   const groupCases = allCases.filter((c) => c.kind !== 'person');
   const cases = groupCases.filter((c) => shelfOf(c) === shelf);
-  const withSums = await Promise.all(cases.map(async (c) => ({ c, sum: await store.caseSummary(c.id) })));
+  // a thousand companies would swamp this page: it shows the 24 opened most recently,
+  // the whole list is on People › Companies (2026-12-31)
+  const CO_CAP = 24;
+  const coAll = cases.filter((c) => c.kind === 'company');
+  const coKeep = new Set([...coAll].sort((a, b) => (opened[b.id] || Date.parse(b.updated_at) || 0) - (opened[a.id] || Date.parse(a.updated_at) || 0)).slice(0, CO_CAP).map((c) => c.id));
+  const tiled = cases.filter((c) => c.kind !== 'company' || coKeep.has(c.id));
+  const withSums = await Promise.all(tiled.map(async (c) => ({ c, sum: await store.caseSummary(c.id) })));
   const dupOf = findDuplicateCases(withSums);
   // most recently opened first — the one she was just in is at the top
   const lastOpened = (c) => opened[c.id] || Date.parse(c.updated_at) || 0;
@@ -659,7 +665,8 @@ export async function render(root, ctx) {
     if (!mine.length) continue;
     const band = document.createElement('section');
     band.className = 'cs-band';
-    band.innerHTML = `<h2 class="cs-band-title">${label} <span class="zd-cnt">${mine.length}</span></h2>`;
+    const more = k === 'company' && coAll.length > mine.length;
+    band.innerHTML = `<h2 class="cs-band-title">${label} <span class="zd-cnt">${more ? coAll.length : mine.length}</span>${more ? `<a class="cs-band-more" href="#/people">The ${mine.length} opened last. All of them: People, Companies tab</a>` : ''}</h2>`;
     const list = document.createElement('div');
     list.className = 'tile-grid';
     mine.forEach((r) => { r.style.setProperty('--i', String(Math.min(n++, 24))); list.appendChild(r); });

@@ -103,8 +103,8 @@ export async function render(root, ctx) {
         ${brands.map((b) => `<button type="button" class="chip sa-brand${b.id === lastBrand ? ' on' : ''}" data-id="${esc(b.id)}">${esc(b.name)}</button>`).join('')}
         <button type="button" class="chip sa-newbrand">+ brand</button>
       </div>
-      <div class="shelf-add-row sa-brandform" hidden><input class="input" id="sa-brandname" placeholder="Brand name" autocomplete="off"><button type="button" class="btn btn-ghost btn-sm" id="sa-brandsave">Add brand</button></div>
-      <input class="input" id="sa-name" placeholder="Product name" autocomplete="off">
+      <div class="shelf-add-row sa-brandform" hidden><input type="text" class="input" id="sa-brandname" placeholder="Brand name" autocomplete="off"><button type="button" class="btn btn-ghost btn-sm" id="sa-brandsave">Add brand</button></div>
+      <input type="text" class="input" id="sa-name" placeholder="Product name" autocomplete="off">
       <div class="shelf-add-row" id="sa-cats">
         ${CATEGORIES.map((c) => `<button type="button" class="chip sa-cat ${CATEGORY_CHIP[c]}${c === cat ? ' on' : ''}" data-c="${c}">${c}</button>`).join('')}
         <button type="button" class="btn btn-primary btn-sm" id="sa-go">Add</button>
