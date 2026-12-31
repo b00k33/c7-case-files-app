@@ -262,14 +262,30 @@ async function occupationStatsPanel(ctx) {
   FIELDS.forEach(([id, label, re]) => { const fr = rows.filter((r) => r.ok && occupationKeys(r.occupation).some((k) => re.test(k))); if (fr.length >= 20) RICH.unshift([id, label, fr]); });
   if (medRows.length >= 20) RICH.unshift(['field:medicine', 'Medicine (all medical jobs)', medRows]);
   const richOf = (j) => RICH.find((r) => r[0] === j);
-  let job = EVERYONE; // opens on everyone
+  let sel = []; // the picked jobs and groups; none = everyone
   const jobsAz = [...jobs].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
   // her pick 2026-12-31 ("impure 33 is 33/6, impure 22 is 22/4, 20 is 20/11, 28/1"): the usual rows stay,
   // and these four totals of all the digits of the birth date get their own rows under them
   // her words 2026-12-31: "i want to see of the total 6lp, what percentage are women vs men".
   // Each bar is split: women solid, men lighter, with both shares beside it. People with neither recorded are left out of the split.
-  const poolOf = (rich) => (rich ? rich[2] : (job === EVERYONE ? rows : rows.filter((r) => occupationKeys(r.occupation).includes(job)))).filter((r) => r.ok);
+  // her word 2026-12-31: "add a nationality picker beside the job picker". One country narrows every chart and list.
+  let nat = '';
+  const pools = new Map(); // job and country -> rows, kept so the counting index (a WeakMap by array) is reused
+  const selKey = () => sel.join('\u0001');
+  const rowsFor = (k) => { const g = richOf(k); return (g ? g[2] : rows.filter((r) => occupationKeys(r.occupation).includes(k))).filter((r) => r.ok); };
+  const jobPool = () => {
+    const k = `${selKey()}|`;
+    if (!pools.has(k)) {
+      let out;
+      if (!sel.length) out = rows.filter((r) => r.ok);
+      else if (sel.length === 1) out = rowsFor(sel[0]);
+      else { const seen = new Set(); out = []; for (const s of sel) for (const r of rowsFor(s)) if (!seen.has(r.id)) { seen.add(r.id); out.push(r); } } // someone with two of the picked jobs counts once
+      pools.set(k, out);
+    }
+    return pools.get(k);
+  };
+  const poolOf = () => { if (!nat) return jobPool(); const k = `${selKey()}|${nat}`; if (!pools.has(k)) pools.set(k, jobPool().filter((r) => r.nat === nat)); return pools.get(k); };
   const sexBits = (s) => {
     const t = s ? s.f + s.m : 0;
     if (!t) return ['', '<span class="or-sex"></span>'];
@@ -279,10 +295,10 @@ async function occupationStatsPanel(ctx) {
   let open = null; let shownMax = 100; // the row whose people are listed under the charts
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const KEY_LABEL = { lp: 'Life path', animal: 'Chinese animal', energy: 'Energy' };
-  const drawList = (rich) => {
+  const drawList = () => {
     const box = panel.querySelector('.or-list');
     if (!open) { box.hidden = true; box.innerHTML = ''; return; }
-    const hit = poolOf(rich).filter((r) => String(r[open.k]) === open.v).sort((a, b) => (a.name || '\uffff').localeCompare(b.name || '\uffff'));
+    const hit = poolOf().filter((r) => String(r[open.k]) === open.v).sort((a, b) => (a.name || '\uffff').localeCompare(b.name || '\uffff'));
     const f = hit.filter((r) => r.sex === 'f').length; const m = hit.filter((r) => r.sex === 'm').length;
     const nat = new Map(); let natN = 0;
     for (const r of hit) { if (!r.nat) continue; natN += 1; nat.set(r.nat, (nat.get(r.nat) || 0) + 1); }
@@ -294,12 +310,12 @@ async function occupationStatsPanel(ctx) {
       ${top.length ? `<div class="or-list-nat">${top.map(([c, n]) => `<span>${esc(c)} <b>${Math.round((100 * n) / natN)}%</b></span>`).join('')}</div>` : ''}
       <div class="or-people">${hit.slice(0, shownMax).map((r) => `<div class="or-person">${link(r)}<span>${r.day} ${MON[r.month - 1]} ${r.year}</span><span>${esc(r.nat || '')}</span></div>`).join('')}</div>
       ${hit.length > shownMax ? `<button type="button" class="btn btn-ghost btn-sm or-list-more">Show ${Math.min(200, hit.length - shownMax)} more of ${hit.length}</button>` : ''}`;
-    box.querySelector('.or-list-close').addEventListener('click', () => { open = null; paint(); });
-    box.querySelector('.or-list-more')?.addEventListener('click', () => { shownMax += 200; drawList(rich); });
+    box.querySelector('.or-list-close').addEventListener('click', () => { open = null; paintCharts(); });
+    box.querySelector('.or-list-more')?.addEventListener('click', () => { shownMax += 200; drawList(); });
   };
   const SPECIAL = [[33, '33/6'], [22, '22/4'], [20, '20/11'], [28, '28/1']];
-  const specialRows = (rich, max) => {
-    const pool = poolOf(rich);
+  const specialRows = (max) => {
+    const pool = poolOf();
     if (!pool.length) return '';
     const cells = SPECIAL.map(([t, label]) => { const hit = pool.filter((r) => r.total === t); const n = hit.length; return { t, label, n, share: n / pool.length, sx: { f: hit.filter((r) => r.sex === 'f').length, m: hit.filter((r) => r.sex === 'm').length } }; }).sort((a, b) => b.n - a.n);
     return `<div class="or-key">By the total of every digit</div>` + cells.map((c) => `<div class="or-row or-special${open && open.k === 'total' && open.v === String(c.t) ? ' or-open' : ''}" data-k="total" data-v="${c.t}" role="button" tabindex="0" title="${esc(`${c.label}: ${c.n} of ${pool.length} people, ${pct(c.share)}`)}">
@@ -308,13 +324,12 @@ async function occupationStatsPanel(ctx) {
         <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span>${sexBits(c.sx)[1]}<span class="or-tail"></span></div>`).join('');
   };
   const chart = ([key, label, values]) => {
-    const rich = richOf(job);
-    const cmp = rich ? compareJob(rich[2], null, key, values) : compareJob(rows, job === EVERYONE ? null : job, key, values);
+    const cmp = compareJob(poolOf(), null, key, values);
     const cells = [...cmp.cells].sort((a, b) => b.share - a.share || b.n - a.n);
     const max = Math.max(...cells.map((c) => c.share), 0.01);
     const w = (x) => Math.max(x > 0 ? 1 : 0, Math.round((x / max) * 100));
     const sx = new Map();
-    for (const r of poolOf(rich)) { if (!r.sex || r[key] == null) continue; const c = sx.get(r[key]) || { f: 0, m: 0 }; c[r.sex] += 1; sx.set(r[key], c); }
+    for (const r of poolOf()) { if (!r.sex || r[key] == null) continue; const c = sx.get(r[key]) || { f: 0, m: 0 }; c[r.sex] += 1; sx.set(r[key], c); }
     return `<div class="oc-chart oc-${key}"><div class="oc-title">${label}</div><div class="or-rows">${cells.map((c, i) => {
       const grp = key === 'animal' ? ` oc-cn-${zodiacGroup(c.value)}` : '';
       const tip = `${c.value}: ${c.n} of ${cmp.n} people, ${pct(c.share)}`;
@@ -323,39 +338,71 @@ async function occupationStatsPanel(ctx) {
         <b class="or-val">${esc(c.value)}</b>
         <span class="or-track"><i class="oc-job" style="width:${w(c.share)}%">${sexBits(sx.get(c.value))[0]}</i></span>
         <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span>${sexBits(sx.get(c.value))[1]}<span class="or-tail">${tag}</span></div>`;
-    }).join('')}${key === 'lp' ? specialRows(rich, max) : ''}</div></div>`;
+    }).join('')}${key === 'lp' ? specialRows(max) : ''}</div></div>`;
+  };
+  const labelOf = (k) => (richOf(k) ? richOf(k)[1] : k);
+  const paintCharts = () => {
+    panel.querySelector('.or-grid').innerHTML = MEASURES.map(chart).join('');
+    panel.querySelector('.os-note').hidden = !sel.some((k) => k.startsWith('rich:'));
+    panel.querySelector('.os-job-btn').innerHTML = `${!sel.length ? 'Everyone' : esc(labelOf(sel[0]))}${sel.length > 1 ? ` + ${sel.length - 1} more` : ''}${sel.length ? ` <b>${jobPool().length}</b>` : ''} ▾`;
+    panel.querySelector('.os-nat-btn').innerHTML = `${nat ? `${esc(nat)} <b>${poolOf().length}</b>` : 'Every country'} ▾`;
+    drawList();
   };
   const paint = () => {
-    const rich = richOf(job);
-    const n = rich ? rich[2].filter((r) => r.ok).length : (job === EVERYONE ? dated : jobs.find((j) => j.name === job).count);
     panel.innerHTML = `
       <div class="panel-title">Most and least · ${dated} people with a full birth date${study.added ? ` <span class="we-of">${study.added} of them from the study library</span>` : ''}</div>
       <div class="row wrap os-bar" style="gap:8px 14px;align-items:center">
-        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one occupation">${rich ? rich[1] : (job === EVERYONE ? 'Everyone' : esc(job))}${job === EVERYONE && !rich ? '' : ` <b>${n}</b>`} ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one or more occupations"></button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-nat-btn" aria-haspopup="true" aria-expanded="false" title="Every country, or one nationality"></button><div class="sh-occ-menu os-nat-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a country" aria-label="Find a country"><div class="sh-occ-items"></div></div></span>
       </div>
-      <div class="or-grid">${MEASURES.map(chart).join('')}</div><div class="or-list" hidden></div>${rich && rich[0].startsWith('rich:') ? '<div class="os-note"><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>' : ''}`;
-    // her pick, 2026-12-31 ("list of occupation seems randomly organised"): A to Z, with a search box
+      <div class="or-grid"></div><div class="or-list" hidden></div><div class="os-note" hidden><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>`;
+    // her picks, 2026-12-31: jobs A to Z with a search box; then "allow for multiple job picking":
+    // a tap ticks or unticks a job and the menu stays open, so several can be picked; Everyone clears them
     const btn = panel.querySelector('.os-job-btn'); const menu = panel.querySelector('.os-job-menu');
-    const find = panel.querySelector('.sh-occ-find'); const items = panel.querySelector('.sh-occ-items');
+    const find = menu.querySelector('.sh-occ-find'); const items = menu.querySelector('.sh-occ-items');
     const closeMenu = wireMenu(btn, menu);
     const paintJobs = () => {
       const q = find.value.trim().toLowerCase();
+      const keep = items.scrollTop;
       const list = jobsAz.filter((j) => !q || j.name.toLowerCase().includes(q));
-      const all = (q ? '' : `<button type="button" class="sh-occ-item${job === EVERYONE ? ' on' : ''}" data-job=""><span>Everyone</span><b>${dated}</b></button>`)
-        + RICH.filter(([, l]) => !q || l.toLowerCase().includes(q)).map(([k, l, rr]) => `<button type="button" class="sh-occ-item${job === k ? ' on' : ''}" data-job="${k}"><span>${l}</span><b>${rr.filter((r) => r.ok).length}</b></button>`).join('');
+      const all = (q ? '' : `<button type="button" class="sh-occ-item${!sel.length ? ' on' : ''}" data-job=""><span>Everyone</span><b>${dated}</b></button>`)
+        + RICH.filter(([, l]) => !q || l.toLowerCase().includes(q)).map(([k, l, rr]) => `<button type="button" class="sh-occ-item${sel.includes(k) ? ' on' : ''}" data-job="${k}" aria-pressed="${sel.includes(k)}"><span>${l}</span><b>${rr.filter((r) => r.ok).length}</b></button>`).join('');
       items.innerHTML = list.length || all
-        ? all + list.map((j) => `<button type="button" class="sh-occ-item${j.name === job ? ' on' : ''}" data-job="${esc(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
+        ? all + list.map((j) => `<button type="button" class="sh-occ-item${sel.includes(j.name) ? ' on' : ''}" data-job="${esc(j.name)}" aria-pressed="${sel.includes(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
         : '<div class="sh-occ-none">No job by that name.</div>';
+      items.scrollTop = keep;
+    };
+    const pickJob = (k) => {
+      if (k === '') sel = []; else sel = sel.includes(k) ? sel.filter((x) => x !== k) : [...sel, k];
+      if (nat && !jobPool().some((r) => r.nat === nat)) nat = '';
+      open = null; paintJobs(); paintCharts();
     };
     btn.addEventListener('click', () => { if (!menu.hidden) { find.value = ''; paintJobs(); find.focus(); items.scrollTop = 0; } });
-    find.addEventListener('input', paintJobs);
-    find.addEventListener('keydown', (e) => { if (e.key === 'Enter') items.querySelector('[data-job]')?.click(); });
-    items.addEventListener('click', (e) => { const b = e.target.closest('[data-job]'); if (!b) return; closeMenu(); job = b.dataset.job; open = null; paint(); });
+    find.addEventListener('input', () => { paintJobs(); items.scrollTop = 0; });
+    find.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = items.querySelector('[data-job]'); if (b) { pickJob(b.dataset.job); closeMenu(); } } });
+    items.addEventListener('click', (e) => { const b = e.target.closest('[data-job]'); if (!b) return; pickJob(b.dataset.job); if (b.dataset.job === '') closeMenu(); });
+    // her word, 2026-12-31: "add a nationality picker beside the job picker". A to Z, with a search box, like the jobs
+    const nbtn = panel.querySelector('.os-nat-btn'); const nmenu = panel.querySelector('.os-nat-menu');
+    const nfind = nmenu.querySelector('.sh-occ-find'); const nitems = nmenu.querySelector('.sh-occ-items');
+    const closeNat = wireMenu(nbtn, nmenu);
+    const paintNats = () => {
+      const q = nfind.value.trim().toLowerCase();
+      const by = new Map(); for (const r of jobPool()) if (r.nat) by.set(r.nat, (by.get(r.nat) || 0) + 1);
+      const list = [...by.entries()].filter(([c]) => !q || c.toLowerCase().includes(q)).sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
+      const all = q ? '' : `<button type="button" class="sh-occ-item${!nat ? ' on' : ''}" data-nat=""><span>Every country</span><b>${jobPool().length}</b></button>`;
+      nitems.innerHTML = list.length || all
+        ? all + list.map(([c, n]) => `<button type="button" class="sh-occ-item${c === nat ? ' on' : ''}" data-nat="${esc(c)}"><span>${esc(c)}</span><b>${n}</b></button>`).join('')
+        : '<div class="sh-occ-none">No country by that name.</div>';
+    };
+    nbtn.addEventListener('click', () => { if (!nmenu.hidden) { nfind.value = ''; paintNats(); nfind.focus(); nitems.scrollTop = 0; } });
+    nfind.addEventListener('input', paintNats);
+    nfind.addEventListener('keydown', (e) => { if (e.key === 'Enter') nitems.querySelector('[data-nat]')?.click(); });
+    nitems.addEventListener('click', (e) => { const b = e.target.closest('[data-nat]'); if (!b) return; closeNat(); nat = b.dataset.nat; open = null; paintCharts(); });
     // her words 2026-12-31: "if i want to see the actual list e.g. 81 people that are 3lp, i can open the list"
-    const toggle = (row) => { const o = { k: row.dataset.k, v: row.dataset.v }; open = open && open.k === o.k && open.v === o.v ? null : o; shownMax = 100; paint(); if (open) panel.querySelector('.or-list').scrollIntoView({ block: 'nearest' }); };
+    const toggle = (row) => { const o = { k: row.dataset.k, v: row.dataset.v }; open = open && open.k === o.k && open.v === o.v ? null : o; shownMax = 100; paintCharts(); if (open) panel.querySelector('.or-list').scrollIntoView({ block: 'nearest' }); };
     panel.querySelector('.or-grid').addEventListener('click', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row) toggle(row); });
     panel.querySelector('.or-grid').addEventListener('keydown', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(row); } });
-    drawList(rich);
+    paintCharts();
   };
   paint();
   return panel;

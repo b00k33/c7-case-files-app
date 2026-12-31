@@ -3540,3 +3540,10 @@ Her words (through 33): "give breakdown between men and women"; her answer to th
 - Data, all from Wikidata: sex or gender for 105,576 of 105,709 people (the 133 with another or two values are left out of the split); a name for 104,906; a country of citizenship for 93,202 (491 different ones; the first listed when there are several; old states such as Soviet Union stay as Wikidata has them). Library rows now carry `[id, birth date, jobs, f or m, name, country]` (6.9 MB); the other packs' people are in `packs/wiki-gender.json` and `packs/wiki-nat.json`. What she typed on a person (Gender, Nationality) wins over the packs.
 - The library is no longer name free: she asked to open the list. It is still never added to People.
 - Tests 75/75. Seen on a copy at 1220 and 360: Everyone, actor, Top 1000 richest (life path 3 opens 81 people), Show more, Close. Not seen: her own window, the other three grounds.
+
+## v259 (2026-12-31): Patterns: a nationality picker, and several jobs at once
+Her words: "add a nationality picker beside the job picker" and "allow for multiple job picking".
+- A second picker beside the job picker: Every country, or one nationality, A to Z with a search box and counts for the jobs picked. It narrows every chart, the special total rows and the opened list.
+- The job picker now ticks: a tap adds or removes a job or group and the menu stays open; Everyone clears the ticks. Several picked = everyone who has any of them, each person once. The button reads "actor + 2 more" with the count.
+- Tests 75/75. Seen on a copy at 1220: three picks, a country, a row opened, reset. At 360 the country menu ran off the right edge; fixed in CSS (menus open from the left of the row), that fix not seen again in the window.
+- Known: a person who is both in her People and in the wealth pack can count twice when a wealth group is mixed with a job; the country list also shows what she typed herself on her own people (so "American" beside "United States").

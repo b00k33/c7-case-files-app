@@ -3374,3 +3374,6 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 .or-person a:hover { color: var(--brass); }
 .or-person span { flex: none; color: var(--text-2); font-size: 11.5px; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
 .or-list-more { margin-top: 8px; }
+
+/* v259: two pickers on Patterns; on the phone both menus open from the left edge of their row so neither runs off the screen */
+@media (max-width: 640px) { .os-bar { position: relative; } .os-bar .sh-occ-wrap { position: static; } .os-bar .sh-occ-menu { left: 0; right: auto; max-width: calc(100vw - 48px); } }
