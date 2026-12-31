@@ -125,6 +125,7 @@ export async function render(root, ctx) {
   // the Zanda-style header card + a lively inbox (her ask, 2026-10-23: "make the
   // inbox page more lively with animations")
   const inboxView = currentView === 'inbox';
+  if (root.id === 'page-root') ctx.setTitle(inboxView ? 'Inbox' : 'Evidence'); // the title line says which view this is (v252)
   root.innerHTML = `
     <div class="stack zd-inbox">
       <div class="zd-head">

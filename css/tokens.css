@@ -78,6 +78,12 @@
      pale green Tiger · Horse · Dog, pale pink Cat · Goat · Pig */
   --sh-cn-yellow: #ffff00; --sh-cn-blue: #cfecf7; --sh-cn-green: #dcedd5; --sh-cn-pink: #ecd5e9;
   --sh-ink: #111418;      /* text on the pastel cells */
+  /* v252: each number column names its own fill and ink, so a look can calm the table without touching the rules */
+  --sh-lp: var(--sh-total); --sh-ink-num: var(--sh-ink); --sh-ink-total: var(--sh-ink); --sh-ink-lp: var(--sh-ink); --sh-ink-e: var(--sh-ink);
+  /* Patterns bars: life path is gold on every ground (her word 2026-12-31: no pink but the zodiac) */
+  --oc-lp: var(--gold); --oc-energy: #62c6f2;
+  --font-nav: var(--font-body); /* tab names */
+  --bar-stars: none;
   --sh-ink-on-dark: #fff; /* text on the strong sign colours */
   --sh-aries: #ff5a4d; --sh-taurus: #ff9f43; --sh-gemini: #8fd3ff; --sh-cancer: #1e90ff;
   --sh-leo: #ff2d20; --sh-virgo: #fdbf45; --sh-libra: #bfe0f5; --sh-scorpio: #a368d6;
@@ -125,6 +131,7 @@
   color-scheme: light;
   --ink-0: #f4f5f7;      /* the ground — cool white */
   --ink-rail: #ffffff;   /* nav bar, top bar, tab bar — white, floating on --rail-shadow */
+  --oc-lp: #d9a441;      /* Patterns life path bars: day's own gold is too dark under the chips' dark ink */
   --ink-1: #fafbfc;      /* panels */
   --ink-2: #ffffff;      /* cards, rows, inputs */
   --ink-3: #e9ecf0;      /* chips, hover, pressed */
@@ -247,6 +254,78 @@
   --font-body: 'Fredoka', 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
+
+/* northern lights (her picks, 2026-12-31: "mystical learning", look F, stars behind the bar,
+   data on the dark ground, book lettering for tabs and headings). The default look since v252;
+   day, night and cute stay in the settings drawer. Three colours only: mint (the accent),
+   violet, gold (the life path). No new colour without her say so; pink only in the zodiac code. */
+:root[data-theme="aurora"] {
+  color-scheme: dark;
+  --ink-0: #070b1a;
+  --ink-rail: #060916;
+  --ink-1: #0c1228;
+  --ink-2: #121a36;
+  --ink-3: #1b2547;
+  --line: #26305c;
+  --text: #e9ecff;
+  --text-2: #a4acd8;
+  --text-3: #7d86b8;
+
+  --brass: #7af0d2;      /* the accent: mint */
+  --on-brass: #070b1a;
+  --gold: #f0c75e;       /* the life path number */
+  --teal: #7af0d2;
+  --green: #7af0d2;      /* good / lead: the same mint, not a fourth colour */
+  --amber: #f0c75e;
+  --red: #ff7a6b;        /* least / error */
+  --violet: #b79cff;
+
+  --ground: radial-gradient(120% 90% at 50% 0%, #0d1430 0%, #070b1a 60%, #05070f 100%);
+  --bar-bg: transparent;
+  --rail-edge: rgba(122, 240, 210, .55);
+  --rail-shadow: 0 0 0 0 transparent;
+  --topbar-shadow: 0 0 0 0 transparent;
+  --tabbar-shadow: 0 0 0 0 transparent;
+  --lift-1: inset 0 1px 0 rgba(183, 156, 255, .06), 0 2px 6px rgba(0, 0, 0, .3);
+  --lift-2: inset 0 1px 0 rgba(183, 156, 255, .1), 0 4px 10px rgba(0, 0, 0, .4);
+  --lift-2-hover: inset 0 1px 0 rgba(122, 240, 210, .16), 0 10px 22px rgba(0, 0, 0, .55);
+  --lift-btn: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 8px rgba(122, 240, 210, .25);
+  --press: inset 0 2px 3px rgba(0, 0, 0, .35);
+  --lift-face: 0 0 0 2px rgba(183, 156, 255, .16), 0 4px 10px rgba(0, 0, 0, .5);
+  --lift-mark: 0 3px 5px rgba(0, 0, 0, .5);
+  --sink: inset 0 2px 3px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --shadow: 0 12px 32px rgba(0, 0, 0, .6), 0 0 0 1px var(--line);
+
+  /* her zodiac colour code, at its night values, unchanged */
+  --on-code: #070b1a;
+  --zc-blue: #6f9cf0;
+  --zc-green: #5cb87a;
+  --zc-pink: #ec86b4;
+  --zc-yellow: #e8c34f;
+  --ws-air: #8fd0f5;
+  --ws-fire: #e8564e;
+  --ws-earth: #c99a4a;
+  --ws-water: #4f74d6;
+
+  --r-sm: 4px;
+  --r-lg: 8px;
+  --font-body: 'Open Sans', 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-title: 'Spectral', Georgia, 'Times New Roman', serif;
+  --font-nav: 'Spectral', Georgia, 'Times New Roman', serif;
+
+  /* still stars behind the top bar: a picture, never moving */
+  --bar-stars: radial-gradient(circle at 6% 30%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 17% 72%, #7af0d2 0 1px, transparent 1.5px),
+    radial-gradient(circle at 29% 22%, #fff 0 .8px, transparent 1.3px), radial-gradient(circle at 41% 64%, #b79cff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 53% 18%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 64% 70%, #fff 0 .8px, transparent 1.3px),
+    radial-gradient(circle at 75% 28%, #7af0d2 0 1px, transparent 1.5px), radial-gradient(circle at 86% 62%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 95% 20%, #b79cff 0 1px, transparent 1.5px);
+
+  /* the People Sheet, her pick A: day, month and year in one mint at three depths; life path the only gold */
+  --sh-day: #123a3c; --sh-month: #0f2c33; --sh-year: #0c1f2a;
+  --sh-total: transparent; --sh-energy: transparent; --sh-lp: transparent;
+  --sh-ink-num: var(--text); --sh-ink-total: var(--text); --sh-ink-lp: var(--gold); --sh-ink-e: var(--brass);
+  --oc-energy: var(--brass);
+}
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body {

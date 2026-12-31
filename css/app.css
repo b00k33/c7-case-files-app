@@ -1836,7 +1836,7 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .zd-arrange .zd-ic { transition: transform .35s ease; }
 .zd-arrange:hover .zd-ic { transform: rotate(60deg); }
 .zd-cnt { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--brass); color: var(--on-brass); font: 700 11.5px var(--font-body); display: inline-grid; place-items: center; animation: zd-pop .4s cubic-bezier(.3,1.6,.5,1) both; }
-.zd-cnt.pink { background: var(--zc-pink); color: var(--on-code); }
+.zd-cnt.pink { background: var(--violet); color: var(--on-code); }
 .zd .zd-tabs a:not(.active) .zd-cnt:not(.pink) { background: var(--ink-3); color: var(--text-2); }
 @keyframes zd-pop { from { transform: scale(0); } }
 .zd .subject-main { padding: 16px 20px 20px; min-width: 0; }
@@ -1881,7 +1881,7 @@ select.sel-sm { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .zd-box .profile-grid .v { font-size: 13px; font-weight: 600; color: var(--text); }
 .zd-box .profile-grid .v.missing { font-weight: 400; color: var(--text-3); }
 /* Their Story in the same Zanda style (2026-10-23) — pink edge, two faces */
-.zd-rel .zd-since { color: var(--zc-pink); }
+.zd-rel .zd-since { color: var(--violet); }
 .zd-pair { display: flex; flex: none; }
 .zd-pair .avatar.zd-face { text-decoration: none; }
 .zd-pair .avatar.zd-face.b { margin-left: -18px; }
@@ -3058,10 +3058,15 @@ button.chip:disabled { cursor: default; opacity: .55; }
 .sh-table td.sh-d, .sh-table td.sh-e { background: var(--sh-day); }
 .sh-table td.sh-m { background: var(--sh-month); }
 .sh-table td.sh-y { background: var(--sh-year); }
-.sh-table td.sh-t, .sh-table td.sh-lp { background: var(--sh-total); }
+.sh-table td.sh-t { background: var(--sh-total); }
+.sh-table td.sh-lp { background: var(--sh-lp); }
 .sh-table td.sh-e { background: var(--sh-energy); }
 .sh-table td.sh-c { background: var(--sh-chinese); }
-.sh-table td.sh-d, .sh-table td.sh-m, .sh-table td.sh-y, .sh-table td.sh-t, .sh-table td.sh-lp, .sh-table td.sh-e, .sh-table td.sh-c { color: var(--sh-ink); }
+.sh-table td.sh-d, .sh-table td.sh-m, .sh-table td.sh-y { color: var(--sh-ink-num); }
+.sh-table td.sh-t { color: var(--sh-ink-total); }
+.sh-table td.sh-lp { color: var(--sh-ink-lp); }
+.sh-table td.sh-e { color: var(--sh-ink-e); }
+.sh-table td.sh-c { color: var(--sh-ink); }
 .sh-table td.sh-d, .sh-table td.sh-m, .sh-table td.sh-y { width: 22px; min-width: 22px; padding: 0; font-family: var(--font-mono); }
 .sh-table td.sh-lp, .sh-table td.sh-t, .sh-table td.sh-e { font-weight: 700; }
 .sh-table td.sh-h { padding: 0; }
@@ -3172,7 +3177,7 @@ body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 .oc-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; color: var(--text-2); }
 .oc-legend .os-up, .oc-legend .os-down { margin-left: 8px; }
 .oc-key { display: inline-block; width: 12px; height: 12px; margin-left: 8px; }
-.oc-key-job { background: var(--sh-total); margin-left: 0; }
+.oc-key-job { background: var(--oc-lp); margin-left: 0; }
 .oc-key-all { background: var(--text-3); opacity: .45; }
 .oc-chart { margin-top: 12px; }
 .oc-title { font: 700 12px var(--font-body); text-transform: uppercase; letter-spacing: .05em; color: var(--text-2); }
@@ -3185,8 +3190,8 @@ body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 .oc-b { position: relative; flex: 0 1 26px; min-width: 14px; }
 .oc-b b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 600; line-height: 13px; white-space: nowrap; color: var(--text); }
 .oc-all b { color: var(--text-3); font-weight: 400; }
-.oc-job { background: var(--sh-total); }
-.oc-energy .oc-job { background: var(--sh-energy); }
+.oc-job { background: var(--oc-lp); }
+.oc-energy .oc-job { background: var(--oc-energy); }
 .oc-cn-yellow .oc-job { background: var(--sh-cn-yellow); }
 .oc-cn-blue .oc-job { background: var(--sh-cn-blue); }
 .oc-cn-green .oc-job { background: var(--sh-cn-green); }
@@ -3241,7 +3246,7 @@ body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 /* Consistency pass 2 (headers, add buttons) */
 /* a page with a header card says its name there, so the title bar's copy is hidden; it keeps
    its box, so the back arrow, case chip, sync chip and save state stay where they are */
-body:has(#page-root .zd-head .zd-name) #page-title, body:has(#page-root .shelf-h1) #page-title { visibility: hidden; }
+body:has(#page-root .shelf-h1) #page-title { visibility: hidden; }
 
 /* Biggest gaps: two ranked boards (v249) */
 .og-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -3253,8 +3258,8 @@ body:has(#page-root .zd-head .zd-name) #page-title, body:has(#page-root .shelf-h
 .og-rank { flex: none; width: 16px; font-size: 11px; color: var(--text-3); text-align: right; }
 .og-job { flex: 0 1 170px; min-width: 70px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .og-chip { flex: none; min-width: 58px; padding: 1px 6px; text-align: center; font-size: 12px; font-weight: 600; color: var(--sh-ink); }
-.og-chip.og-lp { background: var(--sh-total); }
-.og-chip.og-energy { background: var(--sh-energy); }
+.og-chip.og-lp { background: var(--oc-lp); }
+.og-chip.og-energy { background: var(--oc-energy); }
 .og-chip.oc-cn-yellow { background: var(--sh-cn-yellow); }
 .og-chip.oc-cn-blue { background: var(--sh-cn-blue); }
 .og-chip.oc-cn-green { background: var(--sh-cn-green); }
@@ -3275,3 +3280,34 @@ body:has(#page-root .zd-head .zd-name) #page-title, body:has(#page-root .shelf-h
 /* Patterns: the occupation picker, A to Z with a search box (her pick 2026-12-31). Reuses the Sheet's menu. */
 .os-job-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .os-job-btn b { font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
+
+/* Patterns boards, her pick A 2026-12-31: "has N" beside "usual M" instead of points and a bar */
+.og-has { flex: 1 1 auto; text-align: right; white-space: nowrap; }
+.og-has b { font-weight: 700; }
+.og-usual { flex: none; width: 70px; text-align: right; color: var(--text-2); white-space: nowrap; }
+
+/* v252, her picks 2026-12-31: one slim bar, then a thin title line (page name and its count,
+   sync and save at its right end). The data starts about 150px higher than before. */
+.zd-lifted { display: none !important; }
+#top-nav { background-image: var(--bar-stars); }
+@media (min-width: 641px) { #top-nav { padding: 2px var(--sp-3); } #global-search input { min-height: 30px; } }
+#top-nav .brand { padding: 4px var(--sp-3); font-family: var(--font-nav); color: var(--brass); }
+.nav-link { min-height: 32px; padding: 4px var(--sp-3); font-family: var(--font-nav); font-size: 14px; }
+#page-title::after { content: attr(data-count); margin-left: 10px; font: 400 12px var(--font-body); color: var(--text-2); }
+@media (min-width: 641px) {
+  #topbar { min-height: 30px; padding: 2px var(--sp-4); }
+  #topbar .page-title { font-size: 15px; margin: 0; white-space: nowrap; }
+  #topbar #back-btn { min-height: 24px; height: 24px; }
+  .sync-chip { padding: 2px 8px; }
+  #page-root { padding-top: var(--sp-2); }
+}
+@media (min-width: 641px) {
+  #topbar { justify-content: flex-start; }
+  #topbar .case-context { margin-right: 0; }
+  #topbar .sync-chip { margin-left: auto; }
+}
+/* all ten tabs and the search stay on one row at 1220 wide */
+#top-nav .nav-link { padding: 4px 8px; gap: 6px; }
+@media (min-width: 641px) { #global-search { flex: 1 1 140px; } }
+/* a person's page and Their Story say the name in their own card: once per screen */
+body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; }

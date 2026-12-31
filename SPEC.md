@@ -4677,3 +4677,17 @@ People › From Wikipedia has a second panel, "Relatives and family cases". It r
 - People added twice: if an empty second copy of a Wikipedia person exists (same Wikidata id and name, alone in its
   person case, nothing attached), the panel first offers "Remove N empty copies". A copy with anything attached stays.
 - One add or build at a time. While one runs, From Wikipedia shows "Still adding" and starts nothing.
+
+## 123. The Northern lights look and the thin title line (v252, 2026-12-31)
+
+- Looks: `aurora` (Northern lights, the default), `light`, `dark`, `cute`, or `auto` (follow the phone). No stored
+  pick means `aurora`. A look is a block of tokens; a rule never names a look.
+- `aurora` has three colours: mint (`--brass`, also good / lead), violet, gold (life path). Coral marks least and
+  errors. No new colour without her say so. Pink appears only in the Chinese zodiac code and her Sheet fills.
+- Top of every page: one slim bar (C7, tabs, search) with still stars, then a thin line: back arrow where a page is
+  inside a case, the page name, its count, the open case's name on pages that save into it, sync and save state.
+- A header card keeps its buttons and facts; its name and count are said in the title line, not twice.
+- People Sheet in `aurora`: day, month and year cells in one mint at three depths, Total plain, Life path gold text,
+  Energy mint text, the Chinese column in her four fills, the Horoscope column unchanged.
+- Patterns: life path bars are gold on every look. The two boards list real counts: how many the job has, and how
+  many would be usual for a job that size.

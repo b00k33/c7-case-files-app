@@ -278,15 +278,16 @@ async function occupationStatsPanel(ctx) {
       </div>
       <div class="or-grid">${MEASURES.map(chart).join('')}</div>
       
-      ${trends.length ? `<div class="og-boards">${[['up', 'More than expected', trends.filter((t) => t.z > 0)], ['down', 'Fewer than expected', trends.filter((t) => t.z < 0)]].map(([dir, title, list]) => {
+      ${trends.length ? `<div class="og-boards">${[['up', 'More common than usual', trends.filter((t) => t.z > 0)], ['down', 'Rarer than usual', trends.filter((t) => t.z < 0)]].map(([dir, title, list]) => {
         // her ask, 2026-12-31 ("biggest gaps section, improve the display"): two ranked
         // boards, biggest gap first, the value as a coloured chip, the gap as the bar
         const top = [...list].sort((a, b) => Math.abs(b.share - b.baseShare) - Math.abs(a.share - a.baseShare)).slice(0, 8);
         return `<div class="og-board og-${dir}"><div class="oc-title">${title}</div>${top.length ? top.map((t, i) => {
           const w = Math.max(3, Math.round((Math.abs(t.share - t.baseShare) / tMax) * 100));
           const chip = t.key === 'animal' ? `oc-cn-${zodiacGroup(t.value)}` : `og-${t.key}`;
-          const tip = `${t.job}: ${t.label} ${t.value}, ${t.n} people, ${pct(t.share)} against ${pct(t.baseShare)} of everyone`;
-          return `<button type="button" class="os-trend og-row" data-job="${esc(t.job)}" title="${esc(tip)}"><span class="og-rank">${i + 1}</span><span class="og-job">${esc(t.job)}</span><span class="og-chip ${chip}">${t.key === 'lp' ? 'LP ' : (t.key === 'energy' ? 'E ' : '')}${esc(t.value)}</span><span class="og-track"><i style="width:${w}%"></i></span><b class="og-pts">${pts(t)}</b><span class="or-n">${t.n}</span></button>`;
+          const tip = `${t.job}: ${t.label} ${t.value}, ${t.n} people, ${pct(t.share)} of this job against ${pct(t.baseShare)} of everyone, so about ${Math.round(t.expected)} would be usual`;
+          // her pick A, 2026-12-31 ("i dont understand fewer than expected"): real counts, how many the job has beside how many would be usual
+          return `<button type="button" class="os-trend og-row" data-job="${esc(t.job)}" title="${esc(tip)}"><span class="og-rank">${i + 1}</span><span class="og-job">${esc(t.job)}</span><span class="og-chip ${chip}">${t.key === 'lp' ? 'LP ' : (t.key === 'energy' ? 'E ' : '')}${esc(t.value)}</span><span class="og-has">has <b>${t.n}</b></span><span class="og-usual">usual ${Math.round(t.expected)}</span></button>`;
         }).join('') : '<div class="os-note">None yet.</div>'}</div>`;
       }).join('')}</div>` : '<div class="os-note">No gap is big enough to mark yet.</div>'}`;
     // her pick, 2026-12-31 ("list of occupation seems randomly organised"): A to Z, with a search box

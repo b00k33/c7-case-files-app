@@ -20,10 +20,12 @@
   function apply() {
     var pref = null;
     try { pref = localStorage.getItem('c7-theme'); } catch (e) {}
-    var t = pref === 'light' || pref === 'dark' || pref === 'cute' ? pref : (mq.matches ? 'light' : 'dark');
+    // v252: the look she picked for the whole app is the default; an older pick is cleared once, and stays in settings as a way back
+    try { if (!localStorage.getItem('c7-look-v252')) { localStorage.removeItem('c7-theme'); localStorage.setItem('c7-look-v252', '1'); pref = null; } } catch (e) {}
+    var t = pref === 'light' || pref === 'dark' || pref === 'cute' ? pref : pref === 'auto' ? (mq.matches ? 'light' : 'dark') : 'aurora';
     document.documentElement.dataset.theme = t;
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = t === 'light' ? '#ffffff' : t === 'cute' ? '#1b1420' : '#15181d';
+    if (m) m.content = t === 'light' ? '#ffffff' : t === 'cute' ? '#1b1420' : t === 'aurora' ? '#070b1a' : '#15181d';
   }
   apply();
   if (mq.addEventListener) mq.addEventListener('change', apply);
@@ -31,7 +33,7 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Open+Sans:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Baloo+2:wght@600;700&family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Open+Sans:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Baloo+2:wght@600;700&family=Fredoka:wght@500;600&family=Spectral:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 </head>

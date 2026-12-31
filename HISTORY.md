@@ -3469,3 +3469,27 @@ the popup: A to Z, and a search box. The native select became the Sheet's menu (
 count on the button, "Find a job" box, list in alphabet order opening at A, Enter picks the first match. The page
 still opens on the job with the most people. Checked at 1220 and 360 on a copy: 125 jobs in order, typing "ten"
 leaves tennis coach and tennis player, a pick redraws the charts. Tests 72/72.
+
+## v252 (2026-12-31): the Northern lights look, the slim top, calmer colours
+
+Her words: "improve the design on top, it makes the app look plain and boring. i want the app to take on a
+mystical learning theme that is space saving and prioritising the data englarge the space"; then "i dont like
+pink"; "reduce color variety to maintain design consistency. dont add more without my say so"; "i dont understand
+fewer than expected". Her picks from the popups (pictures shown in chat first): look F "Northern lights"; a starry
+backdrop; one slim bar and a thin title line; the whole app; data on the dark ground; classic book lettering;
+table palette A (one colour, three depths); her four Chinese fills stay; pink only for the Chinese zodiac; life
+path bars on Patterns gold; boards as real counts ("has 0, usual 6").
+- New theme `aurora` in `css/tokens.css`, the default (`index.html`; a one-time flag `c7-look-v252` clears an older
+  pick). Settings drawer: Northern lights, Follow phone (stored as `auto`), Day, Night, Cute. Three colours: mint
+  (accent), violet, gold (life path). Spectral for tab names and headings (`--font-nav`, `--font-title`).
+- Top: `#top-nav` 39px, `#topbar` 30px (was 52 + 56 + a 130px title card on Patterns). `liftHeader()` in
+  `js/main.js` reads a card's count pill into `#page-title[data-count]`, hides the pill and a name that repeats the
+  title, and hides a card left empty. Person and Their Story cards are untouched.
+- The case name beside the title shows only on pages that use the open case (`USES_CASE`); Patterns left
+  `INSIDE_CASE`, so its own tab lights and it has no back arrow.
+- People Sheet and Patterns colours go through tokens a look can set: `--sh-lp`, `--sh-ink-num`, `--sh-ink-total`,
+  `--sh-ink-lp`, `--sh-ink-e`, `--oc-lp`, `--oc-energy`. Day, Night and Cute keep her Excel colours on the Sheet.
+- Patterns boards: "More common than usual" / "Rarer than usual", each row "has N, usual M".
+- `.zd-cnt.pink` and the Their Story pill are violet now (no pink outside the zodiac).
+- Checked on a copy in one hidden test window at 1900, 1220 and 360: tests 72/72, nine pages opened with no error,
+  the look picker round trips. Not seen: her real window, the installed app's first update, motion.

@@ -40,12 +40,46 @@ const TITLES = {
   relationship: 'Their Story',
 };
 // routes that live "inside" a case: show the back arrow, light up Cases in the nav
-const INSIDE_CASE = new Set(['subject', 'relationship', 'family', 'event', 'series', 'company', 'evidence', 'board', 'relations', 'import', 'patterns', 'questions']);
+const INSIDE_CASE = new Set(['subject', 'relationship', 'family', 'event', 'series', 'company', 'evidence', 'board', 'relations', 'import', 'questions']); // Patterns reads every case: it is its own tab (v252)
+// pages that read from and save into the open case: only these name it beside the title (v252: a person's name sat on Patterns)
+const USES_CASE = new Set(['evidence', 'inbox', 'review', 'board', 'relations', 'import', 'questions']);
+let routeKey = '';
 const HOME_ROUTE = 'people'; // her 2026-10-25 "make people the primary tab"
 
 const connectRoot = document.getElementById('connect-root');
 const appShell = document.getElementById('app-shell');
 const pageRoot = document.getElementById('page-root');
+
+// The thin title line (her pick B, 2026-12-31: one slim bar and a thin line with the page
+// name and its count). A page still draws its header card; its count pill is read into the
+// title line and hidden in the card, and a card left with nothing to show is hidden too.
+// Person and Their Story cards are content (photo, facts), so they are left alone.
+const setCount = (t) => { const h = document.getElementById('page-title'); if (h) h.dataset.count = t; };
+// the pill can change after the page is drawn (a count that animates in, Questions recounting): follow it
+let pillSeen = null;
+const pillWatch = new MutationObserver(() => { if (pillSeen && pillSeen.isConnected) setCount(pillSeen.textContent.trim()); });
+function liftHeader() {
+  const head = pageRoot.querySelector('.zd-head');
+  if (!head || head.closest('.subject-layout')) { pillWatch.disconnect(); pillSeen = null; setCount(''); return; }
+  const top = head.querySelector(':scope > .zd-top');
+  const pill = top && top.querySelector(':scope > .zd-since');
+  setCount(pill ? pill.textContent.trim() : '');
+  // the name is said once: in the title line, when the card only repeats it
+  const name = head.querySelector('.zd-name');
+  if (name) name.classList.toggle('zd-lifted', name.textContent.trim() === document.getElementById('page-title').textContent.trim());
+  pillWatch.disconnect(); pillSeen = pill || null;
+  if (pill) { pill.classList.add('zd-lifted'); pillWatch.observe(pill, { childList: true, characterData: true, subtree: true }); }
+  if (top && ![...top.children].some((el) => !el.classList.contains('zd-lifted'))) top.classList.add('zd-lifted');
+  head.classList.remove('zd-lifted');
+  const shown = [...head.querySelectorAll('.zd-meta, .zd-btns, .zd-stats, input, button, a, img')].some((el) => !el.closest('.zd-lifted'));
+  head.classList.toggle('zd-lifted', !shown);
+}
+let liftTimers = [];
+new MutationObserver(() => {
+  liftHeader();
+  liftTimers.forEach(clearTimeout);
+  liftTimers = [300, 1500].map((ms) => setTimeout(liftHeader, ms)); // a count that animates in settles by then
+}).observe(pageRoot, { childList: true });
 const pageTitle = document.getElementById('page-title');
 const saveStateEl = document.getElementById('save-state');
 const saveStateText = document.getElementById('save-state-text');
@@ -69,7 +103,7 @@ async function refreshCaseContext() {
     // while she's legitimately viewing it via her profile
     const cases = allCases.filter((c) => !c.hidden || c.id === currentCaseId);
     const kase = cases.find((c) => c.id === currentCaseId) || null;
-    if (chip) chip.textContent = kase ? kase.name : '';
+    if (chip && routeKey !== 'fun') chip.textContent = kase && USES_CASE.has(routeKey) ? kase.name : '';
   } catch (_) { if (chip) chip.textContent = ''; }
 }
 
@@ -235,6 +269,7 @@ async function renderRoute() {
   if (ROUTES[key]) localStorage.setItem('c7-last-hash', location.hash); // launch reopens where she left off
   recordNav(location.hash || `#/${HOME_ROUTE}`);
 
+  routeKey = key;
   setNavActive(INSIDE_CASE.has(key) ? 'cases' : key);
   document.getElementById('back-btn').style.display = INSIDE_CASE.has(key) ? '' : 'none';
   ctx.setTitle(TITLES[key] || 'C7 Case Files');
@@ -582,18 +617,18 @@ function appendBackupButton(body) {
   }
   // appearance — paper by day, ink by night (her pick, 2026-09-07); "Follow
   // phone" is the default and needs no pick. index.html stamps the ground.
-  const themePick = localStorage.getItem('c7-theme') || 'auto';
+  const themePick = localStorage.getItem('c7-theme') || 'aurora';
   const look = document.createElement('div');
   look.style.marginBottom = '16px';
   look.innerHTML = `
     <div class="section-label" style="margin-bottom:8px">Appearance</div>
     <div class="row wrap" style="gap:6px">
-      ${[['auto', 'Follow phone'], ['light', 'Day'], ['dark', 'Night'], ['cute', '🌸 Cute']].map(([v, l]) => `<button type="button" class="chip ${themePick === v ? 'brass' : ''}" data-theme-pick="${v}" style="border:0;cursor:pointer">${l}</button>`).join('')}
+      ${[['aurora', 'Northern lights'], ['auto', 'Follow phone'], ['light', 'Day'], ['dark', 'Night'], ['cute', '🌸 Cute']].map(([v, l]) => `<button type="button" class="chip ${themePick === v ? 'brass' : ''}" data-theme-pick="${v}" style="border:0;cursor:pointer">${l}</button>`).join('')}
     </div>
   `;
   look.querySelectorAll('[data-theme-pick]').forEach((b) => b.addEventListener('click', () => {
     const v = b.dataset.themePick;
-    if (v === 'auto') localStorage.removeItem('c7-theme'); else localStorage.setItem('c7-theme', v);
+    if (v === 'aurora') localStorage.removeItem('c7-theme'); else localStorage.setItem('c7-theme', v);
     if (window.c7ApplyTheme) window.c7ApplyTheme();
     renderSyncDrawer(body);
   }));
