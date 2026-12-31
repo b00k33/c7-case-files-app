@@ -1,7 +1,7 @@
 import { signFor, ANIMALS, animalIndex } from '../chinese.js';
 import { emptyState, animalHtml, animalLabel, zodiacGroup } from '../indicators.js';
 import { exactBirth } from '../person-dates.js';
-import { clearInlineNote } from '../ui.js';
+import { clearInlineNote, zdIcon } from '../ui.js';
 import { autoCaseName, looksHurried } from '../names.js';
 import { sceneSvg, playOnArrival, zodiacSvg } from '../story-art.js';
 
@@ -83,10 +83,12 @@ export async function render(root, ctx) {
 
   root.innerHTML = `
     <div class="stack">
-      <div class="panel" style="background:var(--ink-2)">
-        <p style="margin:0;color:var(--text-2);font-size:12px">
-          <span class="fz-spark" aria-hidden="true">✦</span> Just for fun — nothing on this page goes through Review. Add someone, note a trait, and see whether it clusters by sign.
-        </p>
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since">${zdIcon('user')}<span><b>${people.length}</b> ${people.length === 1 ? 'person' : 'people'}</span></span></div>
+        <div class="zd-who"><div class="zd-id">
+          <div class="zd-name">Fun &amp; Zodiac</div>
+          <div class="zd-meta" style="gap:4px 6px"><span class="fz-spark" aria-hidden="true">✦</span>Just for fun — nothing on this page goes through Review. Add someone, note a trait, and see whether it clusters by sign.</div>
+        </div></div>
       </div>
 
       <div class="panel">
@@ -96,7 +98,7 @@ export async function render(root, ctx) {
         <div class="field"><label>Trait(s) you noticed — comma separated</label><input type="text" id="f-traits" placeholder="loves dogs, outspoken"></div>
         <div class="field"><label>Clip link (optional)</label><input type="text" id="f-link" placeholder="https://..."></div>
         <div class="field"><label>Quote (optional)</label><input type="text" id="f-quote" placeholder="What they said"></div>
-        <button class="btn btn-primary" id="f-add">+ Add</button>
+        <button class="btn btn-primary" id="f-add">${zdIcon('plus')}Person</button>
         <div id="f-note"></div>
       </div>
 

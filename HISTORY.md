@@ -3427,3 +3427,18 @@ value in the picked job to the least common; the top row carries LEAD (green), t
 colour (life path magenta, her four animal fills, energy blue), the thin dark line on each row is everyone's share, ▲ ▼
 still mark gaps unlikely to be chance. Three charts side by side from 1100px, stacked below. The column charts of v242
 are replaced. Tests 71/71; seen at 1220 and 360 on a copy (no sideways overflow at 360).
+
+## v249 (2026-12-31): the five audit layout fixes; Biggest gaps as two ranked boards
+Her words: "fix all five and start the relatives and family cases" and "biggest gaps section, improve the display".
+1. Header card (`.zd-head`) on Patterns, Fashion, Fun & Zodiac, Import, Questions (own page only; slim row when it is
+   a tab) and Family. 2. Event, Series and Business use the same card (kind in the pill; the coloured left edge is
+   gone). 3. The page name is said once: `#page-title` is hidden (keeps its box) when the page has a card name.
+   4. Inspo and Learn: no browser popups; deletes are two-tap, renames an inline box. 5. Main add buttons are the plus
+   icon and a noun (Picture, Person, Question, Figure, Installment, Evidence, Founder, Product, Location, Milestones),
+   one filled per page or tab. Kept as is: Import's "New person" (it is a two-way switch), empty-state labels with a
+   typed "+", "+ Tag people".
+Biggest gaps: two boards, More than expected (green) and Fewer than expected (red), top 8 each by gap in points, with
+rank, job, the value as a coloured chip (LP magenta, E blue, animal fills), the gap as the bar. A tap picks that job.
+Two helpers made the edits; checked by me in one test window on a copy: tests 71/71, sixteen pages and every case tab
+opened with no errors at 1220. Not seen: phone width for these pages, the new two-tap deletes and rename boxes
+clicked through, Their Story (its title bar text is now hidden too), motion.

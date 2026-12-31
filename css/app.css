@@ -3237,3 +3237,32 @@ body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 .or-row > span:last-child:not(.or-tag) { margin-right: 0; }
 .or-key-all { display: inline-block; width: 2px; height: 14px; margin-left: 8px; background: var(--text); opacity: .55; }
 .or-tail { flex: none; width: 74px; display: inline-flex; align-items: center; gap: 5px; }
+
+/* Consistency pass 2 (headers, add buttons) */
+/* a page with a header card says its name there, so the title bar's copy is hidden; it keeps
+   its box, so the back arrow, case chip, sync chip and save state stay where they are */
+body:has(#page-root .zd-head .zd-name) #page-title, body:has(#page-root .shelf-h1) #page-title { visibility: hidden; }
+
+/* Biggest gaps: two ranked boards (v249) */
+.og-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .og-boards { grid-template-columns: 1fr; } }
+.og-board { display: grid; gap: 2px; align-content: start; }
+.og-up .oc-title { color: var(--green); }
+.og-down .oc-title { color: var(--red); }
+.os-trend.og-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 3px 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.og-rank { flex: none; width: 16px; font-size: 11px; color: var(--text-3); text-align: right; }
+.og-job { flex: 0 1 170px; min-width: 70px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.og-chip { flex: none; min-width: 58px; padding: 1px 6px; text-align: center; font-size: 12px; font-weight: 600; color: var(--sh-ink); }
+.og-chip.og-lp { background: var(--sh-total); }
+.og-chip.og-energy { background: var(--sh-energy); }
+.og-chip.oc-cn-yellow { background: var(--sh-cn-yellow); }
+.og-chip.oc-cn-blue { background: var(--sh-cn-blue); }
+.og-chip.oc-cn-green { background: var(--sh-cn-green); }
+.og-chip.oc-cn-pink { background: var(--sh-cn-pink); }
+.og-track { position: relative; flex: 1 1 60px; height: 14px; min-width: 40px; }
+.og-track i { position: absolute; left: 0; top: 0; bottom: 0; }
+.og-up .og-track i { background: var(--green); }
+.og-down .og-track i { background: var(--red); }
+.og-pts { flex: none; width: 46px; text-align: right; }
+.og-up .og-pts { color: var(--green); }
+.og-down .og-pts { color: var(--red); }

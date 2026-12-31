@@ -1,5 +1,5 @@
 import { emptyState } from '../indicators.js';
-import { inlineNote, clearInlineNote, duplicateNameBlock } from '../ui.js';
+import { inlineNote, clearInlineNote, duplicateNameBlock, zdIcon } from '../ui.js';
 import { searchPeople, fetchProfile, draftFromLookup } from '../lookup.js';
 import { autoCaseName, looksHurried } from '../names.js';
 
@@ -233,16 +233,21 @@ export async function render(root, ctx) {
 
   root.innerHTML = `
     <div class="stack">
-      <div class="panel" style="background:var(--ink-2)">
-        <p style="margin:0;color:var(--text-2);font-size:12px">
-          🔒 Everything entered here arrives <b>drafted, at zero confidence</b>. Nothing lands on a person, relationship or event
-          until you approve it in Review. This lock cannot be turned off.
-        </p>
-      </div>
-
-      <div class="tabs" id="tabs">
-        <button data-t="lookup" class="${activeTab === 'lookup' ? 'active' : ''}">Look up a record</button>
-        <button data-t="paste" class="${activeTab === 'paste' ? 'active' : ''}">Paste text</button>
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since">${zdIcon('clip')}<span><b>${drafted.length}</b> drafted</span></span></div>
+        <div class="zd-who"><div class="zd-id">
+          <div class="zd-name">Import</div>
+          <div class="zd-meta" style="display:block">
+            🔒 Everything entered here arrives <b>drafted, at zero confidence</b>. Nothing lands on a person, relationship or event
+            until you approve it in Review. This lock cannot be turned off.
+          </div>
+        </div></div>
+        <div class="zd-btns">
+          <div class="tabs" id="tabs">
+            <button data-t="lookup" class="${activeTab === 'lookup' ? 'active' : ''}">Look up a record</button>
+            <button data-t="paste" class="${activeTab === 'paste' ? 'active' : ''}">Paste text</button>
+          </div>
+        </div>
       </div>
 
       <div id="tab-body" class="panel"></div>
@@ -364,8 +369,8 @@ function renderPasteTab(body, ctx, people) {
     <div class="field">
       <label>Whose timeline is this?</label>
       <div class="row" style="gap:8px">
-        <button type="button" class="btn btn-ghost btn-sm" id="mode-existing" ${people.length ? '' : 'disabled'} title="${people.length ? '' : 'No people in this case yet — start with + New person'}">Existing person</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="mode-new">+ New person</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="mode-existing" ${people.length ? '' : 'disabled'} title="${people.length ? '' : 'No people in this case yet — start with New person'}">Existing person</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="mode-new">${zdIcon('plus')}New person</button>
       </div>
       <div id="mode-body" style="margin-top:12px"></div>
     </div>
@@ -396,7 +401,7 @@ function renderPasteTab(body, ctx, people) {
     if (mode === 'existing') {
       modeBodyEl.innerHTML = people.length
         ? `<select id="p-person">${personOpts}</select>`
-        : `<div class="empty-state" style="padding:16px"><p class="empty-missing" style="margin:0">No people in this case yet.</p><p class="empty-why" style="margin:4px 0 0">Switch to "+ New person," or add someone from the Relations map first.</p></div>`;
+        : `<div class="empty-state" style="padding:16px"><p class="empty-missing" style="margin:0">No people in this case yet.</p><p class="empty-why" style="margin:4px 0 0">Switch to "New person," or add someone from the Relations map first.</p></div>`;
       parseBtn.disabled = !people.length;
     } else {
       modeBodyEl.innerHTML = `

@@ -14,7 +14,7 @@
 // (js/lookup.js's fetchStylePhotos) — real and free, but only really
 // populated for royals/A-listers, so it is offered, never assumed.
 import { emptyState } from '../indicators.js';
-import { openShotViewer, countUp } from '../ui.js';
+import { openShotViewer, countUp, zdIcon } from '../ui.js';
 import { compressImage, queueUpload, resolveAssetUrl, flushUploads } from '../assets.js';
 import { fetchStylePhotos } from '../lookup.js';
 
@@ -75,7 +75,7 @@ async function renderPerson(root, ctx, personId) {
         <span class="mono fs-count" style="font-size:11px;color:var(--text-3)"><span data-count="${images.length}">${images.length}</span> ${images.length === 1 ? 'picture' : 'pictures'} of ${esc(person?.display_name || '')}</span>
         <div class="row wrap" style="gap:8px">
           ${person?.wikidata_id ? '<button class="btn btn-ghost btn-sm" id="pf-pull">Pull from Wikimedia</button>' : ''}
-          <button class="btn btn-primary btn-sm" id="add-style-btn">+ Add</button>
+          <button class="btn btn-primary btn-sm" id="add-style-btn">${zdIcon('plus')}Picture</button>
         </div>
       </div>
       <div id="pf-pull-slot"></div>
@@ -166,9 +166,10 @@ export async function render(root, ctx, personId) {
 
   root.innerHTML = `
     <div class="stack">
-      <div class="row between wrap" style="gap:12px">
-        <span class="mono fs-count" style="font-size:11px;color:var(--text-3)"><span data-count="${images.length}">${images.length}</span> ${images.length === 1 ? 'image' : 'images'}</span>
-        <button class="btn btn-primary btn-sm" id="add-style-btn">+ Add</button>
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since fs-count">${zdIcon('img')}<span><b data-count="${images.length}">${images.length}</b> ${images.length === 1 ? 'image' : 'images'}</span></span></div>
+        <div class="zd-who"><div class="zd-id"><div class="zd-name">Fashion</div></div></div>
+        <div class="zd-btns"><button class="btn btn-primary" id="add-style-btn">${zdIcon('plus')}Picture</button></div>
       </div>
       <div class="row wrap" id="fash-chips" style="gap:6px"></div>
       <div id="add-style-slot"></div>
@@ -220,7 +221,7 @@ export async function render(root, ctx, personId) {
   if (!shown.length) {
     body.appendChild(emptyState({
       missing: images.length ? 'Nothing here yet.' : 'No fashion images yet.',
-      why: 'Add a picture by hand, or — for someone well documented — try the Wikidata pull in "+ Add."',
+      why: 'Add a picture by hand, or — for someone well documented — try the Wikidata pull in "Picture."',
       action: '+ Add',
       onAction: () => renderAddForm(addSlot, ctx, allPeople, () => render(root, ctx)),
     }));

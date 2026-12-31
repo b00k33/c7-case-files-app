@@ -10,7 +10,7 @@
 // use for "with: Name") naming who was involved — 0, 1 or several.
 import { emptyState } from '../indicators.js';
 import { resolveAssetUrl } from '../assets.js';
-import { inlineNote, clearInlineNote, twoTapConfirm, renderUnplacedPicker } from '../ui.js';
+import { inlineNote, clearInlineNote, twoTapConfirm, renderUnplacedPicker, zdIcon } from '../ui.js';
 
 const TABS = [
   ['overview', 'Overview'], ['evidence', 'Evidence'],
@@ -75,13 +75,12 @@ export async function render(root, ctx, tab = 'overview') {
 
   root.innerHTML = `
     <div class="stack">
-      <div class="panel">
-        <div class="event-head">
-          <div>
-            <div class="mono event-era" id="era-view" style="font-size:12px;cursor:pointer" title="Click to set the era">${kase.era_start || kase.era_end ? `<span class="val">${kase.era_start || '?'} – ${kase.era_end || '?'}</span>` : 'Set the era (years)'}</div>
-          </div>
-          <span class="event-badge">Major event</span>
-        </div>
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since">${zdIcon('cal')}<span>Event</span></span></div>
+        <div class="zd-who"><div class="zd-id">
+          <div class="zd-name">${esc(kase.name)}</div>
+          <div class="zd-meta event-era" id="era-view" style="cursor:pointer" title="Click to set the era">${kase.era_start || kase.era_end ? `<span class="val">${kase.era_start || '?'} – ${kase.era_end || '?'}</span>` : 'Set the era (years)'}</div>
+        </div></div>
         <div id="era-edit-slot"></div>
       </div>
 
@@ -89,13 +88,13 @@ export async function render(root, ctx, tab = 'overview') {
 
       ${tab === 'overview' ? `
       <div class="panel">
-        <div class="row between" style="margin-bottom:4px"><div class="panel-title" style="margin:0">Key figures</div><button class="btn btn-ghost btn-sm" id="add-figure-btn">+ Add figure</button></div>
+        <div class="row between" style="margin-bottom:4px"><div class="panel-title" style="margin:0">Key figures</div><button class="btn btn-primary btn-sm" id="add-figure-btn">${zdIcon('plus')}Figure</button></div>
         <div class="faces-row" id="figures-row"></div>
         <div id="figure-form-slot"></div>
       </div>
 
       <div class="panel">
-        <div class="row between" style="margin-bottom:4px"><div class="panel-title" style="margin:0">Timeline</div><button class="btn btn-ghost btn-sm" id="add-entry-btn">+ Add entry</button></div>
+        <div class="row between" style="margin-bottom:4px"><div class="panel-title" style="margin:0">Timeline</div><button class="btn btn-ghost btn-sm" id="add-entry-btn">${zdIcon('plus')}Entry</button></div>
         <div id="entry-form-slot"></div>
         <div class="stack" id="timeline-list" style="gap:12px;margin-top:8px"></div>
       </div>

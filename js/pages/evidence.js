@@ -142,7 +142,7 @@ export async function render(root, ctx) {
         <div class="zd-btns">
           <button class="btn btn-ghost" id="add-images-btn">${zdIcon('img')}Add images</button>
           <input type="file" id="add-images-input" accept="image/*" multiple style="display:none">
-          <button class="btn btn-primary" id="add-evidence-btn">${zdIcon('plus')}Add evidence</button>
+          <button class="btn btn-primary" id="add-evidence-btn">${zdIcon('plus')}Evidence</button>
         </div>
       </div>
       <div class="dropzone" id="dropzone"><span class="dz-ic">${zdIcon('img')}</span><span>Drop images here, or paste one with Ctrl+V — or on your phone, share them to Case Files from the gallery</span></div>

@@ -20,7 +20,7 @@
 // one of BIZ_MILESTONE_KINDS below.
 import { emptyState, verificationConfidence, confidenceBand, verificationLabel } from '../indicators.js';
 import { resolveAssetUrl } from '../assets.js';
-import { inlineNote, clearInlineNote, twoTapConfirm, renderUnplacedPicker, countUp } from '../ui.js';
+import { inlineNote, clearInlineNote, twoTapConfirm, renderUnplacedPicker, countUp, zdIcon } from '../ui.js';
 import { searchPeople } from '../lookup.js';
 import { fetchCompanyFacts, applyCompanyFacts, summarizeCompanyFacts } from '../company-facts.js';
 import { parseMilestoneText } from '../milestone-parse.js';
@@ -140,19 +140,20 @@ export async function render(root, ctx, tab = 'overview') {
 
   root.innerHTML = `
     <div class="stack">
-      <div class="panel">
-        <div class="event-head">
-          <div class="mono event-era" id="founding-view" style="font-size:12px;cursor:pointer" title="Click to edit">${summaryHtml}</div>
-          <span class="event-badge business">Business</span>
-        </div>
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since">${zdIcon('brief')}<span>Business</span></span></div>
+        <div class="zd-who"><div class="zd-id">
+          <div class="zd-name">${esc(kase.name)}</div>
+          <div class="zd-meta event-era" id="founding-view" style="cursor:pointer" title="Click to edit">${summaryHtml}</div>
+        </div></div>
         <div id="founding-edit-slot"></div>
-        ${kase.wikidata_id ? `<div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="recheck-btn">Check Wikidata for founding details</button></div>` : `
-        <div class="row wrap" style="gap:8px;margin-top:8px;align-items:center">
+        <div class="zd-btns">
+          ${kase.wikidata_id ? `<button class="btn btn-ghost btn-sm" id="recheck-btn">Check Wikidata for founding details</button>` : `
           <input type="text" id="link-wiki-input" placeholder="Find this business on Wikipedia" value="${esc(kase.name)}" style="flex:1 1 200px;min-width:0">
-          <button class="btn btn-ghost btn-sm" id="link-wiki-btn">Search Wikipedia</button>
+          <button class="btn btn-ghost btn-sm" id="link-wiki-btn">Search Wikipedia</button>`}
+          ${kase.reference_url ? `<a href="${esc(kase.reference_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">${zdIcon('ext')}${esc(hostOf(kase.reference_url) || 'Look up')}</a>` : ''}
         </div>
-        <div id="link-wiki-results"></div>`}
-        ${kase.reference_url ? `<div class="row" style="margin-top:8px"><a href="${esc(kase.reference_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">↗ ${esc(hostOf(kase.reference_url) || 'Look up')}</a></div>` : ''}
+        <div id="link-wiki-results"></div>
         ${lastResult ? `<div class="inline-note" style="border-left-color:var(--green);margin-top:8px" id="result-note">${esc(lastResult)}</div>` : ''}
       </div>
 
@@ -162,7 +163,7 @@ export async function render(root, ctx, tab = 'overview') {
       <div class="panel">
         <div class="row between" style="margin-bottom:4px">
           <div class="panel-title" style="margin:0">Founders</div>
-          <button class="btn btn-ghost btn-sm" id="add-figure-btn">+ Add founder</button>
+          <button class="btn btn-primary btn-sm" id="add-figure-btn">${zdIcon('plus')}Founder</button>
         </div>
         <div class="faces-row" id="figures-row"></div>
         <div id="figure-form-slot"></div>
@@ -174,7 +175,7 @@ export async function render(root, ctx, tab = 'overview') {
             <div class="panel-title" style="margin:0">Products</div>
             <div class="section-label" id="shelf-count" style="margin-top:2px"></div>
           </div>
-          <button class="btn btn-ghost btn-sm" id="add-shelf-btn">+ Add product</button>
+          <button class="btn btn-primary btn-sm" id="add-shelf-btn">${zdIcon('plus')}Product</button>
         </div>
         <div id="shelf-form-slot"></div>
         <div id="shelf-list" style="margin-top:8px"></div>
@@ -186,7 +187,7 @@ export async function render(root, ctx, tab = 'overview') {
             <div class="panel-title" style="margin:0">Locations</div>
             <div class="section-label" id="loc-count" style="margin-top:2px"></div>
           </div>
-          <button class="btn btn-ghost btn-sm" id="add-loc-btn">+ Add location</button>
+          <button class="btn btn-primary btn-sm" id="add-loc-btn">${zdIcon('plus')}Location</button>
         </div>
         <div id="loc-form-slot"></div>
         <div id="loc-list" style="margin-top:8px"></div>
@@ -195,7 +196,7 @@ export async function render(root, ctx, tab = 'overview') {
       <div class="panel">
         <div class="row between">
           <div class="panel-title" style="margin:0">Commercial milestones</div>
-          <button class="btn btn-primary btn-sm" id="bc-add-btn">+ Add milestones</button>
+          <button class="btn btn-primary btn-sm" id="bc-add-btn">${zdIcon('plus')}Milestones</button>
         </div>
         <div id="bc-add-slot"></div>
         <div id="bc-groups" class="stack" style="margin-top:12px;gap:16px"></div>

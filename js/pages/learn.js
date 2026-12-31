@@ -13,7 +13,7 @@
 // Redraw rule: the video player is an <iframe>, and moving or re-creating it
 // restarts the video. So adding / editing / ticking a moment repaints only
 // that lecture's moment list; the player and the rest of the card stay put.
-import { countUp } from '../ui.js';
+import { countUp, twoTapConfirm, inlineNameForm } from '../ui.js';
 import { resolveAssetUrl, compressImage } from '../assets.js';
 import { searchPeople, fetchItemPhoto } from '../lookup.js';
 import { parseTimestamp, formatTimestamp, parseMomentLines, parseLectureUrl, seekEmbed, MOMENT_KINDS } from '../learn-parse.js';
@@ -286,17 +286,32 @@ export async function render(root, ctx) {
     });
     card.querySelector('[data-act="play"]')?.addEventListener('click', () => playAt(l.id, 0));
     card.querySelector('[data-act="open"]')?.addEventListener('click', () => window.open(info.open(0), '_blank', 'noopener'));
-    card.querySelector('[data-act="rename"]').addEventListener('click', async () => {
-      const n = (window.prompt('Lecture title', l.title) || '').trim();
-      if (!n || n === l.title) return;
-      l.title = n; await store.updateLearnLecture(l.id, { title: n });
-      card.querySelector('.learn-lec-title h3').textContent = n;
+    // rename in place (no browser popup): the form sits under the buttons, above the player.
+    // The player's iframe is never moved or redrawn, so a playing video carries on.
+    card.querySelector('[data-act="rename"]').addEventListener('click', () => {
+      const open = card.querySelector('.learn-rename-form');
+      if (open) { open.remove(); return; }
+      const form = inlineNameForm({
+        label: 'Lecture title', value: l.title, submitLabel: 'Save',
+        onSubmit: async (n) => {
+          if (n !== l.title) {
+            l.title = n; await store.updateLearnLecture(l.id, { title: n });
+            card.querySelector('.learn-lec-title h3').textContent = n;
+          }
+          form.remove();
+        },
+      });
+      form.classList.add('learn-rename-form');
+      form.style.marginBottom = 'var(--sp-3)';
+      card.querySelector('.learn-lec-actions').after(form);
     });
-    card.querySelector('[data-act="del-lec"]').addEventListener('click', async () => {
-      const n = moments.filter((m) => m.lecture_id === l.id).length;
-      if (!window.confirm(`Delete “${l.title}”${n ? ` and its ${n} saved moment${n === 1 ? '' : 's'}` : ''}?`)) return;
-      await store.deleteLearnLecture(l.id); players.delete(l.id);
-      await reloadTeachers(); await paint();
+    // two taps to delete; the card is rebuilt on every full paint, so this button's lecture never changes
+    twoTapConfirm(card.querySelector('[data-act="del-lec"]'), {
+      confirmLabel: 'Really delete it and its moments?',
+      onConfirm: async () => {
+        await store.deleteLearnLecture(l.id); players.delete(l.id);
+        await reloadTeachers(); await paint();
+      },
     });
 
     card.querySelectorAll('.learn-kind').forEach((b) => b.addEventListener('click', () => {
@@ -356,11 +371,15 @@ export async function render(root, ctx) {
       on('.learn-ts', () => playAt(lid, m.seconds));
       on('[data-mact="edit"]', () => { editingMoment.add(m.id); paintMoments(lid); });
       on('[data-mact="cancel"]', () => { editingMoment.delete(m.id); paintMoments(lid); });
-      on('[data-mact="del"]', async () => {
-        if (!window.confirm('Delete this moment?')) return;
-        await store.deleteLearnMoment(m.id);
-        moments.splice(moments.indexOf(m), 1);
-        await afterMomentChange(lid);
+      // only an editing row has Delete; rows are rebuilt on every repaint, so the button's moment never changes
+      const delBtn = row.querySelector('[data-mact="del"]');
+      if (delBtn) twoTapConfirm(delBtn, {
+        confirmLabel: 'Really delete?',
+        onConfirm: async () => {
+          await store.deleteLearnMoment(m.id);
+          moments.splice(moments.indexOf(m), 1);
+          await afterMomentChange(lid);
+        },
       });
       on('[data-mact="save"]', async () => {
         const s = parseTimestamp(row.querySelector('[data-e="time"]').value); const text = row.querySelector('[data-e="text"]').value.trim();
@@ -574,11 +593,12 @@ export async function render(root, ctx) {
       else { teacherId = await store.createLearnTeacher(data); ls.set(TEACHER_KEY, teacherId); }
       await reloadTeachers(); await paint();
     });
-    $('#lt-del')?.addEventListener('click', async () => {
-      const msg = `Delete ${t.name}${t.lecture_count ? `, their ${t.lecture_count} lecture${t.lecture_count === 1 ? '' : 's'} and ${t.moment_count} saved moment${t.moment_count === 1 ? '' : 's'}` : ''}?`;
-      if (!window.confirm(msg)) return;
-      await store.deleteLearnTeacher(t.id);
-      await reloadTeachers(); teacherId = teachers[0]?.id || null; mobileDetail = false; await paint();
+    if (t) twoTapConfirm($('#lt-del'), {
+      confirmLabel: t.lecture_count ? 'Really delete with all their lectures?' : 'Really delete this teacher?',
+      onConfirm: async () => {
+        await store.deleteLearnTeacher(t.id);
+        await reloadTeachers(); teacherId = teachers[0]?.id || null; mobileDetail = false; await paint();
+      },
     });
     slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }

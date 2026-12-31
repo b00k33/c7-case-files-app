@@ -18,7 +18,7 @@
 // franchise still in progress, without her doing anything by hand.
 import { emptyState } from '../indicators.js';
 import { resolveAssetUrl } from '../assets.js';
-import { inlineNote, clearInlineNote, twoTapConfirm, renderUnplacedPicker, countUp } from '../ui.js';
+import { inlineNote, clearInlineNote, twoTapConfirm, renderUnplacedPicker, countUp, zdIcon } from '../ui.js';
 import { fetchInstallments, addInstallments } from '../works.js';
 import { searchPeople, fetchCast, addPeopleFromWikidata } from '../lookup.js';
 
@@ -124,13 +124,14 @@ export async function render(root, ctx, tab = 'overview') {
 
   root.innerHTML = `
     <div class="stack">
-      <div class="panel">
-        <div class="event-head">
-          <div class="mono event-era" style="font-size:12px">${era ? `<span style="color:var(--teal)">${era}</span>` : 'No dated installments yet'}</div>
-          <span class="event-badge series">Series</span>
-        </div>
-        ${kase.wikidata_id ? `<div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="recheck-btn">Check Wikidata for new installments</button></div>` : `
-        <div class="row wrap" style="gap:8px;margin-top:8px;align-items:center">
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since">${zdIcon('star')}<span>Series</span></span></div>
+        <div class="zd-who"><div class="zd-id">
+          <div class="zd-name">${esc(kase.name)}</div>
+          <div class="zd-meta event-era">${era ? `<span style="color:var(--teal)">${era}</span>` : 'No dated installments yet'}</div>
+        </div></div>
+        ${kase.wikidata_id ? `<div class="zd-btns"><button class="btn btn-ghost btn-sm" id="recheck-btn">Check Wikidata for new installments</button></div>` : `
+        <div class="zd-btns">
           <input type="text" id="link-wiki-input" placeholder="Find this series on Wikipedia" value="${esc(kase.name)}" style="flex:1 1 200px;min-width:0">
           <button class="btn btn-ghost btn-sm" id="link-wiki-btn">Search Wikipedia</button>
         </div>
@@ -144,8 +145,8 @@ export async function render(root, ctx, tab = 'overview') {
         <div class="row between" style="margin-bottom:4px">
           <div class="panel-title" style="margin:0">Cast</div>
           <div class="row" style="gap:8px">
-            ${kase.wikidata_id ? `<button class="btn btn-ghost btn-sm" id="add-cast-wiki-btn">+ Cast from Wikidata</button>` : ''}
-            <button class="btn btn-ghost btn-sm" id="add-figure-btn">+ Add person</button>
+            ${kase.wikidata_id ? `<button class="btn btn-ghost btn-sm" id="add-cast-wiki-btn">${zdIcon('plus')}Cast from Wikidata</button>` : ''}
+            <button class="btn btn-primary btn-sm" id="add-figure-btn">${zdIcon('plus')}Person</button>
           </div>
         </div>
         <div class="faces-row" id="figures-row"></div>
@@ -158,7 +159,7 @@ export async function render(root, ctx, tab = 'overview') {
             <div class="panel-title" style="margin:0">Installments</div>
             <div class="section-label" id="inst-count" style="margin-top:2px"></div>
           </div>
-          <button class="btn btn-ghost btn-sm" id="add-entry-btn">+ Add installment</button>
+          <button class="btn btn-ghost btn-sm" id="add-entry-btn">${zdIcon('plus')}Installment</button>
         </div>
         <div id="entry-form-slot"></div>
         <div id="timeline-list" style="margin-top:8px"></div>
@@ -267,7 +268,7 @@ export async function render(root, ctx, tab = 'overview') {
     try {
       const cast = await fetchCast(kase.wikidata_id);
       if (!cast.length) {
-        btn.disabled = false; btn.textContent = '+ Cast from Wikidata';
+        btn.disabled = false; btn.innerHTML = `${zdIcon('plus')}Cast from Wikidata`;
         inlineNote(btn, 'Wikidata lists no cast for this one.');
         return;
       }
@@ -289,7 +290,7 @@ export async function render(root, ctx, tab = 'overview') {
         rolesFilled++;
       }
       if (!picks.length && !rolesFilled) {
-        btn.disabled = false; btn.textContent = '+ Cast from Wikidata';
+        btn.disabled = false; btn.innerHTML = `${zdIcon('plus')}Cast from Wikidata`;
         inlineNote(btn, 'Nothing new — everyone billed is already in the cast.');
         return;
       }
@@ -299,7 +300,7 @@ export async function render(root, ctx, tab = 'overview') {
       if (rolesFilled) parts.push(`${rolesFilled} character name${rolesFilled === 1 ? '' : 's'} filled in`);
       sessionStorage.setItem('c7-pi-result', `${parts.join(', ') || 'Cast updated'} from Wikidata${r.failed.length ? ` (${r.failed.length} couldn't be read)` : ''}.`);
     } catch (err) {
-      btn.disabled = false; btn.textContent = '+ Cast from Wikidata';
+      btn.disabled = false; btn.innerHTML = `${zdIcon('plus')}Cast from Wikidata`;
       inlineNote(btn, `Couldn't reach Wikidata — ${err.message}. Are you online?`);
     }
   });

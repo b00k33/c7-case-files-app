@@ -15,7 +15,7 @@
 // (target = the theory, or the question itself for "what settled it").
 
 import { emptyState } from '../indicators.js';
-import { inlineNameForm, inlineNote, clearInlineNote, twoTapConfirm, stampMoment } from '../ui.js';
+import { inlineNameForm, inlineNote, clearInlineNote, twoTapConfirm, stampMoment, zdIcon } from '../ui.js';
 import { normTitle } from '../works.js';
 import { autoCaseName, looksHurried } from '../names.js';
 import { dateOptions, unclearDate } from '../date-options.js';
@@ -103,17 +103,30 @@ export async function render(root, ctx, personId = null) {
   };
   let data = await load();
 
+  // its own page (#/questions) gets the header card; as a tab inside a person, event,
+  // series or business page (their #tab-body) it keeps the slim row, so no second card
+  const topLevel = root.id === 'page-root';
+  const segHtml = `<div class="seg" id="q-filter">
+            ${['all', 'open', 'leaning', 'answered'].map((f) => `<button data-f="${f}" class="${filter === f ? 'active' : ''}">${f === 'all' ? 'All' : f === 'open' ? 'Open' : f === 'leaning' ? '★ Leaning' : 'Answered'}</button>`).join('')}
+          </div>`;
   root.innerHTML = `
     <div class="stack">
+      ${topLevel ? `
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since">${zdIcon('list')}<span id="q-counts"></span></span></div>
+        <div class="zd-who"><div class="zd-id"><div class="zd-name">Questions</div></div></div>
+        <div class="zd-btns">
+          <button class="btn btn-primary" id="q-add">${zdIcon('plus')}Question</button>
+          ${segHtml}
+        </div>
+      </div>` : `
       <div class="row between wrap" style="gap:8px">
         <div class="row wrap" style="gap:10px;align-items:center">
           <span class="section-label" id="q-counts"></span>
-          <div class="seg" id="q-filter">
-            ${['all', 'open', 'leaning', 'answered'].map((f) => `<button data-f="${f}" class="${filter === f ? 'active' : ''}">${f === 'all' ? 'All' : f === 'open' ? 'Open' : f === 'leaning' ? '★ Leaning' : 'Answered'}</button>`).join('')}
-          </div>
+          ${segHtml}
         </div>
-        <button class="btn btn-primary btn-sm" id="q-add">+ Question</button>
-      </div>
+        <button class="btn btn-primary btn-sm" id="q-add">${zdIcon('plus')}Question</button>
+      </div>`}
       <div id="q-add-slot"></div>
       <div id="q-list" class="stack" style="gap:var(--sp-3)"></div>
     </div>

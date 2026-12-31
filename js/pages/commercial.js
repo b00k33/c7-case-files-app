@@ -9,7 +9,7 @@
 import { emptyState, verificationConfidence, confidenceBand, verificationLabel } from '../indicators.js';
 import { parseMilestoneText } from '../milestone-parse.js';
 import { MILESTONE_KINDS, MILESTONE_KIND_LABEL } from '../milestone-kinds.js';
-import { twoTapConfirm, clearInlineNote, inlineNote } from '../ui.js';
+import { twoTapConfirm, clearInlineNote, inlineNote, zdIcon } from '../ui.js';
 import { searchPeople } from '../lookup.js';
 import { fetchWorks, addWorks } from '../works.js';
 import { fetchLifeEvents, addLifeEvents, alreadyHere, fetchAwardsListArticle } from '../life-events.js';
@@ -161,8 +161,8 @@ export async function render(root, ctx, personId) {
         <div class="row between">
           <div class="panel-title" style="margin:0">Commercial milestones</div>
           <div class="row wrap" style="gap:8px">
-            <button class="btn btn-ghost btn-sm" id="cm-wiki-btn" title="Read releases and awards from Wikidata">+ From Wikipedia</button>
-            <button class="btn btn-primary btn-sm" id="cm-add-btn">+ Add milestones</button>
+            <button class="btn btn-ghost btn-sm" id="cm-wiki-btn" title="Read releases and awards from Wikidata">${zdIcon('plus')}From Wikipedia</button>
+            <button class="btn btn-primary btn-sm" id="cm-add-btn">${zdIcon('plus')}Milestones</button>
           </div>
         </div>
         <div id="cm-wiki-slot"></div>

@@ -3,7 +3,7 @@
 // Faces are decoded before the row is shown, so they arrive with the page
 // instead of popping in after it (Stage 1 of her redesign, 2026-09-07).
 import { emptyState } from '../indicators.js';
-import { countUp } from '../ui.js';
+import { countUp, zdIcon } from '../ui.js';
 import { resolveAssetUrl, preloadImage } from '../assets.js';
 import { insertFamily } from '../lookup.js';
 
@@ -28,18 +28,23 @@ export async function render(root, ctx) {
 
   root.innerHTML = `
     <div class="stack">
-      <div class="panel">
-        <div class="row between">
-          <div class="panel-title" style="margin:0">Members <span class="mono" style="color:var(--text-3);font-size:11px">· <span data-count="${people.length}">${people.length}</span></span></div>
-          <button class="btn btn-ghost btn-sm" id="members-wiki-btn" title="Look up one or many people on Wikipedia and add them">+ From Wikipedia</button>
+      <div class="zd-head">
+        <div class="zd-top"><span class="zd-since">${zdIcon('tree')}<span><b data-count="${people.length}">${people.length}</b> ${people.length === 1 ? 'member' : 'members'}</span></span></div>
+        <div class="zd-who"><div class="zd-id"><div class="zd-name"></div></div></div>
+        <div class="zd-btns">
+          <button class="btn btn-ghost btn-sm" id="members-wiki-btn" title="Look up one or many people on Wikipedia and add them">${zdIcon('plus')}From Wikipedia</button>
         </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title" style="margin:0">Members</div>
         <div class="faces-row" id="faces"></div>
       </div>
       <div id="map-slot"></div>
     </div>
   `;
+  root.querySelector('.zd-name').textContent = kase ? kase.name : 'Family'; // as text: the name is hers, never markup
   root.querySelector('#members-wiki-btn').addEventListener('click', () => ctx.openDrawer((body) => relations.renderAddPerson(body, ctx, 'lookup')));
-  if (!counted.has(ctx.caseId)) { counted.add(ctx.caseId); countUp(root.querySelector('.panel-title')); }
+  if (!counted.has(ctx.caseId)) { counted.add(ctx.caseId); countUp(root.querySelector('.zd-since')); }
 
   const faces = root.querySelector('#faces');
   if (!people.length) {

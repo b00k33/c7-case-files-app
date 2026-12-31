@@ -2,7 +2,7 @@ import { lifePath } from '../numerology.js';
 import { emptyState, zodiacGroup } from '../indicators.js';
 import { exactBirth } from '../person-dates.js';
 import { searchPeople, fillFromWikidata } from '../lookup.js';
-import { renderWikiFeed, countUp } from '../ui.js';
+import { renderWikiFeed, countUp, zdIcon } from '../ui.js';
 import { sheetRow } from '../sheet-rows.js';
 import { MEASURES, jobsWithDates, compareJob, topTrends } from '../occ-stats.js';
 import { shelfOf, getShelfView } from '../privacy.js';
@@ -241,7 +241,7 @@ async function occupationStatsPanel(ctx) {
   }
   let job = jobs[0].name;
 
-  const trends = topTrends(rows);
+  const trends = topTrends(rows, { limit: 400 });
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
   // her "improve the graph views" (2026-12-31): all three measures at once as
   // column charts (colour = this job, grey = everyone), the gap in points over each
@@ -277,10 +277,16 @@ async function occupationStatsPanel(ctx) {
       </div>
       <div class="or-grid">${MEASURES.map(chart).join('')}</div>
       
-      <div class="section-label" style="margin-top:14px">Biggest gaps, every job</div>
-      ${trends.length ? `<div class="os-trends">${trends.map((t) => {
-        const w = Math.round((Math.abs(t.share - t.baseShare) / tMax) * 100);
-        return `<button type="button" class="os-trend ${t.z > 0 ? 'os-up' : 'os-down'}" data-job="${esc(t.job)}"><span class="ot-name"><b>${esc(t.job)}</b> · ${t.label} ${esc(t.value)}</span><span class="ot-track"><i style="width:${w / 2}%"></i></span><span class="ot-num">${pts(t)} · ${t.n} people</span></button>`;
+      ${trends.length ? `<div class="og-boards">${[['up', 'More than expected', trends.filter((t) => t.z > 0)], ['down', 'Fewer than expected', trends.filter((t) => t.z < 0)]].map(([dir, title, list]) => {
+        // her ask, 2026-12-31 ("biggest gaps section, improve the display"): two ranked
+        // boards, biggest gap first, the value as a coloured chip, the gap as the bar
+        const top = [...list].sort((a, b) => Math.abs(b.share - b.baseShare) - Math.abs(a.share - a.baseShare)).slice(0, 8);
+        return `<div class="og-board og-${dir}"><div class="oc-title">${title}</div>${top.length ? top.map((t, i) => {
+          const w = Math.max(3, Math.round((Math.abs(t.share - t.baseShare) / tMax) * 100));
+          const chip = t.key === 'animal' ? `oc-cn-${zodiacGroup(t.value)}` : `og-${t.key}`;
+          const tip = `${t.job}: ${t.label} ${t.value}, ${t.n} people, ${pct(t.share)} against ${pct(t.baseShare)} of everyone`;
+          return `<button type="button" class="os-trend og-row" data-job="${esc(t.job)}" title="${esc(tip)}"><span class="og-rank">${i + 1}</span><span class="og-job">${esc(t.job)}</span><span class="og-chip ${chip}">${t.key === 'lp' ? 'LP ' : (t.key === 'energy' ? 'E ' : '')}${esc(t.value)}</span><span class="og-track"><i style="width:${w}%"></i></span><b class="og-pts">${pts(t)}</b><span class="or-n">${t.n}</span></button>`;
+        }).join('') : '<div class="os-note">None yet.</div>'}</div>`;
       }).join('')}</div>` : '<div class="os-note">No gap is big enough to mark yet.</div>'}`;
     panel.querySelector('.os-job').addEventListener('change', (e) => { job = e.target.value; paint(); });
     panel.querySelectorAll('.os-trend').forEach((b) => b.addEventListener('click', () => { job = b.dataset.job; paint(); panel.scrollIntoView({ block: 'start' }); }));
@@ -290,7 +296,14 @@ async function occupationStatsPanel(ctx) {
 }
 
 export async function render(root, ctx) {
-  root.innerHTML = '<div class="stack"></div>';
+  // the page's header card, same as Cases and People: the pill counts the people on the open shelf
+  const onShelf = (await ctx.store.listAllPeople()).filter((p) => shelfOf(p) === getShelfView()).length;
+  root.innerHTML = `<div class="stack">
+    <div class="zd-head">
+      <div class="zd-top"><span class="zd-since">${zdIcon('user')}<span><b>${onShelf}</b> ${onShelf === 1 ? 'person' : 'people'}</span></span></div>
+      <div class="zd-who"><div class="zd-id"><div class="zd-name">Patterns</div></div></div>
+    </div>
+  </div>`;
   root.querySelector('.stack').appendChild(await occupationStatsPanel(ctx));
   root.querySelector('.stack').appendChild(await traitsGalleryPanel(ctx));
 }

@@ -12,7 +12,7 @@
 import { emptyState } from '../indicators.js';
 import { resolveAssetUrl, compressImage } from '../assets.js';
 import { searchPeople, fetchItemPhoto } from '../lookup.js';
-import { countUp } from '../ui.js';
+import { countUp, twoTapConfirm, inlineNameForm } from '../ui.js';
 
 // lively (her 2026-10-25 "make the inspo page more lively with animations"): motion only on a
 // real change. The header shines and counts once a session; a brass marker glides between theme
@@ -223,15 +223,30 @@ export async function render(root, ctx) {
         : '<p class="shelf-stat">Nobody here yet. Add the first person who inspires you for this.</p>'}`;
 
     body.querySelector('#inspo-add-person').addEventListener('click', () => personForm(body, null));
-    body.querySelector('#inspo-rename').addEventListener('click', async () => {
-      const n = (window.prompt('Rename theme', theme.name) || '').trim();
-      if (n && n !== theme.name) { await store.renameInspoTheme(theme.id, n); reload(); }
+    // rename in place (no browser popup): the one-field form opens under the toolbar; a second tap closes it.
+    // It stays out of the form slot, so an open person form keeps what she typed.
+    body.querySelector('#inspo-rename').addEventListener('click', () => {
+      const open = body.querySelector('.inspo-rename-form');
+      if (open) { open.remove(); return; }
+      const form = inlineNameForm({
+        label: 'Theme name', value: theme.name, submitLabel: 'Save',
+        onSubmit: async (n) => {
+          if (n === theme.name) { form.remove(); return; }
+          await store.renameInspoTheme(theme.id, n); reload();
+        },
+      });
+      form.classList.add('inspo-rename-form');
+      form.style.marginBottom = 'var(--sp-4)';
+      body.querySelector('.inspo-toolbar').after(form);
     });
-    body.querySelector('#inspo-del-theme').addEventListener('click', async () => {
-      if (!window.confirm(`Delete the “${theme.name}” theme and its ${people.length} ${people.length === 1 ? 'person' : 'people'}?`)) return;
-      await store.deleteInspoTheme(theme.id);
-      themeId = null; await reload();
-      themeId = themes[0]?.id || null; paint();
+    // two taps to delete; this button is rebuilt with the body, so its theme never changes
+    twoTapConfirm(body.querySelector('#inspo-del-theme'), {
+      confirmLabel: people.length ? `Really delete it and its ${people.length} ${people.length === 1 ? 'person' : 'people'}?` : 'Really delete this theme?',
+      onConfirm: async () => {
+        await store.deleteInspoTheme(theme.id);
+        themeId = null; await reload();
+        themeId = themes[0]?.id || null; paint();
+      },
     });
     body.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => personForm(body, people.find((p) => p.id === b.dataset.edit))));
     body.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
@@ -347,9 +362,9 @@ export async function render(root, ctx) {
       if (p) { await store.updateInspoPerson(p.id, data); freshId = p.id; } else freshId = await store.createInspoPerson({ ...data, theme_id: themeId });
       paint();
     });
-    if (p) $('#ip-del').addEventListener('click', async () => {
-      if (!window.confirm(`Remove ${p.name} from this theme?`)) return;
-      await store.deleteInspoPerson(p.id); paint();
+    if (p) twoTapConfirm($('#ip-del'), {
+      confirmLabel: 'Really remove from this theme?',
+      onConfirm: async () => { await store.deleteInspoPerson(p.id); paint(); },
     });
     slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
