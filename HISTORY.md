@@ -3329,3 +3329,10 @@ overflow. Phone bottom tab bar untouched. Tests 67/67.
 Her "yes" to both questions after v238. Phone bottom bar: People, Cases, Patterns, More (Review, Inbox, Fun show after
 More, same `c7-nav-all` switch as the top bar). Phone Sheet tab: title bar and card hidden, smaller buttons; table starts
 368px down (was 458). "More ▾" confirmed as the way back. Tests 67/67; 360 wide, no sideways overflow.
+
+## v240 (2026-12-31): Sheet filter by occupation
+Her words: "make it more comprehensive that i can filter by occupation". An "Occupation ▾" button beside the find box
+lists every single job on the open shelf (the cell is split on commas), most people first, with counts and its own
+find box; pick one or several (a person with any picked job stays); picks show as chips with ×, plus Clear.
+`occupationKeys`, `occupationList`, `filterSheet({ occs })` in sheet-rows.js. Tests 68/68; clicked through at 1220 on a
+copy (240 jobs). Phone width not looked at for this menu.

@@ -60,11 +60,29 @@ export function sortSheet(rows, key, dir = 1) {
   });
 }
 
-/** Rows matching the find box (name, occupation, animal, sign) and the life path chip. */
-export function filterSheet(rows, { q = '', lp = null } = {}) {
+/** The single jobs in an occupation cell ("actor, film producer" is two), lower case, no repeats. */
+export function occupationKeys(text) {
+  return [...new Set(String(text || '').split(/[,;\/]/).map((s) => s.trim().toLowerCase()).filter(Boolean))];
+}
+
+/** Every single job on the sheet with how many people have it, most people first. */
+export function occupationList(rows) {
+  const m = new Map();
+  rows.forEach((r) => occupationKeys(r.occupation).forEach((k) => m.set(k, (m.get(k) || 0) + 1)));
+  return [...m.entries()].map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/**
+ * Rows matching the find box (name, occupation, animal, sign), the life path chip,
+ * and the picked jobs (occs: a person with any one of them stays).
+ */
+export function filterSheet(rows, { q = '', lp = null, occs = null } = {}) {
   const needle = q.trim().toLowerCase();
+  const want = occs && occs.length ? new Set(occs.map((o) => String(o).toLowerCase())) : null;
   return rows.filter((r) => {
     if (lp != null && !(r.ok && r.lp === lp)) return false;
+    if (want && !occupationKeys(r.occupation).some((k) => want.has(k))) return false;
     if (!needle) return true;
     return [r.name, r.occupation, r.animal, r.sign].some((s) => s && String(s).toLowerCase().includes(needle));
   });

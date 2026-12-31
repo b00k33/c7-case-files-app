@@ -5,7 +5,8 @@
 // here. Her picks (via 33, 30 Dec): her Excel colours, tight rows, the date as
 // separate digit columns, the Rabbit printed Cat. The numbers come from
 // js/sheet-rows.js (full birth dates only, never a guess).
-import { sheetRow, sortSheet, filterSheet } from '../sheet-rows.js';
+import { sheetRow, sortSheet, filterSheet, occupationList } from '../sheet-rows.js';
+import { wireMenu } from '../ui.js';
 import { zodiacGroup } from '../indicators.js';
 
 // Chinese column fill: 'excel' = her Excel's four pale trine fills (her 30 Dec pick,
@@ -57,12 +58,19 @@ export function renderSheet(body, people, { onOpen }) {
   let sort = readSort();
   let q = '';
   let lp = null;
+  // her ask, 2026-12-31 ("i can filter by occupation"): pick one job or several from
+  // every job on the sheet; a person with any picked job stays
+  const jobs = occupationList(all);
+  const occs = new Set();
+  let jobQ = '';
 
   body.innerHTML = `
     <div class="sh-wrap">
       <div class="sh-bar">
         <input class="sh-find" type="search" placeholder="Find in this list" aria-label="Find in this list">
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn" aria-haspopup="true" aria-expanded="false">Occupation ▾</button><div class="sh-occ-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
         <span class="sh-count mono"></span>
+        <span class="sh-picked"></span>
         <span class="sh-lpchips" role="group" aria-label="Life path"><span class="sh-lplabel">Life path</span>${LP_CHIPS.map((n) => `<button type="button" class="sh-chip" data-lp="${n}" aria-pressed="false">${n}</button>`).join('')}</span>
       </div>
       <div class="sh-scroll"><table class="sh-table sh-cn-${CHINESE_FILL}"><colgroup>${COLS.map(([, , c]) => `<col class="${c}">`).join('')}</colgroup><thead><tr>${COLS.map(([l, k, c]) => `<th class="${c}" data-sort="${k}" tabindex="0" role="button" aria-sort="none"><span>${l}</span><i></i></th>`).join('')}</tr></thead><tbody></tbody></table></div>
@@ -70,8 +78,34 @@ export function renderSheet(body, people, { onOpen }) {
   const tbody = body.querySelector('tbody');
   const count = body.querySelector('.sh-count');
 
+  const occBtn = body.querySelector('.sh-occ-btn');
+  const occItems = body.querySelector('.sh-occ-items');
+  const picked = body.querySelector('.sh-picked');
+  const paintJobs = () => {
+    const n = jobQ.trim().toLowerCase();
+    const list = jobs.filter((j) => !n || j.name.includes(n));
+    occItems.innerHTML = list.length
+      ? list.map((j) => `<button type="button" class="sh-occ-item${occs.has(j.name) ? ' on' : ''}" data-job="${esc(j.name)}" aria-pressed="${occs.has(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
+      : '<div class="sh-occ-none">No job by that name.</div>';
+    occBtn.classList.toggle('on', occs.size > 0);
+    occBtn.textContent = occs.size ? `Occupation · ${occs.size} ▾` : 'Occupation ▾';
+    picked.innerHTML = [...occs].map((o) => `<button type="button" class="sh-pick" data-job="${esc(o)}" title="Remove this job">${esc(o)} ×</button>`).join('')
+      + (occs.size > 1 ? '<button type="button" class="sh-pick sh-pick-clear" data-clear="1">Clear</button>' : '');
+  };
+  const toggleJob = (j) => { if (occs.has(j)) occs.delete(j); else occs.add(j); paint(); };
+  wireMenu(occBtn, body.querySelector('.sh-occ-menu'));
+  occBtn.addEventListener('click', () => { const i = body.querySelector('.sh-occ-find'); if (!i.closest('[hidden]')) i.focus(); });
+  body.querySelector('.sh-occ-find').addEventListener('input', (e) => { jobQ = e.target.value; paintJobs(); });
+  occItems.addEventListener('click', (e) => { const b = e.target.closest('[data-job]'); if (b) toggleJob(b.dataset.job); });
+  picked.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.clear) { occs.clear(); paint(); } else toggleJob(b.dataset.job);
+  });
+
   const paint = () => {
-    const rows = sortSheet(filterSheet(all, { q, lp }), sort.key, sort.dir);
+    const rows = sortSheet(filterSheet(all, { q, lp, occs: [...occs] }), sort.key, sort.dir);
+    paintJobs();
     tbody.innerHTML = rows.map(rowHtml).join('');
     count.textContent = `${rows.length} of ${all.length}`;
     body.querySelectorAll('th[data-sort]').forEach((th) => {

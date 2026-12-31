@@ -6,7 +6,7 @@
 import { reduce, lifePath, personalYear, universalYear, birthdayNumber, expression, soulUrge, personality } from '../js/numerology.js';
 import { animalIndex, elementIndex, signFor } from '../js/chinese.js';
 import { sunSign } from '../js/western.js';
-import { sheetRow, sortSheet, filterSheet } from '../js/sheet-rows.js';
+import { sheetRow, sortSheet, filterSheet, occupationKeys, occupationList } from '../js/sheet-rows.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -518,6 +518,15 @@ test('sheet: sort puts rows without the value last in both directions, ties by n
   eq(filterSheet(rows, { lp: 9 }).map((r) => r.name).sort(), ['Test Gus', 'Test Hal']);
   eq(filterSheet(rows, { q: 'pilot' }).map((r) => r.name), ['Test Jo']);
   eq(filterSheet(rows, { q: 'cat' }).map((r) => r.name), ['Test Jo']);
+});
+
+test('sheet: jobs are split out of the occupation cell, counted, and filter any-of', () => {
+  const rows = [sp('Test Kit', '1990-03-05', 'day', 'Actor, film producer'), sp('Test Lou', '1991-04-06', 'day', 'actor'), sp('Test Mo', '1992-05-07', 'day', 'pilot'), sp('Test Ned', null, null)].map(sheetRow);
+  eq(occupationKeys('Actor,  film producer, actor'), ['actor', 'film producer']);
+  eq(occupationList(rows), [{ name: 'actor', count: 2 }, { name: 'film producer', count: 1 }, { name: 'pilot', count: 1 }]);
+  eq(filterSheet(rows, { occs: ['actor'] }).map((r) => r.name), ['Test Kit', 'Test Lou']);
+  eq(filterSheet(rows, { occs: ['pilot', 'film producer'] }).map((r) => r.name), ['Test Kit', 'Test Mo']);
+  eq(filterSheet(rows, { occs: [] }).length, 4);
 });
 
 const pass = results.filter(r => r.pass).length;
