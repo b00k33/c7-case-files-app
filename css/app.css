@@ -3311,3 +3311,34 @@ body:has(#page-root .shelf-h1) #page-title { visibility: hidden; }
 @media (min-width: 641px) { #global-search { flex: 1 1 140px; } }
 /* a person's page and Their Story say the name in their own card: once per screen */
 body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; }
+
+/* Wealth (v255): the same ranked charts as Patterns, a line of years, and the list. No new colour:
+   gold for life path, mint for energy, violet for everything else, the zodiac code for animals. */
+.oc-plain .oc-job { background: var(--violet); }
+.oc-plain .or-val { width: 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.we-wide .or-val { width: 150px; }
+.we-of { font-weight: 400; color: var(--text-3); margin-left: 4px; }
+.we-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.we-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1500px) { .we-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .we-grid4, .we-grid2 { grid-template-columns: 1fr; } }
+.we-line { display: flex; align-items: flex-end; gap: 1px; height: 150px; margin-top: 10px; padding-bottom: 16px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.we-yr { position: relative; flex: 1 0 7px; min-width: 7px; min-height: 0; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; }
+.we-yr.none { cursor: default; }
+.we-yr i { display: block; width: 100%; min-height: 0; background: var(--text-3); }
+.we-yr:not(.none) i { min-height: 3px; }
+.we-yr i.we-cn-yellow { background: var(--zc-yellow); } .we-yr i.we-cn-blue { background: var(--zc-blue); }
+.we-yr i.we-cn-green { background: var(--zc-green); } .we-yr i.we-cn-pink { background: var(--zc-pink); }
+.we-yr.on { background: var(--ink-3); box-shadow: inset 0 -2px 0 var(--brass); }
+.we-yr span { position: absolute; top: 100%; left: 0; font-size: 10px; color: var(--text-3); line-height: 14px; }
+.we-year { margin-top: 12px; display: grid; gap: 3px; }
+.we-f { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(120px, 2fr) 70px 100px minmax(0, 2fr); gap: 10px; font-size: 13px; }
+.we-dim { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) { .we-f { grid-template-columns: 1fr 1fr; } .we-f .we-dim:nth-child(n+4) { display: none; } }
+.we-scroll { max-height: 70vh; overflow: auto; margin-top: 8px; }
+.we-table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.we-table th { position: sticky; top: 0; background: var(--ink-2); font: 600 12px var(--font-title); color: var(--text-2); padding: 3px 8px; text-align: right; white-space: nowrap; }
+.we-table td { padding: 2px 8px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.we-table .l { text-align: left; }
+.we-table td.we-lp { color: var(--gold); font-weight: 700; }
+.we-table td.we-e { color: var(--brass); font-weight: 700; }

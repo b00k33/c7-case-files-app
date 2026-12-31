@@ -3,8 +3,10 @@ import { emptyState, zodiacGroup } from '../indicators.js';
 import { exactBirth } from '../person-dates.js';
 import { searchPeople, fillFromWikidata } from '../lookup.js';
 import { renderWikiFeed, countUp, zdIcon, wireMenu } from '../ui.js';
-import { sheetRow } from '../sheet-rows.js';
+import { sheetRow, occupationKeys } from '../sheet-rows.js';
 import { MEASURES, jobsWithDates, compareJob } from '../occ-stats.js';
+import { loadWealth, wealthRows } from '../wealth.js';
+import { loadStudyRows, withStudy } from '../study.js';
 import { shelfOf, getShelfView } from '../privacy.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -228,7 +230,10 @@ async function traitsGalleryPanel(ctx) {
  */
 async function occupationStatsPanel(ctx) {
   const people = (await ctx.store.listAllPeople()).filter((p) => shelfOf(p) === getShelfView());
-  const rows = people.map(sheetRow);
+  // the study library joins the count on the Celebrities shelf only; Known people are never mixed with it
+  const own = people.map(sheetRow);
+  const study = getShelfView() === 'celebrity' ? withStudy(own, people.map((p) => p.wikidata_id).filter(Boolean), await loadStudyRows()) : { rows: own, added: 0 };
+  const rows = study.rows;
   const jobs = jobsWithDates(rows, 20);
   const panel = document.createElement('div');
   panel.className = 'panel os-panel';
@@ -244,11 +249,20 @@ async function occupationStatsPanel(ctx) {
   // bottom, for everyone or for one job. The comparison against everyone (the marker line, the
   // more / fewer triangles, the two boards of gaps) is gone: she did not follow it.
   const EVERYONE = '';
+  // the richest people on Wikidata (js/wealth.js) are two more groups to look at; they are not in her data
+  let wealth = []; try { wealth = await loadWealth(); } catch (_) { wealth = []; }
+  const RICH = !wealth.length ? [] : [['rich:100', 'Top 100 richest', wealthRows(wealth, 100)], ['rich:1000', 'Top 1000 richest', wealthRows(wealth, 1000)]];
+  // a field gathers its jobs (she typed "medicine" and found no job by that name, 2026-12-31)
+  const MEDICAL = /medic|physician|surgeon|nurse|psychiatr|pharmac|neurolog|dentist|pa?ediatric|cardiolog|oncolog|epidemiolog|anatomist|patholog|virolog|immunolog|physiolog|midwi|gyna?ecolog|obstetric|dermatolog|radiolog|ana?esth|ophthalmolog|urolog|acupunctur|herbalist/;
+  const medRows = rows.filter((r) => r.ok && occupationKeys(r.occupation).some((k) => MEDICAL.test(k)));
+  if (medRows.length >= 20) RICH.unshift(['field:medicine', 'Medicine (all medical jobs)', medRows]);
+  const richOf = (j) => RICH.find((r) => r[0] === j);
   let job = EVERYONE; // opens on everyone
   const jobsAz = [...jobs].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
   const chart = ([key, label, values]) => {
-    const cmp = compareJob(rows, job === EVERYONE ? null : job, key, values);
+    const rich = richOf(job);
+    const cmp = rich ? compareJob(rich[2], null, key, values) : compareJob(rows, job === EVERYONE ? null : job, key, values);
     const cells = [...cmp.cells].sort((a, b) => b.share - a.share || b.n - a.n);
     const max = Math.max(...cells.map((c) => c.share), 0.01);
     const w = (x) => Math.max(x > 0 ? 1 : 0, Math.round((x / max) * 100));
@@ -263,13 +277,14 @@ async function occupationStatsPanel(ctx) {
     }).join('')}</div></div>`;
   };
   const paint = () => {
-    const n = job === EVERYONE ? dated : jobs.find((j) => j.name === job).count;
+    const rich = richOf(job);
+    const n = rich ? rich[2].filter((r) => r.ok).length : (job === EVERYONE ? dated : jobs.find((j) => j.name === job).count);
     panel.innerHTML = `
-      <div class="panel-title">Most and least · ${dated} people with a full birth date</div>
+      <div class="panel-title">Most and least · ${dated} people with a full birth date${study.added ? ` <span class="we-of">${study.added} of them from the study library</span>` : ''}</div>
       <div class="row wrap os-bar" style="gap:8px 14px;align-items:center">
-        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one occupation">${job === EVERYONE ? 'Everyone' : esc(job)} <b>${n}</b> ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
+        <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one occupation">${rich ? rich[1] : (job === EVERYONE ? 'Everyone' : esc(job))} <b>${n}</b> ▾</button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
       </div>
-      <div class="or-grid">${MEASURES.map(chart).join('')}</div>`;
+      <div class="or-grid">${MEASURES.map(chart).join('')}</div>${rich && rich[0].startsWith('rich:') ? '<div class="os-note"><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>' : ''}`;
     // her pick, 2026-12-31 ("list of occupation seems randomly organised"): A to Z, with a search box
     const btn = panel.querySelector('.os-job-btn'); const menu = panel.querySelector('.os-job-menu');
     const find = panel.querySelector('.sh-occ-find'); const items = panel.querySelector('.sh-occ-items');
@@ -277,7 +292,8 @@ async function occupationStatsPanel(ctx) {
     const paintJobs = () => {
       const q = find.value.trim().toLowerCase();
       const list = jobsAz.filter((j) => !q || j.name.toLowerCase().includes(q));
-      const all = q ? '' : `<button type="button" class="sh-occ-item${job === EVERYONE ? ' on' : ''}" data-job=""><span>Everyone</span><b>${dated}</b></button>`;
+      const all = (q ? '' : `<button type="button" class="sh-occ-item${job === EVERYONE ? ' on' : ''}" data-job=""><span>Everyone</span><b>${dated}</b></button>`)
+        + RICH.filter(([, l]) => !q || l.toLowerCase().includes(q)).map(([k, l, rr]) => `<button type="button" class="sh-occ-item${job === k ? ' on' : ''}" data-job="${k}"><span>${l}</span><b>${rr.filter((r) => r.ok).length}</b></button>`).join('');
       items.innerHTML = list.length || all
         ? all + list.map((j) => `<button type="button" class="sh-occ-item${j.name === job ? ' on' : ''}" data-job="${esc(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
         : '<div class="sh-occ-none">No job by that name.</div>';

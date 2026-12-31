@@ -26,6 +26,7 @@ const ROUTES = {
   shelf: () => import('./pages/shelf.js'),
   inspo: () => import('./pages/inspo.js'),
   learn: () => import('./pages/learn.js'),
+  wealth: () => import('./pages/wealth.js'),
   inbox: () => import('./pages/evidence.js'), // the Evidence page opened on its Inbox view
 };
 // the old Dashboard route is gone (her pick, 2026-09-07) — pages/dashboard.js
@@ -37,7 +38,7 @@ const TITLES = {
   evidence: 'Evidence', board: 'Board', relations: 'Relations',
   patterns: 'Patterns', import: 'Import', review: 'Review', questions: 'Questions', subject: 'Subject File',
   fun: 'Fun & Zodiac', cases: 'Cases', family: 'Family', event: 'Event', series: 'Series', company: 'Business', people: 'People', fashion: 'Fashion', shelf: 'My Shelf', inspo: 'Inspo Board', learn: 'Learn', inbox: 'Inbox',
-  relationship: 'Their Story',
+  relationship: 'Their Story', wealth: 'Wealth',
 };
 // routes that live "inside" a case: show the back arrow, light up Cases in the nav
 const INSIDE_CASE = new Set(['subject', 'relationship', 'family', 'event', 'series', 'company', 'evidence', 'board', 'relations', 'import', 'questions']); // Patterns reads every case: it is its own tab (v252)

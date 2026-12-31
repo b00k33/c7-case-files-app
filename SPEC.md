@@ -4691,3 +4691,9 @@ People › From Wikipedia has a second panel, "Relatives and family cases". It r
   Energy mint text, the Chinese column in her four fills, the Horoscope column unchanged.
 - Patterns: life path bars are gold on every look. The two boards list real counts: how many the job has, and how
   many would be usual for a job that size.
+
+## 124. Wealth and the study library (v255, 2026-12-31)
+
+**Wealth** (`#/wealth`, tab after Patterns). Data is `packs/wiki-wealth.json`: every person on Wikidata with a net worth (P2218) in US dollars of 500 million or more, ranked by the newest figure, each figure kept with its year (P585), plus the companies they founded (P112) with founding date and industry. It is a snapshot, not a live list: figures are as old as their year says. The page reads the pack only and writes nothing. Top 100 | Top 1000 (the pack has 907). Charts are ranked rows, MOST on top and LEAST at the bottom, as on Patterns. Numbers come only from a full birth date; age at founding is founding year minus birth year, kept only from 10 to 95.
+
+**Study library** (`packs/study-people.json`, `js/study.js`). Rows of `[wikidata id, birth date, jobs]`, no names. It exists only for counting on Patterns: it is never added to People, never saved to her data, and joins only when the Celebrities shelf is open. A library person whose Wikidata id she already has is skipped. Patterns says how many of the counted people came from the library. Field groups in the picker (Medicine) gather every job that matches the field.

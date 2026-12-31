@@ -3509,3 +3509,11 @@ in the occupation". Built to that: the panel is "Most and least", three ranked c
 LEAST on the bottom, for Everyone (the default, new) or one occupation. Removed: the two boards, the "everyone"
 marker line, the more / fewer triangles and the legend. `topTrends` stays in `js/occ-stats.js` (tested, unused).
 Checked on a copy at 1220: tests 72/72, Everyone and a job picked, no errors.
+
+## v255 (2026-12-31): Wealth page, study library (medicine)
+Her words: "i want to analyse the top 100 people net worth value as of today, and analyse patterns of what they have in common, as well as top 1000 people's net worth. i want a full timeline of when they founded the company that earned them the net worth" and "add 1000 people from medicine". Her picks: Wikidata, each figure with its year; all four comparisons; both inside Patterns and its own page; one line of years with all founders on it.
+- New Wealth tab (`js/pages/wealth.js`, `js/wealth.js`, `packs/wiki-wealth.json`): Top 100 | Top 1000 switch; Most and least (life path, Chinese animal, energy, star sign); When they founded (age, personal year, animal of the year, company life path and energy); Timeline, one bar per year, tap a year for its foundings; Where and what (country, industry); The list.
+- The pack holds 907 people, everyone on Wikidata with a net worth of 500 million US dollars or more, each figure with its year. 319 have no full birth date, 496 have no founded company on Wikidata. Age at founding is the gap in years.
+- Patterns picker gains Top 100 richest, Top 1000 richest and Medicine (all medical jobs).
+- Study library (`js/study.js`, `packs/study-people.json`): 1,000 medicine people, name free rows of Wikidata id, birth date and jobs. Read only, never in People, joins Patterns on the Celebrities shelf only, people she already has are not counted twice.
+- Tests 74/74. Seen on a copy at 1900, 1220 and 360: Wealth both sizes of list, a year tapped, Patterns picker and "medicine" search. Not seen: her own window, motion.

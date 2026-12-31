@@ -10,6 +10,8 @@ import { sheetRow, sortSheet, filterSheet, occupationKeys, occupationList } from
 import { jobsWithDates, compareJob, topTrends } from '../js/occ-stats.js';
 import { planPack, planCompanies } from '../js/wiki-pack.js';
 import { planFamilies } from '../js/wiki-families.js';
+import { wealthRows, rankCells, foundings, ageBand, money, yearAnimal } from '../js/wealth.js';
+import { toStudyRows, withStudy } from '../js/study.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -566,6 +568,28 @@ test('families: blood links make one family, a lone spouse joins, people in her 
   eq(families.length, 1);
   eq([families[0].home, families[0].members.map((m) => m.q).sort(), families[0].edges.length], ['big', ['Q1', 'Q2', 'Q3', 'Q4'], 3]);
   eq([stats.newPeople, stats.moved, stats.newCases, stats.nameTaken, stats.known], [1, 2, 0, 1, 1]);
+});
+
+test('wealth: rows, most and least, foundings with age and the year animal', () => {
+  const pack = [
+    { r: 1, q: 'Q1', n: 'Test Ada', b: '1960-03-14', w: 5e9, y: 2025, c: 'Testland', o: 'founder', co: [{ n: 'Ada Works', d: '1984-01-24', t: 'software' }, { n: 'No Date Co', d: '', t: '' }] },
+    { r: 2, q: 'Q2', n: 'Test Ben', b: '', w: 2e9, y: 0, c: 'Testland', o: '', co: [{ n: 'Ben Mills', d: '1990', t: 'steel' }] },
+  ];
+  const rows = wealthRows(pack, 100);
+  eq([rows.length, rows[0].ok, rows[1].ok, rows[0].worthYear], [2, true, false, 2025]);
+  const fo = foundings(rows);
+  eq(fo.map((f) => [f.year, f.company, f.age, f.full, f.animal]), [[1984, 'Ada Works', 24, true, yearAnimal(1984)], [1990, 'Ben Mills', null, false, yearAnimal(1990)]]);
+  eq([fo[0].coLp != null, fo[1].coLp, fo[1].personalYear], [true, null, null]);
+  const c = rankCells(rows, (r) => r.country);
+  eq([c.total, c.cells[0].value, c.cells[0].n], [2, 'Testland', 2]);
+  eq([ageBand(19), ageBand(24), ageBand(52), money(5e9), money(79e10)], ['under 20', '20 to 24', '50 and over', '$5.0 B', '$790 B']);
+});
+
+test('study library: only full dates, and nobody she already has is counted twice', () => {
+  const lib = toStudyRows([['Q1', '1960-03-14', 'physician'], ['Q2', '1970-07-01', 'surgeon'], ['Q3', 'bad', 'nurse']]);
+  eq(lib.map((r) => r.id), ['Q1', 'Q2']);
+  const s = withStudy([{ id: 'own', ok: true }], ['Q2'], lib);
+  eq([s.added, s.rows.map((r) => r.id)], [1, ['own', 'Q1']]);
 });
 
 const pass = results.filter(r => r.pass).length;
