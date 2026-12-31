@@ -625,6 +625,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     // offer it from — apply the update straight away
     if (appShell.style.display === 'none') { worker.postMessage('c7-skip-waiting'); return; }
     updateWaiting = worker;
+    document.body.classList.add('update-waiting'); // the Sheet hides the title bar: bring it back so the update chip is seen
     renderSyncChip(sync.getState());
     // the drawer she has open right now doesn't know a download just
     // landed either — give it the same live refresh as the chip

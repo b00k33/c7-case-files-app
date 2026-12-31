@@ -3382,3 +3382,8 @@ sits in one group only (politicians are sorted first, so a leader who also wrote
 From Wikipedia › Add. On a copy: 4,969 added in 19 s, 31 skipped as already there; Sheet opens in 0.8 s and Patterns in
 2.5 s with 7,475 people. Not seen: her real data, sync of the new people, phone width. Tests not re-run for this data-only
 change (70/70 at v243).
+
+## v245 (2026-12-31): update chip visible on the Sheet
+Found from her screenshot: the Sheet hides the title bar (v238), and that bar holds the "update ready" chip, so on People
+she could not see that a new version was waiting. Now the bar comes back while an update waits (`body.update-waiting`).
+Not run in a test window (a waiting update cannot be staged there); CSS and one line of JS.

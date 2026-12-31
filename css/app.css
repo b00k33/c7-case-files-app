@@ -3111,7 +3111,7 @@ body.nav-all #top-nav .nav-more .label::after { content: ""; }
 .zd-sheetmode .zd-tabs { padding-top: 0; }
 /* Sheet: the page title bar goes too (the sync chip is on every other page), so the table starts near the top */
 @media (min-width: 641px) {
-  body:has(.zd-sheetmode) #topbar { display: none; }
+  body:not(.update-waiting):has(.zd-sheetmode) #topbar { display: none; }
   body:has(.zd-sheetmode) #page-root { padding-top: 6px; padding-bottom: 6px; }
   .zd-sheetmode .sh-scroll { max-height: calc(100vh - 232px); }
 }
@@ -3119,7 +3119,7 @@ body.nav-all #top-nav .nav-more .label::after { content: ""; }
 body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 #tab-bar .nav-more { opacity: .7; }
 @media (max-width: 640px) {
-  body:has(.zd-sheetmode) #topbar { display: none; }
+  body:not(.update-waiting):has(.zd-sheetmode) #topbar { display: none; }
   body:has(.zd-sheetmode) #page-root { padding-top: 4px; padding-bottom: 4px; }
   .zd-sheetmode .sh-scroll { max-height: calc(100vh - 120px); }
   .zd-sheetmode .zd-btns { gap: 6px; }
