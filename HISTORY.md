@@ -3336,3 +3336,21 @@ lists every single job on the open shelf (the cell is split on commas), most peo
 find box; pick one or several (a person with any picked job stays); picks show as chips with ×, plus Clear.
 `occupationKeys`, `occupationList`, `filterSheet({ occs })` in sheet-rows.js. Tests 68/68; clicked through at 1220 on a
 copy (240 jobs). Phone width not looked at for this menu.
+
+## v241 (2026-12-31): famous people by occupation (pack) and numbers by occupation
+Her words: "add people from wikipedias database specifically of these occupations, actors, scientists, inventors etc"
+and "i also want statistical analysis of trends of people with numerology and astrology". Her picks (popup): Actors,
+Scientists, Inventors, Founders and billionaires; 500 each; most famous, any era; statistics: life path, Chinese animal
+and energy by occupation.
+- Pack: `packs/wiki-people.json` (1,942 public figures: Wikidata id, name, full birth date, up to 4 occupations), pulled
+  once from Wikidata, ranked by number of language Wikipedias. Left out: born before 1583 (old calendar), two birth
+  dates on Wikidata. Inventors 491 and founders 451 (not enough famous enough people with a clean date). Actors were
+  found by Wikidata search (most linked) then ranked, because the full ranking query times out on their server.
+  Wikidata's own "actor" label includes people known for other things.
+- People › "From Wikipedia" button (Celebrities shelf): counts per group, skips anyone already here (same Wikidata id or
+  same name), she taps Add. Each person gets a hidden Celebrity person case. No pictures, no online fetch. `js/wiki-pack.js`.
+- Patterns › "Numbers by occupation": job picker (20+ people with a full date), life path / Chinese animal / energy,
+  share in the job against everyone on the open shelf, expected count, a mark only at 2 standard steps and 5+ expected,
+  and the biggest gaps across jobs with 30+. `js/occ-stats.js`.
+- Tests 70/70. On a copy of her data: 1,892 added in 4 s, 50 skipped, 0 double names, a second run offers 0.
+  Not seen: her real data (she taps Add herself), sync of the new people, phone width.

@@ -16,6 +16,7 @@ import { armNewPersonFlow } from '../new-person-flow.js';
 import { searchPeople, fillFromWikidata, fetchItemPhoto, savePhotoFromUrl } from '../lookup.js';
 import { renderAnimals, animalsCount } from './people-animals.js';
 import { renderSheet } from './people-sheet.js';
+import { openWikiPack } from '../wiki-pack.js';
 
 import { getShelfView, setShelfView, shelfOf, CELEBRITY, KNOWN } from '../privacy.js';
 const FILTER_KEY = 'c7-people-filter'; // the People filter tab she last picked
@@ -377,6 +378,7 @@ export async function render(root, ctx) {
             <button class="zb${shelf === KNOWN ? ' on' : ''}" data-shelf="known" aria-pressed="${shelf === KNOWN}" title="People you know. Kept on this laptop: never synced, never looked up online.">Known <span class="zd-cnt">${shelfCount.known}</span></button>
           </span>
           ${missingPhotoCount && shelf === CELEBRITY ? `<button class="zb" id="find-photos-btn" title="Look up a picture on Wikipedia for everyone who doesn't have one">${zdIcon('img')}Find photos <span class="zd-cnt">${missingPhotoCount}</span></button>` : ''}
+          ${shelf === CELEBRITY ? `<button class="zb" id="wiki-pack-btn" title="Add the most famous actors, scientists, inventors and founders">${zdIcon('plus')}From Wikipedia</button>` : ''}
           <span class="zd-sp"></span>
           <a class="zb" href="#/fashion">${zdIcon('star')}Fashion</a>
         </div>
@@ -397,6 +399,8 @@ export async function render(root, ctx) {
     render(root, ctx);
   });
   root.querySelector('#new-person-btn').addEventListener('click', () => openAddPerson(root.querySelector('#new-person-slot'), ctx));
+  const wikiPackBtn = root.querySelector('#wiki-pack-btn');
+  if (wikiPackBtn) wikiPackBtn.addEventListener('click', () => openWikiPack(root.querySelector('#new-person-slot'), ctx, () => render(root, ctx)));
   const findPhotosBtn = root.querySelector('#find-photos-btn');
   if (findPhotosBtn) wireFindPhotos(findPhotosBtn, root.querySelector('#find-photos-slot'), ctx, people, () => render(root, ctx));
 

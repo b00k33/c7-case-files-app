@@ -3146,3 +3146,24 @@ body:not(.nav-all) #tab-bar .nav-extra { display: none; }
 .sh-pick { height: 22px; min-height: 0; padding: 0 8px; border: 1px solid var(--brass); border-radius: 11px; background: transparent; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
 .sh-pick-clear { border-color: var(--line); color: var(--text-2); }
 @media (max-width: 640px) { .sh-occ-item { padding: 9px 6px; } .sh-occ-btn { height: 40px; } }
+
+/* From Wikipedia pack + numbers by occupation (v241) */
+.wp-panel { margin-bottom: var(--sp-3); }
+.wp-note, .os-note { font-size: 12px; color: var(--text-2); margin: 6px 0; }
+.wp-groups { display: grid; gap: 4px; margin: 8px 0; }
+.wp-group { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.os-job { height: 30px; padding: 0 8px; border: 1px solid var(--line); background: var(--ink-1); color: var(--text); font: inherit; font-size: 13px; }
+.os-measures { display: inline-flex; gap: 4px; }
+.os-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.os-table th, .os-table td { padding: 2px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.os-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.os-barcell { position: relative; display: block; min-width: 120px; height: 18px; }
+.os-barcell i { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--brass); opacity: .35; }
+.os-barcell.os-base i { background: var(--text-3); }
+.os-barcell b { position: relative; padding-left: 4px; font-weight: 600; line-height: 18px; }
+.os-up td:first-child, .os-up td:last-child, .os-trend.os-up b { color: var(--green); font-weight: 700; }
+.os-down td:first-child, .os-down td:last-child, .os-trend.os-down b { color: var(--red); font-weight: 700; }
+.os-trends { display: grid; gap: 2px; margin-top: 6px; }
+.os-trend { min-height: 0; padding: 4px 6px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.os-trend:hover { background: var(--ink-1); }
+@media (max-width: 640px) { .os-table { display: block; overflow-x: auto; } .os-trend { padding: 9px 6px; } }

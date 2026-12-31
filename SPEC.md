@@ -4653,3 +4653,9 @@ Top-bar links `.nav-extra` (Review, Inbox, My Shelf, Inspo, Learn, Fun & Zodiac)
 (the "More ▾" link, saved in `c7-nav-all`, or a link to one of those routes). People › Animals tab hidden
 (`SHOW_ANIMALS_TAB`). `.zd-sheetmode` (class on the People page while the Sheet tab is open) hides the header card's
 title and counts and, on desktop, `#topbar`; `.sh-scroll` fills the window (`100vh - 232px`).
+
+## 121. Wikipedia pack and numbers by occupation (v241, 2026-12-31)
+`packs/wiki-people.json` rows `{g, q, n, b, o}` (group, Wikidata id, name, birth date, occupations). `planPack` splits
+new from already here; `addPack` creates a hidden Celebrity person case and the person, nothing online. Patterns:
+`jobsWithDates`, `compareJob` (z against everyone with a full date on the open shelf; strong = |z| >= 2 and expected
+>= 5), `topTrends`. Sheet occupation filter (v240): `occupationKeys`, `occupationList`, `filterSheet({ occs })`.

@@ -7,6 +7,8 @@ import { reduce, lifePath, personalYear, universalYear, birthdayNumber, expressi
 import { animalIndex, elementIndex, signFor } from '../js/chinese.js';
 import { sunSign } from '../js/western.js';
 import { sheetRow, sortSheet, filterSheet, occupationKeys, occupationList } from '../js/sheet-rows.js';
+import { jobsWithDates, compareJob, topTrends } from '../js/occ-stats.js';
+import { planPack } from '../js/wiki-pack.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -527,6 +529,22 @@ test('sheet: jobs are split out of the occupation cell, counted, and filter any-
   eq(filterSheet(rows, { occs: ['actor'] }).map((r) => r.name), ['Test Kit', 'Test Lou']);
   eq(filterSheet(rows, { occs: ['pilot', 'film producer'] }).map((r) => r.name), ['Test Kit', 'Test Mo']);
   eq(filterSheet(rows, { occs: [] }).length, 4);
+});
+
+test('occupation numbers: share, expected and the strong mark', () => {
+  // 40 made-up people: 20 pilots all born on the 9th, 20 cooks all born on the 1st
+  const mk = (i, job, day) => sheetRow(sp(`Test P${i}`, `19${60 + (i % 30)}-0${1 + (i % 9)}-${day}`, 'day', job));
+  const rows = [...Array(20)].map((_, i) => mk(i, 'pilot', '09')).concat([...Array(20)].map((_, i) => mk(20 + i, 'cook', '01')));
+  eq(jobsWithDates(rows, 20).map((j) => [j.name, j.count]).sort(), [['cook', 20], ['pilot', 20]]);
+  const c = compareJob(rows, 'pilot', 'energy', [1, 9]);
+  eq([c.n, c.total], [20, 40]);
+  eq(c.cells.map((x) => [x.value, x.n, x.share, x.baseShare, x.expected, x.strong]), [[1, 0, 0, 0.5, 10, true], [9, 20, 1, 0.5, 10, true]]);
+  eq(topTrends(rows, { min: 20 }).length > 0, true);
+});
+test('wikipedia pack: people already here (same id or same name) are skipped, no doubles inside the pack', () => {
+  const pack = [{ g: 'actors', q: 'Q1', n: 'Test Ann' }, { g: 'actors', q: 'Q2', n: 'Test Bob' }, { g: 'actors', q: 'Q3', n: 'Test Cy' }, { g: 'actors', q: 'Q4', n: 'test cy' }];
+  const plan = planPack(pack, [{ display_name: 'Someone', wikidata_id: 'Q1' }, { display_name: 'TEST BOB', wikidata_id: null }]);
+  eq([plan.toAdd.map((r) => r.q), plan.have.map((r) => r.q)], [['Q3'], ['Q1', 'Q2', 'Q4']]);
 });
 
 const pass = results.filter(r => r.pass).length;

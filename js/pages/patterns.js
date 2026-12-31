@@ -3,6 +3,9 @@ import { emptyState } from '../indicators.js';
 import { exactBirth } from '../person-dates.js';
 import { searchPeople, fillFromWikidata } from '../lookup.js';
 import { renderWikiFeed, countUp } from '../ui.js';
+import { sheetRow } from '../sheet-rows.js';
+import { MEASURES, jobsWithDates, compareJob, topTrends } from '../occ-stats.js';
+import { shelfOf, getShelfView } from '../privacy.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -216,7 +219,59 @@ async function traitsGalleryPanel(ctx) {
 // numbers and Findings panels were cut 2026-09-28 (ask28 declutter round) —
 // no usage signal since they shipped. The Traits gallery above is unrelated
 // (cross-case, her own ask, still in active use) and stays as the whole page.
+/**
+ * Numbers by occupation (her ask, 2026-12-31): pick a job and a measure (life
+ * path, Chinese animal, energy) and see each value's share in that job against
+ * everyone on the open shelf, with the gaps that are unlikely to be chance marked.
+ * Reads only; js/occ-stats.js does the counting.
+ */
+async function occupationStatsPanel(ctx) {
+  const people = (await ctx.store.listAllPeople()).filter((p) => shelfOf(p) === getShelfView());
+  const rows = people.map(sheetRow);
+  const jobs = jobsWithDates(rows, 20);
+  const panel = document.createElement('div');
+  panel.className = 'panel os-panel';
+  panel.style.marginBottom = 'var(--sp-4)';
+  const dated = rows.filter((r) => r.ok).length;
+  if (!jobs.length) {
+    panel.innerHTML = '<div class="panel-title">Numbers by occupation</div>';
+    panel.appendChild(emptyState({ missing: 'Not enough people yet.', why: 'A job needs 20 people with a full birth date before its numbers mean anything.' }));
+    return panel;
+  }
+  let job = jobs[0].name;
+  let mKey = 'lp';
+  const trends = topTrends(rows);
+  const pct = (x) => `${(x * 100).toFixed(1)}%`;
+  const paint = () => {
+    const [, mLabel, values] = MEASURES.find((m) => m[0] === mKey);
+    const cmp = compareJob(rows, job, mKey, values);
+    const max = Math.max(...cmp.cells.map((c) => Math.max(c.share, c.baseShare)), 0.01);
+
+    panel.innerHTML = `
+      <div class="panel-title">Numbers by occupation · ${dated} people with a full birth date</div>
+      <div class="row wrap os-bar" style="gap:8px">
+        <select class="os-job" aria-label="Occupation">${jobs.map((j) => `<option value="${esc(j.name)}"${j.name === job ? ' selected' : ''}>${esc(j.name)} (${j.count})</option>`).join('')}</select>
+        <span class="os-measures" role="group" aria-label="Measure">${MEASURES.map(([k, l]) => `<button type="button" class="sh-chip${k === mKey ? ' on' : ''}" data-m="${k}" aria-pressed="${k === mKey}">${l}</button>`).join('')}</span>
+      </div>
+      <table class="os-table"><thead><tr><th>${mLabel}</th><th>People</th><th>In this job</th><th>Everyone</th><th>Expected</th><th></th></tr></thead><tbody>
+        ${cmp.cells.map((c) => `<tr class="${c.strong ? (c.z > 0 ? 'os-up' : 'os-down') : ''}"><td>${esc(c.value)}</td><td>${c.n}</td>
+          <td><span class="os-barcell"><i style="width:${Math.round((c.share / max) * 100)}%"></i><b>${pct(c.share)}</b></span></td>
+          <td><span class="os-barcell os-base"><i style="width:${Math.round((c.baseShare / max) * 100)}%"></i><b>${pct(c.baseShare)}</b></span></td>
+          <td>${c.expected.toFixed(1)}</td><td>${c.strong ? (c.z > 0 ? 'more than expected' : 'fewer than expected') : ''}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="os-note">${cmp.n} people with the job ${esc(job)}, against all ${cmp.total}. A row is marked only when the gap is unlikely to be chance (2 standard steps or more, and at least 5 people expected). With many jobs checked at once, a few marks will still be chance.</div>
+      <div class="section-label" style="margin-top:12px">Biggest gaps across every job with 30 or more people</div>
+      ${trends.length ? `<div class="os-trends">${trends.map((t) => `<button type="button" class="os-trend ${t.z > 0 ? 'os-up' : 'os-down'}" data-job="${esc(t.job)}" data-m="${t.key}"><b>${esc(t.job)}</b> · ${t.label} ${esc(t.value)}: ${t.n} people, ${pct(t.share)} against ${pct(t.baseShare)}</button>`).join('')}</div>` : '<div class="os-note">No gap is big enough to mark yet.</div>'}`;
+    panel.querySelector('.os-job').addEventListener('change', (e) => { job = e.target.value; paint(); });
+    panel.querySelectorAll('.os-measures [data-m]').forEach((b) => b.addEventListener('click', () => { mKey = b.dataset.m; paint(); }));
+    panel.querySelectorAll('.os-trend').forEach((b) => b.addEventListener('click', () => { job = b.dataset.job; mKey = b.dataset.m; paint(); }));
+  };
+  paint();
+  return panel;
+}
+
 export async function render(root, ctx) {
   root.innerHTML = '<div class="stack"></div>';
+  root.querySelector('.stack').appendChild(await occupationStatsPanel(ctx));
   root.querySelector('.stack').appendChild(await traitsGalleryPanel(ctx));
 }
