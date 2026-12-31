@@ -532,11 +532,15 @@ export async function render(root, ctx) {
   const CO_CAP = 24;
   const coAll = cases.filter((c) => c.kind === 'company');
   const coKeep = new Set([...coAll].sort((a, b) => (opened[b.id] || Date.parse(b.updated_at) || 0) - (opened[a.id] || Date.parse(a.updated_at) || 0)).slice(0, CO_CAP).map((c) => c.id));
-  const tiled = cases.filter((c) => c.kind !== 'company' || coKeep.has(c.id));
+  const faAll = cases.filter((c) => c.kind === 'family');
+  // families: the ones she has opened first, then her older ones, so thousands of new Wikipedia families never push hers out
+  const famRank = (c) => opened[c.id] || (1e12 - (Date.parse(c.created_at) || 0)) / 1e3;
+  const faKeep = new Set([...faAll].sort((a, b) => famRank(b) - famRank(a)).slice(0, CO_CAP).map((c) => c.id));
+  const tiled = cases.filter((c) => (c.kind !== 'company' || coKeep.has(c.id)) && (c.kind !== 'family' || faKeep.has(c.id)));
   const withSums = await Promise.all(tiled.map(async (c) => ({ c, sum: await store.caseSummary(c.id) })));
   const dupOf = findDuplicateCases(withSums);
   // most recently opened first — the one she was just in is at the top
-  const lastOpened = (c) => opened[c.id] || Date.parse(c.updated_at) || 0;
+  const lastOpened = (c) => (c.kind === 'family' ? famRank(c) : opened[c.id] || Date.parse(c.updated_at) || 0);
   withSums.sort((a, b) => lastOpened(b.c) - lastOpened(a.c));
 
   // an explicit person-kind case counts regardless of how many people ended
@@ -665,8 +669,9 @@ export async function render(root, ctx) {
     if (!mine.length) continue;
     const band = document.createElement('section');
     band.className = 'cs-band';
+    const moreFam = k === 'family' && faAll.length > mine.length;
     const more = k === 'company' && coAll.length > mine.length;
-    band.innerHTML = `<h2 class="cs-band-title">${label} <span class="zd-cnt">${more ? coAll.length : mine.length}</span>${more ? `<a class="cs-band-more" href="#/people">The ${mine.length} opened last. All of them: People, Companies tab</a>` : ''}</h2>`;
+    band.innerHTML = `<h2 class="cs-band-title">${label} <span class="zd-cnt">${more ? coAll.length : (moreFam ? faAll.length : mine.length)}</span>${moreFam ? `<span class="cs-band-more">Yours and the ones you opened first. Find any family or person in the search box at the top</span>` : ''}${more ? `<a class="cs-band-more" href="#/people">The ${mine.length} opened last. All of them: People, Companies tab</a>` : ''}</h2>`;
     const list = document.createElement('div');
     list.className = 'tile-grid';
     mine.forEach((r) => { r.style.setProperty('--i', String(Math.min(n++, 24))); list.appendChild(r); });

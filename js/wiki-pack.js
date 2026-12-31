@@ -8,6 +8,7 @@
 // People born before 1583 (old calendar) or with two birth dates on Wikidata are
 // left out of the pack: their numbers could not be trusted.
 import { foldName } from './privacy.js';
+import { renderFamiliesPanel, wikiJob } from './wiki-families.js';
 
 export const PACK_GROUPS = [
   ['actors', 'Actors'], ['scientists', 'Scientists'], ['inventors', 'Inventors'], ['founders', 'Founders and business'],
@@ -106,12 +107,18 @@ export async function addCompanies(store, rows, onProgress = () => {}) {
 }
 /** The panel under the People buttons: pick groups, see the counts, tap Add. */
 export async function openWikiPack(slot, ctx, onDone) {
-  if (slot.querySelector('.wp-panel')) { slot.innerHTML = ''; return; }
-  slot.innerHTML = '<div class="panel wp-panel"><div class="wp-note">Opening the list.</div></div>';
+  // one run at a time: a second run started while the first is still adding would add people twice
+  if (wikiJob.running) {
+    if (!slot.querySelector('.wp-panel')) slot.innerHTML = '<div class="panel wp-wait"><div class="inline-note">Still adding from Wikipedia. Please wait until it finishes, then open this again.</div></div>';
+    return;
+  }
+  if (slot.querySelector('.wp-panel, .wp-wait')) { slot.innerHTML = ''; return; }
+  slot.innerHTML ='<div class="panel wp-panel"><div class="wp-note">Opening the list.</div></div><div class="panel wp-fam"></div>';
+  renderFamiliesPanel(slot.querySelector('.wp-fam'), ctx, onDone);
   const panel = slot.querySelector('.wp-panel');
   let pack; let existing; let cos; let cases;
   try {
-    pack = await loadPack(); existing = await ctx.store.listAllPeople();
+    pack = await loadPack(); existing = ctx.store.listPeopleKeys();
     cos = await loadCompanies(); cases = await ctx.store.listCases();
   } catch (e) { panel.innerHTML = `<div class="inline-note">${esc(e.message)}</div>`; return; }
   const inPack = new Set(pack.map((r) => r.g));
@@ -138,14 +145,21 @@ export async function openWikiPack(slot, ctx, onDone) {
     panel.querySelector('#wp-cancel').addEventListener('click', () => { slot.innerHTML = ''; });
     panel.querySelector('#wp-go').addEventListener('click', async () => {
       const prog = panel.querySelector('.wp-progress');
+      if (wikiJob.running) return;
+      wikiJob.running = true;
       panel.querySelectorAll('input, button').forEach((b) => { b.disabled = true; });
+      slot.querySelector('#wf-go')?.setAttribute('disabled', '');
       prog.innerHTML = '<div class="pt-now mono"></div><div class="pt-bar"><i></i></div>';
       const tick = (base) => (i) => {
         prog.querySelector('.pt-now').textContent = `${base + i} of ${total}`;
         prog.querySelector('.pt-bar i').style.width = `${Math.round(((base + i) / total) * 100)}%`;
       };
-      const res = await addPack(ctx.store, plan.toAdd, tick(0));
-      const coRes = await addCompanies(ctx.store, coAdd, tick(plan.toAdd.length));
+      let res; let coRes;
+      try {
+        ctx.store.setBulkImport(true);
+        res = await addPack(ctx.store, plan.toAdd, tick(0));
+        coRes = await addCompanies(ctx.store, coAdd, tick(plan.toAdd.length));
+      } finally { wikiJob.running = false; ctx.store.setBulkImport(false); }
       res.failed.push(...coRes.failed);
       prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--green)">Added ${res.added} people${coAdd.length ? ` and ${coRes.added} companies` : ''}.${res.failed.length ? ` Could not add ${res.failed.length}: ${res.failed.slice(0, 10).map(esc).join(', ')}.` : ''}</div>`;
       panel.querySelector('.wp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="wp-done">Done</button>';

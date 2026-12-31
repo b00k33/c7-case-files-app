@@ -4659,3 +4659,21 @@ title and counts and, on desktop, `#topbar`; `.sh-scroll` fills the window (`100
 new from already here; `addPack` creates a hidden Celebrity person case and the person, nothing online. Patterns:
 `jobsWithDates`, `compareJob` (z against everyone with a full date on the open shelf; strong = |z| >= 2 and expected
 >= 5), `topTrends`. Sheet occupation filter (v240): `occupationKeys`, `occupationList`, `filterSheet({ occs })`.
+
+## 122. Relatives and family cases (v250, 2026-12-31)
+
+People › From Wikipedia has a second panel, "Relatives and family cases". It reads `packs/wiki-families.json`
+(relatives and parent / spouse / sibling links from Wikidata for the people in the list); nothing is fetched online.
+- A family is people joined by parent and sibling links. A spouse joins the partner's family only when the spouse has
+  no family of their own in the list. Each family of two or more becomes one case of kind family on the Celebrities
+  shelf, named "‹first member here› family", because a tree lives inside one case.
+- A member alone in a person case moves into the family case with everything attached (`store.moveCaseInto`; the
+  old case is soft deleted). A member in one of her own cases (more than one person, or not a person case) is never
+  moved: that case is the family's home and relatives are added there.
+- Left alone and counted on the panel: Known people (never touched), a family that spans two of her own cases, a
+  family over 150 people, a relative whose name is already taken by anyone (Fun & Zodiac included).
+- Links are saved confirmed with the note "Wikidata"; a parent link has the parent as `a_id`. A link already there
+  is skipped, and a family with nothing left to do is not listed, so a second run offers only what is new.
+- People added twice: if an empty second copy of a Wikipedia person exists (same Wikidata id and name, alone in its
+  person case, nothing attached), the panel first offers "Remove N empty copies". A copy with anything attached stays.
+- One add or build at a time. While one runs, From Wikipedia shows "Still adding" and starts nothing.

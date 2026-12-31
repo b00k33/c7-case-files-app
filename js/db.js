@@ -349,6 +349,8 @@ const MIGRATIONS = [
     created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT
   )`,
   'CREATE INDEX IF NOT EXISTS idx_event_video_event ON event_video(event_id)',
+  // a tree reads one case's links; without this every read scanned the whole table (v250: tens of thousands of links)
+  'CREATE INDEX IF NOT EXISTS idx_relationship_case ON relationship(case_id)',
 ];
 // columns added to existing tables after first release (SQLite has no
 // ADD COLUMN IF NOT EXISTS, so check PRAGMA first)

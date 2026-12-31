@@ -20,8 +20,12 @@ export function markOutboxReady() { outboxReady = true; }
 /** sync.js registers here to push soon after any change lands in the outbox. */
 export function setOutboxListener(fn) { outboxListener = fn; }
 
+// A bulk add (the Wikipedia packs, v250) turns the audit line off: 150,000 "added" lines
+// took the saved file from 28 MB to 125 MB and nothing reads them. The sync outbox still fills.
+let bulkImport = false;
+export function setBulkImport(on) { bulkImport = !!on; }
 function logChange(entity, entityId, op, payload) {
-  db.run(
+  if (!bulkImport) db.run(
     'INSERT INTO change_log (id, entity, entity_id, op, payload, at, device) VALUES (?,?,?,?,?,?,?)',
     [uuid(), entity, entityId, op, JSON.stringify(payload), nowISO(), 'local']
   );
@@ -1689,4 +1693,87 @@ export function listTagsByPerson() {
     out.get(r._pid).push(r);
   }
   return out;
+}
+
+/**
+ * Move everything in one case into another and close the emptied case (the family
+ * builder, 2026-12-31). Unlike mergeCase it folds nobody together: two relatives
+ * who share a name stay two people. The caller makes sure nobody is doubled.
+ */
+export async function moveCaseInto(keepCaseId, fromCaseId) {
+  if (keepCaseId === fromCaseId) return;
+  for (const table of ['person', 'relationship', 'event', 'evidence', 'claim', 'question', 'finding', 'contradiction', 'distinct_pair']) {
+    for (const row of db.exec(`SELECT id FROM ${table} WHERE case_id=?`, [fromCaseId])) {
+      db.run(`UPDATE ${table} SET case_id=? WHERE id=?`, [keepCaseId, row.id]);
+      logChange(table, row.id, 'update', { case_id: keepCaseId });
+    }
+  }
+  await softDeleteCase(fromCaseId);
+}
+
+/** How many people live in each case: Map(case id -> count). One query. */
+export function peopleCountByCase() {
+  const out = new Map();
+  for (const r of db.exec('SELECT case_id AS c, COUNT(*) AS n FROM person WHERE deleted_at IS NULL AND case_id IS NOT NULL GROUP BY case_id')) out.set(r.c, r.n);
+  return out;
+}
+
+/**
+ * People added twice from the Wikipedia list (v250: tapping "From Wikipedia" again while
+ * an add was still running started a second add). A double is removed only when it is an
+ * empty copy: same Wikidata id and same name as someone who stays, alone in its own person
+ * case, with nothing attached (no link, event, evidence, fact, question, tag, picture,
+ * alias or address). Anything else is left for her to look at. dryRun counts only.
+ */
+export async function removePackDoubles({ dryRun = false } = {}) {
+  const groups = new Map();
+  for (const p of db.exec(`SELECT p.id, p.case_id, p.display_name, p.wikidata_id, p.created_at, p.photo_path, p.photo_url, p.body_photo_path, p.body_photo_url, c.kind AS ck
+    FROM person p JOIN case_file c ON c.id = p.case_id
+    WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL AND p.wikidata_id IS NOT NULL AND p.wikidata_id != ''
+      AND p.wikidata_id IN (SELECT wikidata_id FROM person WHERE deleted_at IS NULL AND wikidata_id IS NOT NULL GROUP BY wikidata_id HAVING COUNT(*) > 1)
+    ORDER BY p.created_at`)) {
+    if (!groups.has(p.wikidata_id)) groups.set(p.wikidata_id, []);
+    groups.get(p.wikidata_id).push(p);
+  }
+  if (!groups.size) return { doubles: 0, removed: 0 };
+  const ids = (sql) => new Set(db.exec(sql).map((r) => r.x));
+  const busyPerson = new Set([
+    ...ids('SELECT a_id AS x FROM relationship'), ...ids('SELECT b_id AS x FROM relationship'),
+    ...ids('SELECT person_id AS x FROM event WHERE person_id IS NOT NULL'),
+    ...ids('SELECT person_id AS x FROM person_alias'), ...ids('SELECT person_id AS x FROM address'),
+    ...ids('SELECT person_id AS x FROM style_image WHERE person_id IS NOT NULL'),
+    ...ids('SELECT person_id AS x FROM question WHERE person_id IS NOT NULL'),
+    ...ids('SELECT person_id AS x FROM inspo_person WHERE person_id IS NOT NULL'),
+    ...ids("SELECT target_id AS x FROM tagging WHERE target_type='person'"),
+    ...ids("SELECT target_id AS x FROM evidence_link WHERE target_type='person'"),
+  ]);
+  const busyCase = new Set([
+    ...ids('SELECT case_id AS x FROM event WHERE case_id IS NOT NULL'), ...ids('SELECT case_id AS x FROM evidence WHERE case_id IS NOT NULL'),
+    ...ids('SELECT case_id AS x FROM claim WHERE case_id IS NOT NULL'), ...ids('SELECT case_id AS x FROM question WHERE case_id IS NOT NULL'),
+    ...ids('SELECT case_id AS x FROM relationship WHERE case_id IS NOT NULL'),
+  ]);
+  const count = peopleCountByCase();
+  const fold = (s) => String(s || '').normalize('NFKC').trim().toLowerCase();
+  const empty = (p) => p.ck === 'person' && (count.get(p.case_id) || 0) === 1 && !busyPerson.has(p.id) && !busyCase.has(p.case_id)
+    && !p.photo_path && !p.photo_url && !p.body_photo_path && !p.body_photo_url;
+  let doubles = 0; let removed = 0;
+  for (const g of groups.values()) {
+    doubles += g.length - 1;
+    // keep one: a copy with something attached if there is one, otherwise the first added
+    const keep = g.find((p) => !empty(p)) || g[0];
+    for (const p of g) {
+      if (p === keep || !empty(p) || fold(p.display_name) !== fold(keep.display_name)) continue;
+      removed += 1;
+      if (dryRun) continue;
+      await softDeletePerson(p.id);
+      await softDeleteCase(p.case_id);
+    }
+  }
+  return { doubles, removed };
+}
+
+/** Name and Wikidata id of everyone, Fun & Zodiac included: what a bulk add checks so nobody is doubled. */
+export function listPeopleKeys() {
+  return db.exec(`SELECT p.display_name, p.wikidata_id FROM person p LEFT JOIN case_file c ON c.id = p.case_id
+    WHERE p.deleted_at IS NULL AND (c.id IS NULL OR c.deleted_at IS NULL)`);
 }

@@ -9,6 +9,7 @@ import { sunSign } from '../js/western.js';
 import { sheetRow, sortSheet, filterSheet, occupationKeys, occupationList } from '../js/sheet-rows.js';
 import { jobsWithDates, compareJob, topTrends } from '../js/occ-stats.js';
 import { planPack, planCompanies } from '../js/wiki-pack.js';
+import { planFamilies } from '../js/wiki-families.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -551,6 +552,20 @@ test('wikipedia companies: a company already here (same id, or same name on a co
   const rows = [{ q: 'Q10', n: 'Test Co' }, { q: 'Q11', n: 'Test Bank' }, { q: 'Q12', n: 'Test Coin' }];
   const plan = planCompanies(rows, [{ kind: 'company', name: 'Other', wikidata_id: 'Q10' }, { kind: 'company', name: 'TEST BANK', wikidata_id: null }, { kind: 'person', name: 'Test Coin', wikidata_id: null }]);
   eq([plan.toAdd.map((r) => r.q), plan.have.map((r) => r.q)], [['Q12'], ['Q10', 'Q11']]);
+});
+
+test('families: blood links make one family, a lone spouse joins, people in her own cases are never moved', () => {
+  const P = (id, q, caseId, name) => ({ id, wikidata_id: q, case_id: caseId, display_name: name, case_shelf: 'celebrity' });
+  const people = [P('a', 'Q1', 'c1', 'Test Dad'), P('b', 'Q2', 'c2', 'Test Kid'), P('m', 'Q3', 'big', 'Test Aunt'), P('n', 'Q9', 'big', 'Test Other'), P('k', 'Q7', 'ck', 'Test Known')];
+  people[4].case_shelf = 'known';
+  const cases = [{ id: 'c1', kind: 'person' }, { id: 'c2', kind: 'person' }, { id: 'big', kind: 'family' }, { id: 'ck', kind: 'person' }];
+  const count = new Map([['c1', 1], ['c2', 1], ['big', 2], ['ck', 1]]);
+  const pack = { rel: [['Q4', 'Test Mum', '1960-01-02'], ['Q5', 'Test Other', ''], ['Q6', 'Test Cousin', '']],
+    edges: [['Q1', 'Q2', 'p'], ['Q1', 'Q4', 's'], ['Q3', 'Q1', 'b'], ['Q5', 'Q2', 'b'], ['Q7', 'Q6', 'p']] };
+  const { families, stats } = planFamilies(pack, people, cases, count);
+  eq(families.length, 1);
+  eq([families[0].home, families[0].members.map((m) => m.q).sort(), families[0].edges.length], ['big', ['Q1', 'Q2', 'Q3', 'Q4'], 3]);
+  eq([stats.newPeople, stats.moved, stats.newCases, stats.nameTaken, stats.known], [1, 2, 0, 1, 1]);
 });
 
 const pass = results.filter(r => r.pass).length;

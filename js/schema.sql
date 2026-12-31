@@ -343,6 +343,7 @@ CREATE TABLE change_log (
 );
 
 CREATE INDEX idx_person_case ON person(case_id);
+CREATE INDEX idx_relationship_case ON relationship(case_id);
 CREATE INDEX idx_event_case_date ON event(case_id, date);
 CREATE INDEX idx_evidence_case ON evidence(case_id);
 CREATE INDEX idx_link_target ON evidence_link(target_type, target_id);

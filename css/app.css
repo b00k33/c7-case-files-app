@@ -3266,3 +3266,8 @@ body:has(#page-root .zd-head .zd-name) #page-title, body:has(#page-root .shelf-h
 .og-pts { flex: none; width: 46px; text-align: right; }
 .og-up .og-pts { color: var(--green); }
 .og-down .og-pts { color: var(--red); }
+
+/* Relatives and family cases panel (v250) */
+.wp-fam { margin-bottom: var(--sp-3); }
+.wp-fam-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.wp-fam-counts b { font-size: 16px; }

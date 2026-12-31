@@ -3442,3 +3442,22 @@ rank, job, the value as a coloured chip (LP magenta, E blue, animal fills), the 
 Two helpers made the edits; checked by me in one test window on a copy: tests 71/71, sixteen pages and every case tab
 opened with no errors at 1220. Not seen: phone width for these pages, the new two-tap deletes and rename boxes
 clicked through, Their Story (its title bar text is now hidden too), motion.
+
+## v250 (2026-12-31): relatives and family cases from Wikipedia; people added twice
+
+Her asks: "include their family members to generate family cases", scope "Everything Wikipedia lists".
+- `packs/wiki-families.json`: 34,775 relatives and 38,846 links (parent, spouse, sibling) pulled once from Wikidata
+  for the 20,000 people in the list. `js/wiki-families.js` plans and builds; the second panel under People ›
+  From Wikipedia shows the counts and one button. Rules in SPEC §122.
+- Found on a copy of her data: 2,209 people were in twice. Tapping From Wikipedia again while an add was still
+  running closed the panel, and the next tap opened a fresh one that started a second add. Now one run at a time
+  (`wikiJob.running`), and the panel offers "Remove N empty copies" (`store.removePackDoubles`) before families.
+- The add never saw people in the Fun & Zodiac case (`listAllPeople` leaves them out) and doubled 2 of them. Bulk
+  adds now check `store.listPeopleKeys()` (everyone).
+- A bulk add no longer writes the device audit line (`setBulkImport`): on the copy 150,000 lines took the saved
+  file from 27 MB to 125 MB. With the fix: 74 MB at about 54,600 people. The sync outbox still fills.
+- New index `idx_relationship_case`: the build went from 8 minutes to about 2 and a half on the copy.
+- Cases: the Families band shows the 24 opened last, like Companies.
+- Checked on a copy in one hidden test window: tests 72/72; doubles removed in 6 s; 12,991 people and 997
+  companies added in 55 s; families built with no failures. Not checked: sync with this many rows, folder mode
+  and the 10 minute backups at this size, phone width for the new panel.
