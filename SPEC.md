@@ -4712,7 +4712,8 @@ A set of people too big or too private for the app's own packs lives in her data
 (`[{ key, file, name, people, retrieved }]`) and one file per set with the study library's rows. The key is a country
 label. A set joins Patterns only while that country or its continent is ticked, on the Celebrities shelf only; it is
 never added to People, never synced, never in git or on the website. The country menu shows "+N when ticked"; the
-Sources page lists the set. Where there is no such folder (a phone), nothing changes.
+Sources page lists the set. Where there is no such folder (a phone), nothing changes. Ticks made while a set loads
+are kept, picks are judged only after the set is in the count, and a pick nobody matches is taken off in words (v277).
 
 ## 127. The import door for her own lists (v271, 2027-01-02)
 

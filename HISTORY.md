@@ -3841,3 +3841,14 @@ held back; the add list read row by row, all people. With a stand in cloud: a fa
 both refused with nothing added; a person arriving in the sync dropped the count from 125 to 124 before the import.
 Tests 81 of 81. Real sync and the folder on her laptop not seen. Lesson: counts that add up say nothing about what the
 rows are. Read the rows before calling an import ready.
+
+**2027-01-02, v277: ticks on Patterns are kept while a set loads.** From 22's check of the Australia set.
+- A saved filter with a job and Australia lost the job after Clear, because the job was judged before the set was in
+  the count. Picks are now judged only once the right sets are joined (`waiting`, `settle`).
+- Ticks and unticks made while the set was loading were lost. The picks are read again when the new panel is ready and
+  it is built once more if they moved (`rebuild`); the chips change at once, and the open menu keeps its search.
+- The line measure, the bright line and a half typed filter name are carried over. A picked job stays while anyone here
+  has it, even under 20 people; a pick nobody matches is taken off in words: "Taken off, nobody here matches: ...".
+- One row of the Australia set was a disappearance, not a person. Removed: 41,422 people. The other names were scanned
+  for the same kind of row and none was found.
+Seen on a copy with the file slowed by 1.5 and 2.5 seconds, at 1440 and 360. Tests 81 of 81. Her folder not seen.

@@ -310,14 +310,28 @@ async function occupationStatsPanel(ctx) {
   // her pick 2027-01-02 ("Both"): the last filter comes back when Patterns opens, and Save keeps named ones at the top of the job menu.
   // Kept on this device only, one set per shelf.
   const FKEY = `c7-patterns-filter:${getShelfView()}`; const SKEY = `c7-patterns-saved:${getShelfView()}`;
-  const validJob = (k) => !!richOf(k) || jobs.some((j) => j.name === k);
+  // the menu offers jobs with 20 people or more; a job already picked stays as long as anyone here has it
+  const validJob = (k) => !!richOf(k) || jobs.some((j) => j.name === k) || rows.some((r) => r.ok && occupationKeys(r.occupation).includes(k));
   const readJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (_) { return d; } };
-  const clean = (f) => ({ sel: (Array.isArray(f && f.sel) ? f.sel : []).filter((k) => typeof k === 'string' && validJob(k)), nats: [...new Set((Array.isArray(f && f.nats) ? f.nats : []).filter((k) => typeof k === 'string').map((k) => (k.startsWith('g:') ? k : countryLabel(k))))] }); // a country kept under an older label ("England") is read as the label in use today ("United Kingdom")
+  const clean = (f) => ({ sel: (Array.isArray(f && f.sel) ? f.sel : []).filter((k) => typeof k === 'string' && k), nats: [...new Set((Array.isArray(f && f.nats) ? f.nats : []).filter((k) => typeof k === 'string').map((k) => (k.startsWith('g:') ? k : countryLabel(k))))] }); // a country kept under an older label ("England") is read as the label in use today ("United Kingdom")
   let saved = readJson(SKEY, []).filter((s) => s && typeof s.name === 'string');
-  let naming = false; let armed = -1;
+  let naming = !!(handed && handed.naming); let armed = -1;
   // a country is a valid pick when someone has it, or when a waiting set would bring its people once ticked
   const natValid = (k) => jobPool().some((r) => natHit(r, [k])) || sets.some((s) => !joined.includes(s) && setOn(s, [k]));
-  { const f = clean(handed || readJson(FKEY, null)); sel = f.sel; nats = f.nats.filter(natValid); }
+  const joinedKey = joined.map((s) => s.key).join('\u0001');
+  let rebuilding = false;
+  // true while a ticked set is not in the count yet (or an unticked one still is): picks can only be judged after that
+  const waiting = () => sets.filter((s) => setOn(s, nats)).map((s) => s.key).join('\u0001') !== joinedKey;
+  let gone = []; // picks taken off because nobody here matches them: said in words, never silently
+  const settle = () => {
+    gone = [];
+    if (waiting()) return;
+    const job = sel.filter((k) => !validJob(k)); sel = sel.filter((k) => !job.includes(k));
+    const nat = nats.filter((k) => !natValid(k)); nats = nats.filter((k) => !nat.includes(k));
+    const names = (handed && handed.labels) || {};
+    gone = [...job.map((k) => names[k] || k.replace(/^\w+:/, '')), ...nat.map(natName)];
+  };
+  { const f = clean(handed || readJson(FKEY, null)); sel = f.sel; nats = f.nats; settle(); if (!gone.length && handed && handed.gone) gone = handed.gone; }
   const remember = () => { try { localStorage.setItem(FKEY, JSON.stringify({ sel, nats })); } catch (_) { /* storage full or off: the filter still works for this visit */ } };
   const keepSaved = () => { try { localStorage.setItem(SKEY, JSON.stringify(saved)); } catch (_) { /* as above */ } };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -369,8 +383,8 @@ async function occupationStatsPanel(ctx) {
   // values of one measure along the bottom, a switch for the measure, the people count beside each name.
   // Three lines use the look's three colours. A fourth waits for her colour pick: no colour is invented here.
   const LINE_COLOURS = ['var(--oc-lp)', 'var(--oc-energy)', 'var(--violet)', 'var(--red)', 'var(--line-lime)', 'var(--line-white)']; // her pick 2027-01-02: coral, lime, white for lines 4 to 6; lime and white are for lines only
-  let lineKey = 'lp';
-  let solo = ''; // the country whose line is kept bright while the others dim (a tap on its name; tap again to restore)
+  let lineKey = (handed && handed.lineKey) || 'lp';
+  let solo = (handed && handed.solo) || ''; // the country whose line is kept bright while the others dim (a tap on its name; tap again to restore)
   const lines = () => {
     if (!nats.length) { solo = ''; return ''; }
     const [key, , values] = shown.find((m) => m[0] === lineKey) || shown[0];
@@ -417,18 +431,55 @@ async function occupationStatsPanel(ctx) {
         <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span>${sexBits(sx.get(c.value))[1]}<span class="or-tail">${tag}</span></div>${subs(c, grp)}`;
     }).join('')}${key === 'lp' ? specialRows(max) : ''}</div></div>`;
   };
-  const joinedKey = joined.map((s) => s.key).join('\u0001');
-  let rebuilding = false;
+  // Everything she has picked, as it stands now. While a set is loading she can keep ticking: the picks are read
+  // again when the new panel is ready, and if they moved meanwhile it is built once more from the newest ones.
+  const picksNow = () => ({ sel: [...sel], nats: [...nats], lineKey, solo, naming, gone: [...gone], labels: Object.fromEntries(sel.map((k) => [k, labelOf(k)])) });
+  const rebuild = async () => {
+    rebuilding = true;
+    try {
+      while (waiting()) {
+        const sent = picksNow(); const asked = JSON.stringify([sent, saved]);
+        handoff = sent;
+        const fresh = await occupationStatsPanel(ctx);
+        if (!panel.isConnected) return;
+        if (!waiting()) break; // she took the country off again: this panel is already right
+        if (JSON.stringify([picksNow(), saved]) !== asked) continue;
+        // the menu she is ticking in comes back open, with her search and her place in it
+        const openMenu = ['.os-nat', '.os-job'].find((m) => !panel.querySelector(`${m}-menu`).hidden);
+        const was = openMenu && panel.querySelector(`${openMenu}-menu`);
+        const q = was ? was.querySelector('.sh-occ-find').value : ''; const top = was ? was.querySelector('.sh-occ-items').scrollTop : 0;
+        const typed = panel.querySelector('.os-save-name')?.value || '';
+        panel.replaceWith(fresh);
+        if (typed) { const n = fresh.querySelector('.os-save-name'); if (n) n.value = typed; }
+        if (was) {
+          fresh.querySelector(`${openMenu}-btn`).click();
+          const find = fresh.querySelector(`${openMenu}-menu .sh-occ-find`);
+          if (q) { find.value = q; find.dispatchEvent(new Event('input')); }
+          fresh.querySelector(`${openMenu}-menu .sh-occ-items`).scrollTop = top;
+        }
+        return;
+      }
+    } catch (_) { handoff = null; }
+    rebuilding = false;
+    settle();
+    if (!waiting()) paintCharts();
+  };
+  // her words 2027-01-02: "cant see if i can unselect categories": every pick is a chip with its own x, and Clear takes them all off
+  const paintPicks = () => {
+    const x = '<i aria-hidden="true">×</i>';
+    const typed = panel.querySelector('.os-save-name')?.value || '';
+    panel.querySelector('.os-picks').innerHTML = sel.map((k) => `<button type="button" class="sh-chip os-pick" data-unjob="${esc(k)}" title="Take ${esc(labelOf(k))} off">${esc(labelOf(k))} ${x}</button>`).join('')
+      + nats.map((k) => `<button type="button" class="sh-chip os-pick" data-unnat="${esc(k)}" title="Take ${esc(natName(k))} off">${esc(natName(k))} ${x}</button>`).join('')
+      + (sel.length || nats.length ? `<button type="button" class="btn btn-ghost btn-sm os-clear">Clear</button>${naming ? '<input class="sh-occ-find os-save-name" type="text" maxlength="40" placeholder="Name this filter" aria-label="Name this filter"><button type="button" class="btn btn-ghost btn-sm os-save-ok">Save</button>' : '<button type="button" class="btn btn-ghost btn-sm os-save">Save</button>'}` : '');
+    if (naming) { const n = panel.querySelector('.os-save-name'); if (n) { n.value = typed; n.focus(); } }
+  };
   const paintCharts = () => {
     remember();
     // a set's country was ticked or unticked: build the panel again with or without that set
-    if (sets.filter((s) => setOn(s, nats)).map((s) => s.key).join('\u0001') !== joinedKey) {
-      if (rebuilding) return;
-      rebuilding = true;
+    if (waiting()) {
+      paintPicks();
       const t = panel.querySelector('.os-total'); if (t) t.textContent = 'One moment: counting again.';
-      const menuOpen = !panel.querySelector('.os-nat-menu').hidden; // ticking several countries in a row: the menu comes back open
-      handoff = { sel: [...sel], nats: [...nats] };
-      occupationStatsPanel(ctx).then((fresh) => { if (!panel.isConnected) return; panel.replaceWith(fresh); if (menuOpen) fresh.querySelector('.os-nat-btn')?.click(); }).catch(() => { handoff = null; rebuilding = false; });
+      if (!rebuilding) rebuild();
       return;
     }
     const hb = panel.querySelector('.or-heat'); hb.innerHTML = heat(); hb.hidden = !sel.length;
@@ -437,14 +488,9 @@ async function occupationStatsPanel(ctx) {
     panel.querySelector('.os-note').hidden = !sel.some((k) => k.startsWith('rich:'));
     panel.querySelector('.os-job-btn').innerHTML = `${!sel.length ? 'Everyone' : esc(labelOf(sel[0]))}${sel.length > 1 ? ` + ${sel.length - 1} more` : ''}${sel.length ? ` <b>${jobPool().length}</b>` : ''} ▾`;
     panel.querySelector('.os-nat-btn').innerHTML = `${nats.length ? `${esc(natName(nats[0]))}${nats.length > 1 ? ` + ${nats.length - 1} more` : ''} <b>${poolOf().length}</b>` : 'Every country'} ▾`;
-    // her words 2027-01-02: "cant see if i can unselect categories": every pick is a chip with its own x, and Clear takes them all off
-    const x = '<i aria-hidden="true">×</i>';
-    panel.querySelector('.os-picks').innerHTML = sel.map((k) => `<button type="button" class="sh-chip os-pick" data-unjob="${esc(k)}" title="Take ${esc(labelOf(k))} off">${esc(labelOf(k))} ${x}</button>`).join('')
-      + nats.map((k) => `<button type="button" class="sh-chip os-pick" data-unnat="${esc(k)}" title="Take ${esc(natName(k))} off">${esc(natName(k))} ${x}</button>`).join('')
-      + (sel.length || nats.length ? `<button type="button" class="btn btn-ghost btn-sm os-clear">Clear</button>${naming ? '<input class="sh-occ-find os-save-name" type="text" maxlength="40" placeholder="Name this filter" aria-label="Name this filter"><button type="button" class="btn btn-ghost btn-sm os-save-ok">Save</button>' : '<button type="button" class="btn btn-ghost btn-sm os-save">Save</button>'}` : '');
-    if (naming) panel.querySelector('.os-save-name')?.focus();
+    paintPicks();
     // her words 2027-01-02: "show male - female ration for all statistics regardless of astrology": the split of everyone counted here
-    panel.querySelector('.os-total').innerHTML = `Whole group ${sexLine(poolOf(), !!(sel.length || nats.length))}`;
+    panel.querySelector('.os-total').innerHTML = `Whole group ${sexLine(poolOf(), !!(sel.length || nats.length))}${gone.length ? `<span>Taken off, nobody here matches: ${esc(gone.join(', '))}</span>` : ''}`;
     drawList();
   };
   const paint = () => {
@@ -479,7 +525,7 @@ async function occupationStatsPanel(ctx) {
     };
     const pickJob = (k) => {
       if (k === '') sel = []; else sel = sel.includes(k) ? sel.filter((x) => x !== k) : [...sel, k];
-      nats = nats.filter(natValid);
+      settle();
       open = null; paintJobs(); paintCharts();
     };
     btn.addEventListener('click', () => { armed = -1; if (!menu.hidden) { find.value = ''; paintJobs(); find.focus(); items.scrollTop = 0; } });
@@ -489,7 +535,7 @@ async function occupationStatsPanel(ctx) {
       const u = e.target.closest('[data-unsave]');
       if (u) { const i = Number(u.dataset.unsave); if (armed === i) { saved.splice(i, 1); keepSaved(); armed = -1; } else armed = i; paintJobs(); return; }
       const sv = e.target.closest('[data-saved]');
-      if (sv) { const f = clean(saved[Number(sv.dataset.saved)]); sel = f.sel; nats = f.nats.filter(natValid); armed = -1; open = null; closeMenu(); paintJobs(); paintCharts(); return; }
+      if (sv) { const f = clean(saved[Number(sv.dataset.saved)]); sel = f.sel; nats = f.nats; settle(); armed = -1; open = null; closeMenu(); paintJobs(); paintCharts(); return; }
       const b = e.target.closest('[data-job]'); if (!b) return;
       armed = -1; pickJob(b.dataset.job); if (b.dataset.job === '') closeMenu(); });
     // her word, 2026-12-31: "add a nationality picker beside the job picker". A to Z, with a search box, like the jobs
@@ -520,6 +566,7 @@ async function occupationStatsPanel(ctx) {
       const b = e.target.closest('[data-nat]'); if (!b) return;
       const k = b.dataset.nat;
       if (k === '') { nats = []; closeNat(); } else nats = nats.includes(k) ? nats.filter((x) => x !== k) : [...nats, k];
+      settle();
       open = null; paintNats(); paintCharts();
     });
     const saveNow = () => {
@@ -535,6 +582,7 @@ async function occupationStatsPanel(ctx) {
       if (b.classList.contains('os-save')) { naming = true; paintCharts(); return; }
       if (b.classList.contains('os-save-ok')) { saveNow(); return; }
       if (b.dataset.unnat) nats = nats.filter((k) => k !== b.dataset.unnat); else { sel = []; nats = []; naming = false; }
+      settle();
       open = null; paintJobs(); paintNats(); paintCharts();
     });
     // her words 2026-12-31: "if i want to see the actual list e.g. 81 people that are 3lp, i can open the list"
