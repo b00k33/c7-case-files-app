@@ -349,6 +349,35 @@ async function occupationStatsPanel(ctx) {
     const top = Math.max(...rowsH.flatMap(([, , cells]) => cells.map((c) => c.share)), 0.01);
     return `<div class="oc-title">Jobs by life path <span class="we-of">stronger gold means more</span></div><div class="oh-grid" style="--n:${values.length}"><span></span>${values.map((v) => `<b>${v}</b>`).join('')}${rowsH.map(([name, n, cells]) => `<span class="oh-name" title="${esc(name)}">${esc(name)} <i>${n}</i></span>${cells.map((c) => `<span class="oh-cell${c.share / top >= 0.45 ? ' oh-hi' : ''}" style="--a:${Math.round((c.share / top) * 100)}%" title="${esc(`${name}, life path ${c.value}: ${c.n} of ${n} people, ${pct(c.share)}`)}">${n ? Math.round(c.share * 100) : ''}</span>`).join('')}`).join('')}</div>`;
   };
+  // her pick 2027-01-02 ("One line per country"): one line per ticked country or continent, percent up the side, the
+  // values of one measure along the bottom, a switch for the measure, the people count beside each name.
+  // Three lines use the look's three colours. A fourth waits for her colour pick: no colour is invented here.
+  const LINE_COLOURS = ['var(--oc-lp)', 'var(--oc-energy)', 'var(--violet)'];
+  let lineKey = 'lp';
+  const lines = () => {
+    if (!nats.length) return '';
+    const [key, , values] = shown.find((m) => m[0] === lineKey) || shown[0];
+    const picks = nats.slice(0, LINE_COLOURS.length).map((k, i) => {
+      const pk = `line:${selKey()}|${k}`; if (!pools.has(pk)) pools.set(pk, jobPool().filter((r) => natHit(r, [k])));
+      const cj = compareJob(pools.get(pk), null, key, values);
+      return { name: natName(k), n: cj.n, by: new Map(cj.cells.map((c) => [c.value, c])), colour: LINE_COLOURS[i] };
+    });
+    const top = Math.max(...picks.flatMap((p) => [...p.by.values()].map((c) => c.share)), 0.01);
+    const W = 1000; const H = 200; const pad = 10;
+    const x = (i) => (values.length > 1 ? pad + (i * (W - 2 * pad)) / (values.length - 1) : W / 2);
+    const y = (s) => H - pad - (s / top) * (H - 2 * pad);
+    const svg = picks.map((p) => {
+      const pts = values.map((v, i) => [x(i), y((p.by.get(v) || { share: 0 }).share), p.by.get(v) || { n: 0, share: 0 }, v]);
+      return `<polyline class="ol-line" style="stroke:${p.colour}" points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ')}"/>`
+        + pts.map(([a, b, c, v]) => `<line class="ol-dot" style="stroke:${p.colour}" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${a.toFixed(1)}" y2="${b.toFixed(1)}"><title>${esc(`${p.name}, ${KEY_LABEL[key]} ${v}: ${c.n} of ${p.n} people, ${pct(c.share)}`)}</title></line>`).join('');
+    }).join('');
+    return `<div class="oc-title">Countries as lines</div>
+      <div class="ol-bar"><span class="zd-shelf" role="group" aria-label="What the lines show">${shown.map(([k, l]) => `<button type="button" class="zb${k === key ? ' on' : ''}" data-line="${k}" aria-pressed="${k === key}">${esc(l)}</button>`).join('')}</span>
+        <span class="ol-legend">${picks.map((p) => `<span><i style="background:${p.colour}"></i>${esc(p.name)} <b>${p.n}</b></span>`).join('')}</span></div>
+      ${nats.length > LINE_COLOURS.length ? `<div class="ol-note">Lines show your first ${LINE_COLOURS.length} picks. More lines need more colours, which wait for your pick.</div>` : ''}
+      <div class="ol-plot"><span class="ol-top">${pct(top)}</span><span class="ol-zero">0%</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Share of each value, one line per country">${svg}</svg></div>
+      <div class="ol-x">${values.map((v) => `<b>${esc(v)}</b>`).join('')}</div>`;
+  };
   const chart = ([key, label, values]) => {
     const cmp = compareJob(poolOf(), null, key, values);
     const cells = [...cmp.cells].sort((a, b) => b.share - a.share || b.n - a.n);
@@ -373,6 +402,7 @@ async function occupationStatsPanel(ctx) {
   const paintCharts = () => {
     remember();
     const hb = panel.querySelector('.or-heat'); hb.innerHTML = heat(); hb.hidden = !sel.length;
+    const lb = panel.querySelector('.or-lines'); lb.innerHTML = lines(); lb.hidden = !nats.length;
     panel.querySelector('.or-grid').innerHTML = shown.map(chart).join('');
     panel.querySelector('.os-note').hidden = !sel.some((k) => k.startsWith('rich:'));
     panel.querySelector('.os-job-btn').innerHTML = `${!sel.length ? 'Everyone' : esc(labelOf(sel[0]))}${sel.length > 1 ? ` + ${sel.length - 1} more` : ''}${sel.length ? ` <b>${jobPool().length}</b>` : ''} ▾`;
@@ -396,7 +426,7 @@ async function occupationStatsPanel(ctx) {
         <span class="os-picks"></span>
       </div>
       <div class="os-total"></div>
-      <div class="or-grid or-w${3 + westN}"></div><div class="or-heat" hidden></div><div class="or-list" hidden></div><div class="os-note" hidden><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>`;
+      <div class="or-grid or-w${3 + westN}"></div><div class="or-heat" hidden></div><div class="or-lines" hidden></div><div class="or-list" hidden></div><div class="os-note" hidden><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>`;
     // her picks, 2026-12-31: jobs A to Z with a search box; then "allow for multiple job picking":
     // a tap ticks or unticks a job and the menu stays open, so several can be picked; Everyone clears them
     const btn = panel.querySelector('.os-job-btn'); const menu = panel.querySelector('.os-job-menu');
@@ -477,6 +507,7 @@ async function occupationStatsPanel(ctx) {
     });
     // her words 2026-12-31: "if i want to see the actual list e.g. 81 people that are 3lp, i can open the list"
     const toggle = (row) => { const o = { k: row.dataset.k, v: row.dataset.v }; open = open && open.k === o.k && open.v === o.v ? null : o; shownMax = 100; paintCharts(); if (open) panel.querySelector('.or-list').scrollIntoView({ block: 'nearest' }); };
+    panel.querySelector('.or-lines').addEventListener('click', (e) => { const b = e.target.closest('[data-line]'); if (!b) return; lineKey = b.dataset.line; const lb = panel.querySelector('.or-lines'); lb.innerHTML = lines(); });
     panel.querySelector('.or-grid').addEventListener('click', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row) toggle(row); });
     panel.querySelector('.or-grid').addEventListener('keydown', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(row); } });
     paintCharts();

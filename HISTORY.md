@@ -3671,3 +3671,12 @@ Tests 79 of 79. Not seen: a real phone with the network truly off (the test wind
 - Country labels corrected from 7 C7 Research's file (13 records); British Empire and Portuguese Empire stay in no
   continent.
 Tests 79 of 79.
+
+## v268 (2027-01-02): countries as lines
+
+Her pick for the line graph: "One line per country". Under the charts, when a country or continent is ticked:
+one line per pick, percent up the side, the values of one measure along the bottom, a switch for Life path, Chinese
+animal, Energy or Star sign, and the people count beside each name. Gold, mint and violet, in the order picked.
+No regions inside continents (her pick). A fourth tick draws no fourth line: a short note says more colours wait for
+her pick (she chose "Add new colours" and sees them first). Tap or hover a point for its count and share.
+Tests 79 of 79. Seen on a copy at 1440 and 360: nothing past the card, bottom labels do not overlap (upright at 360).
