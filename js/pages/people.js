@@ -94,10 +94,10 @@ function wireFindPhotos(btn, slot, ctx, people, onChanged) {
         await savePhotoFromUrl(store, p.id, photoUrl);
         if (!p.wikidata_id) await store.updatePerson(p.id, { wikidata_id: qid });
         found++;
-      } catch (e) { if (navigator.onLine === false) { offline = true; break; } failed.push(p.display_name); }
+      } catch (e) { if (navigator.onLine === false || e instanceof TypeError) { offline = true; break; } failed.push(p.display_name); } // a fetch that cannot reach the internet throws a TypeError, also on Wi-Fi with no internet behind it
     }
     if (cancelled) return;
-    if (offline) { prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--brass)">The internet dropped out: ${found} found so far. The rest were not checked. Try again when you are back online.</div>`; slot.querySelector('#fp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="fp-done">Done</button>'; slot.querySelector('#fp-done').addEventListener('click', onChanged); return; }
+    if (offline) { prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--brass)">${found ? `The internet dropped out: ${found} found so far. The rest were not checked.` : 'Finding photos needs the internet. Nothing was changed.'} Try again when you are back online.</div>`; slot.querySelector('#fp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="fp-done">Done</button>'; slot.querySelector('#fp-done').addEventListener('click', onChanged); return; }
     prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--brass)">Done: ${found} of ${missing.length} found${failed.length ? `. No luck for: ${failed.slice(0, 6).map(esc).join(', ')}${failed.length > 6 ? `, +${failed.length - 6} more` : ''}` : ''}.</div>`;
     slot.querySelector('#fp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="fp-done">Done</button>';
     slot.querySelector('#fp-done').addEventListener('click', onChanged);

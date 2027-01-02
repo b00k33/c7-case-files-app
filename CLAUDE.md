@@ -465,7 +465,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Setting `c7-current-case` in localStorage does not switch case; use `ctx.setCaseId`. (v225)
 - The hidden pane freezes animations/lazy images at frame one, never fires `ResizeObserver`, reports a touch pointer, can't fake hover; folder mode and real sync can't be tested. Report these as not seen. (v189, v205–v225)
 - In the hidden pane `img.decode()` never settles and a smooth scroll never moves: for a test, patch `Element.prototype.scrollIntoView` to `behavior: 'auto'` in that tab only, and add a style turning animation off to see the settled page. (v232)
-- `tests/browser-tests.html` (80/80 at `v271`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
+- `tests/browser-tests.html` (80/80 at `v272`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
 - Phone checks in the test window: the mobile size also emulates a touch phone, so C7's 44px phone button floor (`max-width: 640px`) applies; compare `document.documentElement.scrollWidth` with `innerWidth` (a wide child widens the whole page and `innerWidth` grows with it). (v233)
 - Interconnected or data-merge changes get an adversarial multi-lens review before push (ask what happens when merged things reference each other). (v86, v112)
 - A failed agent's "not confirmed" is not a refutation; re-check. Re-run coverage searches wider (e.g. `createPerson(` including `store.js`) and grep for reachability after removals. (v87, v89, v186)

@@ -237,7 +237,7 @@ async function occupationStatsPanel(ctx) {
   // the study library joins the count on the Celebrities shelf only; Known people are never mixed with it
   const sexMap = await loadSexMap();
   const natMap = await loadNatMap();
-  const own = people.map((p) => ({ ...sheetRow(p), sex: sexOf(p.gender, p.wikidata_id, sexMap), nat: countryLabel(p.nationality) || (p.wikidata_id && natMap.get(p.wikidata_id)) || '' }));
+  const own = people.map((p) => ({ ...sheetRow(p), sex: sexOf(p.gender, p.wikidata_id, sexMap), nat: countryLabel(p.nationality) || countryLabel(p.wikidata_id && natMap.get(p.wikidata_id)) || '' }));
   // her pick 2027-01-02 ("Separate Australia set"): a set kept on this computer joins only while its country
   // (or its continent) is ticked. The remembered filter says whether it is ticked when the page opens.
   const sets = getShelfView() === 'celebrity' ? await extraSets() : [];
@@ -270,7 +270,7 @@ async function occupationStatsPanel(ctx) {
   // the richest people on Wikidata (js/wealth.js) are two more groups to look at; they are not in her data
   let wealth = []; try { wealth = await loadWealth(); } catch (_) { wealth = []; }
   const RICH = !wealth.length ? [] : [['rich:100', 'Top 100 richest', wealthRows(wealth, 100)], ['rich:1000', 'Top 1000 richest', wealthRows(wealth, 1000)]];
-  RICH.forEach((g) => g[2].forEach((r) => { r.sex = sexOf('', r.id, sexMap); r.nat = r.country || ''; }));
+  RICH.forEach((g) => g[2].forEach((r) => { r.sex = sexOf('', r.id, sexMap); r.nat = countryLabel(r.country); }));
   // a field gathers its jobs (she typed "medicine" and found no job by that name, 2026-12-31)
   const MEDICAL = /medic|physician|surgeon|nurse|psychiatr|pharmac|neurolog|dentist|pa?ediatric|cardiolog|oncolog|epidemiolog|anatomist|patholog|virolog|immunolog|physiolog|midwi|gyna?ecolog|obstetric|dermatolog|radiolog|ana?esth|ophthalmolog|urolog|acupunctur|herbalist/;
   const medRows = rows.filter((r) => r.ok && occupationKeys(r.occupation).some((k) => MEDICAL.test(k)));
@@ -391,8 +391,8 @@ async function occupationStatsPanel(ctx) {
       <div class="ol-bar"><span class="zd-shelf" role="group" aria-label="What the lines show">${shown.map(([k, l]) => `<button type="button" class="zb${k === key ? ' on' : ''}" data-line="${k}" aria-pressed="${k === key}">${esc(l)}</button>`).join('')}</span>
         <span class="ol-legend">${picks.map((p) => `<span><i style="background:${p.colour}"></i>${esc(p.name)} <b>${p.n}</b></span>`).join('')}</span></div>
       ${nats.length > LINE_COLOURS.length ? `<div class="ol-note">Lines show your first ${LINE_COLOURS.length} picks.</div>` : ''}
-      <div class="ol-plot"><span class="ol-top">${pct(top)}</span><span class="ol-zero">0%</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Share of each value, one line per country">${svg}</svg></div>
-      <div class="ol-x">${values.map((v) => `<b>${esc(v)}</b>`).join('')}</div>`;
+      <div class="ol-plot"><span class="ol-top">Top line ${pct(top)}, bottom line 0%</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Share of each value, one line per country">${svg}</svg></div>
+      <div class="ol-x">${values.map((v, i) => `<b style="left:${((x(i) / W) * 100).toFixed(2)}%">${esc(v)}</b>`).join('')}</div>`;
   };
   const chart = ([key, label, values]) => {
     const cmp = compareJob(poolOf(), null, key, values);

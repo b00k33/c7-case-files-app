@@ -3503,11 +3503,10 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 .ol-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ol-line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ol-dot { stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.ol-top, .ol-zero { position: absolute; left: 0; font-size: 10.5px; color: var(--text-3); background: var(--ink-1); padding: 0 3px; }
-.ol-top { top: -16px; padding: 0; background: none; } .ol-zero { bottom: 2px; left: auto; right: 0; }
-.ol-x { display: flex; justify-content: space-between; margin-top: 4px; padding: 0 1%; font-size: 11px; font-variant-numeric: tabular-nums; }
-.ol-x b { flex: 0 0 0; display: flex; justify-content: center; white-space: nowrap; font-weight: 700; }
-@media (max-width: 640px) { .ol-plot { height: 160px; } .ol-x { font-size: 9px; } .ol-x b { writing-mode: vertical-rl; transform: rotate(180deg); justify-content: flex-end; } .ol-bar .zb { min-height: 44px; } }
+.ol-top { position: absolute; left: 0; top: -16px; font-size: 10.5px; color: var(--text-3); }
+.ol-x { position: relative; height: 16px; margin-top: 4px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.ol-x b { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 700; } /* each label is placed at its own dot (v272) */
+@media (max-width: 640px) { .ol-plot { height: 160px; } .ol-x { font-size: 9px; height: 62px; } .ol-x b { writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); } .ol-bar .zb { min-height: 44px; } }
 .ol-bar .zd-shelf { display: flex; flex-wrap: wrap; max-width: 100%; }
 @media (max-width: 640px) { .ol-bar .zd-shelf .zb { flex: 1 1 40%; padding: 0 8px; font-size: 11px; } }
 

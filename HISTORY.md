@@ -3758,3 +3758,17 @@ same family case (one shared name is not proof); a failed safety copy leaves no 
 data showed: 268 to add, 47 new family cases, 5 joined, 7 single people, 95 already here, 56 held back (55 odd names,
 1 private). Lesson: a perl script without `use utf8` writes an accented literal wrongly; write such test text as an
 escape.
+
+## v272 (2027-01-02): faults from the independent check of v269
+
+- Line chart: each bottom label is placed at its own dot (`left` in percent, the same sum as the dot), so a long
+  label such as Sagittarius no longer sits 40px to the left. Measured 0.0px off at 1440 and 360 for all four measures.
+- The "0%" tag covered the right hand line ends: gone. The scale is said once above the plot: "Top line N%, bottom
+  line 0%".
+- Find photos on Wi-Fi with no internet behind it: a fetch that cannot reach the internet is read as offline too
+  (`TypeError`), so it says it needs the internet instead of "No luck for".
+- England, Scotland and Wales are counted under United Kingdom in the library, the Wikidata country pack and the
+  Wealth groups too (`countryLabel` on every country that is read), not only on what she typed.
+- The sex pack: a download that hangs is given 4 s, then the page draws without the shares and the next open tries
+  again.
+Tests 80 of 80. The import door (`js/my-list.js`) is not touched by this release.

@@ -4,6 +4,7 @@
 // Only full birth dates, born 1583 or later, one birth date on Wikidata. Read only.
 import { sheetRow } from './sheet-rows.js';
 import * as db from './db.js';
+import { countryLabel } from './continents.js';
 
 let rowsCache = null;
 /** Every library person as a Sheet row (id = Wikidata id). Worked out once per visit to the app. */
@@ -16,7 +17,7 @@ export async function loadStudyRows() {
 }
 
 export function toStudyRows(pack) {
-  return pack.map(([q, b, o, g, n, c]) => ({ ...sheetRow({ id: q, display_name: n || '', occupation: o || '', birth_date: b, birth_precision: 'day' }), sex: g === 'f' || g === 'm' ? g : '', nat: c || '' })).filter((r) => r.ok);
+  return pack.map(([q, b, o, g, n, c]) => ({ ...sheetRow({ id: q, display_name: n || '', occupation: o || '', birth_date: b, birth_precision: 'day' }), sex: g === 'f' || g === 'm' ? g : '', nat: countryLabel(c) })).filter((r) => r.ok);
 }
 
 /** Her rows plus the library people she does not already have (matched by Wikidata id). */
@@ -63,7 +64,9 @@ export async function loadSexMap() {
   if (sexCache) return sexCache;
   const map = new Map();
   try {
-    const res = await fetch('packs/wiki-gender.json'); const j = res.ok ? await res.json() : {};
+    // a download that hangs must not leave a page blank: after 4 s the page draws without the shares and the next open tries again
+    const j = await Promise.race([fetch('packs/wiki-gender.json').then((res) => (res.ok ? res.json() : {})), new Promise((res) => setTimeout(() => res(null), 4000))]);
+    if (j === null) return map;
     for (const k of ['f', 'm']) for (const q of String(j[k] || '').split(' ')) if (q) map.set(q, k);
   } catch (_) { /* offline before the pack was cached: no split, the charts still draw */ }
   sexCache = map;
