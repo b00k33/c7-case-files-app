@@ -330,6 +330,8 @@ async function migrateIfFirst() {
 
 export async function syncNow() {
   if (!sb || !session || running || !db.isReady()) return;
+  // no signal: nothing is tried and nothing is lost. The outbox keeps every change and the next run sends it.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { setState({ status: 'offline', pending: pendingCount(), error: null }); return; }
   running = true;
   setState({ status: 'syncing', error: null });
   try {
@@ -376,7 +378,13 @@ export async function initSync() {
   ensureLocalTables();
   markOutboxReady();
   const ok = await loadSupabaseLib();
-  if (!ok) { setState({ status: 'off', error: 'Sync library could not load (offline?) — the app works normally without it.' }); return; }
+  if (!ok) {
+    // opened with no signal before the sync library was ever stored: the app works, changes wait in the outbox,
+    // and sync starts by itself the moment the signal is back (it used to wait for the next launch)
+    setState({ status: 'offline', pending: pendingCount(), error: null });
+    window.addEventListener('online', () => { initSync(); }, { once: true });
+    return;
+  }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, storageKey: AUTH_STORAGE_KEY },
   });
@@ -391,6 +399,7 @@ export async function initSync() {
   else setState({ status: 'off' });
 
   window.addEventListener('online', () => syncNow());
+  window.addEventListener('offline', () => { if (session) setState({ status: 'offline', pending: pendingCount(), error: null }); });
   timer = setInterval(() => { if (pendingCount() > 0 || session) syncNow(); }, INTERVAL_MS);
   // a change pushes within seconds, not at the next minute tick — on the
   // phone the app is often closed again long before a minute passes

@@ -16,7 +16,7 @@
 // time — it looked like the update mechanism worked because it happens
 // to also fire whenever a deploy happens to touch the SHELL array below
 // (a new page file), which masked how dead it otherwise was.
-// build: c7-v265
+// build: c7-v266
 importScripts('js/version.js'); // the single version number; bump it there
 const CACHE_VERSION = self.C7_VERSION;
 
@@ -70,6 +70,8 @@ const SHELL = [
   'js/wealth.js',
   'js/study.js',
   'js/continents.js',
+  'js/pages/sources.js',
+  'packs/sources.json',
   'packs/study-people.json',
   'packs/wiki-gender.json',
   'packs/wiki-nat.json',
@@ -124,7 +126,7 @@ self.addEventListener('activate', (e) => {
       // lives on this origin too — deleting non-c7 caches would wipe
       // another app's offline shell (and its worker doing the same is
       // exactly how c7's cache got eaten on 2026-09-01).
-      Promise.all(keys.filter((k) => k.startsWith('c7-') && k !== CACHE_VERSION && k !== 'c7-share').map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('c7-') && k !== CACHE_VERSION && k !== 'c7-share' && k !== 'c7-outside').map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -137,6 +139,7 @@ self.addEventListener('message', (e) => {
 // Stash them in a small cache and bounce to the app, which drains the
 // stash into the evidence inbox. (Book33 does the same for .ics files.)
 const SHARE_CACHE = 'c7-share';
+const OUTSIDE_CACHE = 'c7-outside'; // fonts and the sync library, kept across versions
 self.addEventListener('fetch', (e) => {
   if (e.request.method === 'POST' && new URL(e.request.url).pathname.endsWith('/share-target')) {
     e.respondWith((async () => {
@@ -158,7 +161,22 @@ self.addEventListener('fetch', (e) => {
   }
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return; // never intercept cross-origin (Supabase later)
+  // The lettering and the sync library come from two public hosts. Once fetched they are kept, so the app
+  // looks the same and sync can start with no signal (her pick 2027-01-02: "Works with no internet").
+  // Nothing else cross-origin is touched: her data and sign in never pass through here.
+  if (url.origin !== location.origin) {
+    const keep = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'
+      || (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/@supabase/supabase-js'));
+    if (!keep) return;
+    e.respondWith(caches.open(OUTSIDE_CACHE).then(async (cache) => {
+      const hit = await cache.match(e.request);
+      if (hit) { fetch(e.request).then((res) => { if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, res); }).catch(() => {}); return hit; }
+      const res = await fetch(e.request);
+      if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, res.clone());
+      return res;
+    }));
+    return;
+  }
   // ignoreSearch only for page navigations ("./?fresh=…" must still find the
   // shell); for scripts/assets a query string is a deliberate cache-bust and
   // must reach the network

@@ -3630,3 +3630,20 @@ Tapped by her in 33's chat against pictured questions, relayed by 22:
   people count, life paths across, each cell the percent, the darkest the highest in the grid. Gold only.
 Tests 79 of 79. Measured at 1220, 1440 and 360: nothing past its chart or the card, no page overflow.
 Not seen: her own window, the other three grounds, eight jobs at once at 360.
+
+## v266 (2027-01-02): Sources page, and working with no signal
+
+Her words through 33 and 22: "add a source page in c7 to list where the data is retried etc and list all sources";
+and her tap "Works with no internet" after "keep everything offline".
+- Sources (under More, `#/sources`, `js/pages/sources.js`): one row per source in the Wealth table look: name with
+  its link, what it gives, what it is used for, people, last retrieved, licence. Her own entries are two rows counted
+  from her data (typed by her; looked up inside C7). The rest is `packs/sources.json`: a new source is one more record
+  `{id, name, supplies, used, url, licence, retrieved (YYYY-MM-DD), people, unit?}` and the page fills itself. Counts
+  only, no names. A per person source line was not added: it needs a place on the person page, which is her pick.
+- No signal, checked by walking every page and comparing what the app asked for with what is kept: all of the app's
+  own files and packs were kept already. Not kept: the lettering (two Google Fonts hosts) and the sync library (one
+  file from jsDelivr). Both are now kept after the first online load (`c7-outside`, survives new versions).
+- Opening with no signal used to leave sync off until the next launch: now it says "offline", keeps every change in
+  the outbox, and starts by itself when the signal returns. A sync run with no signal is not tried.
+- Still needs the internet, by nature: looking a person up, pictures never opened before, Learn videos, sign in.
+Tests 79 of 79. Not seen: a real phone with the network truly off (the test window cannot cut the network).

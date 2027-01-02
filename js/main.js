@@ -27,6 +27,7 @@ const ROUTES = {
   inspo: () => import('./pages/inspo.js'),
   learn: () => import('./pages/learn.js'),
   wealth: () => import('./pages/wealth.js'),
+  sources: () => import('./pages/sources.js'),
   inbox: () => import('./pages/evidence.js'), // the Evidence page opened on its Inbox view
 };
 // the old Dashboard route is gone (her pick, 2026-09-07) — pages/dashboard.js
@@ -38,7 +39,7 @@ const TITLES = {
   evidence: 'Evidence', board: 'Board', relations: 'Relations',
   patterns: 'Patterns', import: 'Import', review: 'Review', questions: 'Questions', subject: 'Subject File',
   fun: 'Fun & Zodiac', cases: 'Cases', family: 'Family', event: 'Event', series: 'Series', company: 'Business', people: 'People', fashion: 'Fashion', shelf: 'My Shelf', inspo: 'Inspo Board', learn: 'Learn', inbox: 'Inbox',
-  relationship: 'Their Story', wealth: 'Wealth',
+  relationship: 'Their Story', wealth: 'Wealth', sources: 'Sources',
 };
 // routes that live "inside" a case: show the back arrow, light up Cases in the nav
 const INSIDE_CASE = new Set(['subject', 'relationship', 'family', 'event', 'series', 'company', 'evidence', 'board', 'relations', 'import', 'questions']); // Patterns reads every case: it is its own tab (v252)
@@ -432,6 +433,7 @@ function renderSyncChip(s) {
   syncChip.dataset.update = updateWaiting ? '1' : '';
   if (updateWaiting) syncChip.textContent = '⇅ update ready';
   else if (s.status === 'off') syncChip.textContent = '⇅ sync off';
+  else if (s.status === 'offline') syncChip.textContent = s.pending > 0 ? `⇅ offline, ${s.pending} waiting` : '⇅ offline';
   else if (s.status === 'syncing') syncChip.textContent = '⇅ syncing…';
   else if (s.status === 'error') syncChip.textContent = '⇅ sync problem';
   else syncChip.textContent = s.pending > 0 ? `⇅ ${s.pending} waiting` : `⇅ synced ${elapsed(s.lastSync)}`;
@@ -544,7 +546,7 @@ function renderSyncDrawer(body) {
     <h3 class="title" style="margin-bottom:4px">Cloud sync</h3>
     <div class="mono" style="font-size:12px;color:var(--text-2);margin-bottom:16px">Signed in as ${user}</div>
     <div class="stack" style="gap:6px;font-size:12px">
-      <div class="row between"><span class="section-label">Status</span><span class="mono">${({ error: 'Problem, see below', idle: 'Up to date', syncing: 'Syncing', off: 'Off' })[s.status] || s.status}</span></div>
+      <div class="row between"><span class="section-label">Status</span><span class="mono">${({ error: 'Problem, see below', idle: 'Up to date', syncing: 'Syncing', off: 'Off', offline: 'Offline. Changes are kept here and sync when you are back online' })[s.status] || s.status}</span></div>
       <div class="row between"><span class="section-label">Last synced</span><span class="mono">${s.lastSync ? elapsed(s.lastSync) : 'not yet'}</span></div>
       <div class="row between"><span class="section-label">Waiting to upload</span><span class="mono">${s.pending || 0}</span></div>
       <div class="row between"><span class="section-label">This device holds</span><span class="mono">${deviceCounts()}</span></div>
@@ -690,7 +692,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 // deleted. "More" brings them back; opening one by link shows them too.
 (function navMore() {
   const KEY = 'c7-nav-all';
-  const EXTRA = /^#\/(review|inbox|shelf|inspo|learn|fun)\b/;
+  const EXTRA = /^#\/(review|inbox|shelf|inspo|learn|fun|sources)\b/;
   const apply = (show) => {
     document.body.classList.toggle('nav-all', show);
     document.querySelectorAll('.nav-more .label').forEach((l) => { l.textContent = show ? '‹ Less' : 'More ▾'; });
