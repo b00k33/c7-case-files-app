@@ -3601,3 +3601,16 @@ animal; Energy, Star sign), so every row fits its column and no place is left em
 and stays inside the card. The group line says people with no sex recorded are "left out of the shares" (and on hover),
 and shows the people count when a filter is on. Measured at 1220, 1440 and 360: no row child past its chart, no tag
 past the card, no page overflow. Tests 77 of 77.
+
+## v264 (2027-01-02): several countries and continents on Patterns
+
+Her words through 33 and 22: "allow for patterns of geography groups e.g. asia or continents, multiple country
+selection in graph line form -" (her message ended there; the rest was not filled in). The country picker now takes
+several ticks like the job picker, and six continents sit at its top (Africa, Asia, Europe, North America, Oceania,
+South America) with their counts. Any ticked country or continent counts, each person once; each is a chip with an x,
+and Clear takes all off. `js/continents.js` maps 482 country labels (Wikidata's continent for 362, the rest by hand:
+historic states to where they lay); two continent countries follow the United Nations list; Central America and the
+Caribbean are North America. A typed people word ("American") reads as its country on Patterns, so it no longer sits
+beside "United States". Not mapped, in no group: British Empire, Portuguese Empire, British National (Overseas),
+English people, British Pakistanis, Russian, Albanaise, Canda, Cerrillo, Apodaca, Alzheimer's disease.
+The line graph and regions inside a continent are not built: asked of her. Tests 78 of 78; seen at 1440 and 360.

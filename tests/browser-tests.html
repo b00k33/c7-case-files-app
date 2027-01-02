@@ -12,6 +12,7 @@ import { planPack, planCompanies } from '../js/wiki-pack.js';
 import { planFamilies } from '../js/wiki-families.js';
 import { wealthRows, rankCells, foundings, ageBand, money, yearAnimal } from '../js/wealth.js';
 import { toStudyRows, withStudy, sexOf, sexBy, sexLine, sexBits } from '../js/study.js';
+import { CONTINENTS, continentOf, countryLabel } from '../js/continents.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -592,6 +593,12 @@ test('women and men: shares leave out people with no sex recorded, who are count
   const line = sexLine(g);
   eq([line.includes('<b>6</b> people'), line.includes('♀ 40% ♂ 60%'), line.includes('1 with no sex recorded, left out of the shares')], [true, true, true]);
   eq([sexLine([{ sex: '' }], false).replace(/ title="[^"]*"/, ''), sexBits(null)[0], sexBits({ f: 1, m: 3 })[1].includes('♀ 25% ♂ 75%')], ['<span>1 with no sex recorded</span>', '', true]);
+});
+
+test('continents: the country label is mapped, a typed people word reads as its country, an unknown label is in no group', () => {
+  eq(CONTINENTS, ['Africa', 'Asia', 'Europe', 'North America', 'Oceania', 'South America']);
+  eq(['United States', 'American', 'Australia', 'Vietnam', 'Cisleithania', 'Canton of Ticino', 'Austria–Hungary', 'Turkey', 'Russia', 'Mexico', 'Brazil', 'Egypt'].map(continentOf), ['North America', 'North America', 'Oceania', 'Asia', 'Europe', 'Europe', 'Europe', 'Asia', 'Europe', 'North America', 'South America', 'Africa']);
+  eq([continentOf('British Empire'), continentOf(''), continentOf(null), countryLabel('American'), countryLabel('France')], ['', '', '', 'United States', 'France']);
 });
 
 test('western sign: the day a sign starts belongs to it; element and modality follow the sign; no full date, no sign', () => {
