@@ -6,7 +6,7 @@ import { renderWikiFeed, countUp, zdIcon, wireMenu } from '../ui.js';
 import { sheetRow, occupationKeys } from '../sheet-rows.js';
 import { MEASURES, WESTERN, jobsWithDates, compareJob, valueOf } from '../occ-stats.js';
 import { loadWealth, wealthRows } from '../wealth.js';
-import { loadStudyRows, withStudy, loadSexMap, sexOf, loadNatMap, sexBits, sexLine } from '../study.js';
+import { loadStudyRows, withStudy, loadSexMap, sexOf, loadNatMap, sexBits, sexLine, sexBy, sexShare, sexText } from '../study.js';
 import { shelfOf, getShelfView } from '../privacy.js';
 import { CONTINENTS, continentOf, countryLabel } from '../continents.js';
 
@@ -161,7 +161,7 @@ async function traitsGalleryPanel(ctx) {
   const paintChips = (picked) => {
     chipRow.classList.toggle('pt-chips-in', !chipsArrived);
     chipsArrived = true;
-    chipRow.innerHTML = traitNames.map((name, i) => `<button type="button" class="chip pt-chip${name === current ? ' on' : ''}${name === picked ? ' pop' : ''}" data-name="${esc(name)}" style="--i:${Math.min(i, 20)};border:0;cursor:pointer${name === current ? ';background:var(--brass);color:var(--on-brass)' : ''}">${esc(name)} · ${traitCount.get(name)}</button>`).join('');
+    chipRow.innerHTML = traitNames.map((name, i) => `<button type="button" class="chip pt-chip${name === current ? ' on' : ''}${name === picked ? ' pop' : ''}" data-name="${esc(name)}" style="--i:${Math.min(i, 20)};border:0;cursor:pointer${name === current ? ';background:var(--brass);color:var(--on-brass)' : ''}">${esc(name)} · ${traitCount.get(name)}${sexText(people.filter((p) => tagsByPerson[p.id].some((t) => t.name === name)).map((p) => ({ sex: sexOf(p.gender, p.wikidata_id, sexMap) })))}</button>`).join('');
     chipRow.querySelectorAll('[data-name]').forEach((btn) => btn.addEventListener('click', () => {
       if (btn.dataset.name === current) return;
       current = btn.dataset.name;
@@ -316,13 +316,14 @@ async function occupationStatsPanel(ctx) {
     const hit = poolOf().filter((r) => String(open.k === 'total' ? r.total : valueOf(r, open.k)) === open.v).sort((a, b) => (a.name || '\uffff').localeCompare(b.name || '\uffff'));
     const f = hit.filter((r) => r.sex === 'f').length; const m = hit.filter((r) => r.sex === 'm').length;
     const nat = new Map(); let natN = 0;
+    const natSx = sexBy(hit, (r) => r.nat);
     for (const r of hit) { if (!r.nat) continue; natN += 1; nat.set(r.nat, (nat.get(r.nat) || 0) + 1); }
     const top = [...nat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const what = open.k === 'total' ? (SPECIAL.find(([t]) => String(t) === open.v) || [0, open.v])[1] : `${KEY_LABEL[open.k]} ${open.v}`;
+    const what = open.k === 'total' ? `Total of every digit ${(SPECIAL.find(([t]) => String(t) === open.v) || [0, open.v])[1]}` : `${KEY_LABEL[open.k]} ${open.v}`;
     const link = (r) => (/^Q\d+$/.test(r.id) ? `<a href="https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/${r.id}" target="_blank" rel="noopener">${esc(r.name || r.id)}</a>` : `<a href="#/subject/${esc(r.id)}">${esc(r.name || 'No name')}</a>`);
     box.hidden = false;
     box.innerHTML = `<div class="or-list-head"><b>${esc(what)}</b><span>${hit.length} ${hit.length === 1 ? 'person' : 'people'}</span>${f + m ? `<span>♀ ${Math.round((100 * f) / (f + m))}% ♂ ${100 - Math.round((100 * f) / (f + m))}%</span>` : ''}<button type="button" class="btn btn-ghost btn-sm or-list-close">Close</button></div>
-      ${top.length ? `<div class="or-list-nat">${top.map(([c, n]) => `<span>${esc(c)} <b>${Math.round((100 * n) / natN)}%</b></span>`).join('')}</div>` : ''}
+      ${top.length ? `<div class="or-list-nat">${top.map(([c, n]) => `<span>${esc(c)} <b>${Math.round((100 * n) / natN)}%</b>${sexShare(natSx.get(c))}</span>`).join('')}</div>` : ''}
       <div class="or-people">${hit.slice(0, shownMax).map((r) => `<div class="or-person">${link(r)}<span>${r.day} ${MON[r.month - 1]} ${r.year}</span><span>${esc(r.nat || '')}</span></div>`).join('')}</div>
       ${hit.length > shownMax ? `<button type="button" class="btn btn-ghost btn-sm or-list-more">Show ${Math.min(200, hit.length - shownMax)} more of ${hit.length}</button>` : ''}`;
     box.querySelector('.or-list-close').addEventListener('click', () => { open = null; paintCharts(); });
@@ -346,17 +347,18 @@ async function occupationStatsPanel(ctx) {
     const [, , values] = MEASURES[0];
     const rowsH = sel.map((k) => { const cj = compareJob(onePool(k), null, 'lp', values); return [labelOf(k), cj.n, cj.cells]; });
     const top = Math.max(...rowsH.flatMap(([, , cells]) => cells.map((c) => c.share)), 0.01);
-    return `<div class="oc-title">Jobs by life path <span class="we-of">darker means more</span></div><div class="oh-grid" style="--n:${values.length}"><span></span>${values.map((v) => `<b>${v}</b>`).join('')}${rowsH.map(([name, n, cells]) => `<span class="oh-name" title="${esc(name)}">${esc(name)} <i>${n}</i></span>${cells.map((c) => `<span class="oh-cell${c.share / top >= 0.45 ? ' oh-hi' : ''}" style="--a:${Math.round((c.share / top) * 100)}%" title="${esc(`${name}, life path ${c.value}: ${c.n} of ${n} people, ${pct(c.share)}`)}">${n ? Math.round(c.share * 100) : ''}</span>`).join('')}`).join('')}</div>`;
+    return `<div class="oc-title">Jobs by life path <span class="we-of">stronger gold means more</span></div><div class="oh-grid" style="--n:${values.length}"><span></span>${values.map((v) => `<b>${v}</b>`).join('')}${rowsH.map(([name, n, cells]) => `<span class="oh-name" title="${esc(name)}">${esc(name)} <i>${n}</i></span>${cells.map((c) => `<span class="oh-cell${c.share / top >= 0.45 ? ' oh-hi' : ''}" style="--a:${Math.round((c.share / top) * 100)}%" title="${esc(`${name}, life path ${c.value}: ${c.n} of ${n} people, ${pct(c.share)}`)}">${n ? Math.round(c.share * 100) : ''}</span>`).join('')}`).join('')}</div>`;
   };
   const chart = ([key, label, values]) => {
     const cmp = compareJob(poolOf(), null, key, values);
     const cells = [...cmp.cells].sort((a, b) => b.share - a.share || b.n - a.n);
-    const max = Math.max(...cells.map((c) => c.share), 0.01);
+    const per = sel.length > 1 ? sel.map((k) => { const cj = compareJob(onePool(k), null, key, values); return [labelOf(k), cj.n, new Map(cj.cells.map((x) => [x.value, x]))]; }) : [];
+    // one scale for the total bars and the per job lines: a job line longer than the top total used to be cut short
+    const max = Math.max(...cells.map((c) => c.share), ...per.flatMap(([, , by]) => [...by.values()].map((x) => x.share)), 0.01);
     const w = (x) => Math.max(x > 0 ? 1 : 0, Math.round((x / max) * 100));
     const sx = new Map();
     for (const r of poolOf()) { const v = valueOf(r, key); if (!r.sex || v == null) continue; const c = sx.get(v) || { f: 0, m: 0 }; c[r.sex] += 1; sx.set(v, c); }
     // her pick 2027-01-02 ("Thin bar per job"): with several jobs ticked, a short line per job under each row
-    const per = sel.length > 1 ? sel.map((k) => { const cj = compareJob(onePool(k), null, key, values); return [labelOf(k), cj.n, new Map(cj.cells.map((x) => [x.value, x]))]; }) : [];
     const subs = (c, grp) => per.map(([name, n, by]) => { const x = by.get(c.value) || { n: 0, share: 0 }; return `<div class="or-sub${grp}" title="${esc(`${name}: ${x.n} of ${n} people, ${pct(x.share)}`)}"><b class="or-val"></b><span class="or-track"><i class="oc-job" style="width:${Math.min(100, w(x.share))}%"></i></span><span class="or-pct">${pct(x.share)}</span><span class="or-n">${x.n}</span><span class="or-subname">${esc(name)}</span></div>`; }).join('');
     return `<div class="oc-chart oc-${key}"><div class="oc-title">${label}</div><div class="or-rows">${cells.map((c, i) => {
       const grp = key === 'animal' ? ` oc-cn-${zodiacGroup(c.value)}` : '';
@@ -400,15 +402,18 @@ async function occupationStatsPanel(ctx) {
     const btn = panel.querySelector('.os-job-btn'); const menu = panel.querySelector('.os-job-menu');
     const find = menu.querySelector('.sh-occ-find'); const items = menu.querySelector('.sh-occ-items');
     const closeMenu = wireMenu(btn, menu);
+    // women and men per job, counted once (her words: the split on all statistics)
+    const jobSx = new Map();
+    for (const r of rows) { if (!r.ok || !r.sex) continue; for (const j of occupationKeys(r.occupation)) { const c = jobSx.get(j) || { f: 0, m: 0 }; c[r.sex] += 1; jobSx.set(j, c); } }
     const paintJobs = () => {
       const q = find.value.trim().toLowerCase();
       const keep = items.scrollTop;
       const list = jobsAz.filter((j) => !q || j.name.toLowerCase().includes(q));
       const all = (q ? '' : `<button type="button" class="sh-occ-item${!sel.length ? ' on' : ''}" data-job=""><span>Everyone</span><b>${dated}</b></button>`)
         + (q || !saved.length ? '' : `<div class="os-saved-head">Saved</div>${saved.map((s, i) => `<div class="os-saved-row"><button type="button" class="sh-occ-item" data-saved="${i}"><span>${esc(s.name)}</span></button><button type="button" class="os-saved-x" data-unsave="${i}" title="Remove this saved filter">${armed === i ? 'Remove?' : '×'}</button></div>`).join('')}<div class="os-saved-head">Jobs</div>`)
-        + RICH.filter(([, l]) => !q || l.toLowerCase().includes(q)).map(([k, l, rr]) => `<button type="button" class="sh-occ-item${sel.includes(k) ? ' on' : ''}" data-job="${k}" aria-pressed="${sel.includes(k)}"><span>${l}</span><b>${rr.filter((r) => r.ok).length}</b></button>`).join('');
+        + RICH.filter(([, l]) => !q || l.toLowerCase().includes(q)).map(([k, l, rr]) => `<button type="button" class="sh-occ-item${sel.includes(k) ? ' on' : ''}" data-job="${k}" aria-pressed="${sel.includes(k)}"><span>${l}</span>${sexShare(sexBy(rr.filter((r) => r.ok), () => 1).get(1))}<b>${rr.filter((r) => r.ok).length}</b></button>`).join('');
       items.innerHTML = list.length || all
-        ? all + list.map((j) => `<button type="button" class="sh-occ-item${sel.includes(j.name) ? ' on' : ''}" data-job="${esc(j.name)}" aria-pressed="${sel.includes(j.name)}"><span>${esc(j.name)}</span><b>${j.count}</b></button>`).join('')
+        ? all + list.map((j) => `<button type="button" class="sh-occ-item${sel.includes(j.name) ? ' on' : ''}" data-job="${esc(j.name)}" aria-pressed="${sel.includes(j.name)}"><span>${esc(j.name)}</span>${sexShare(jobSx.get(j.name))}<b>${j.count}</b></button>`).join('')
         : '<div class="sh-occ-none">No job by that name.</div>';
       items.scrollTop = keep;
     };
@@ -417,15 +422,16 @@ async function occupationStatsPanel(ctx) {
       nats = nats.filter((k) => jobPool().some((r) => natHit(r, [k])));
       open = null; paintJobs(); paintCharts();
     };
-    btn.addEventListener('click', () => { if (!menu.hidden) { find.value = ''; paintJobs(); find.focus(); items.scrollTop = 0; } });
-    find.addEventListener('input', () => { paintJobs(); items.scrollTop = 0; });
+    btn.addEventListener('click', () => { armed = -1; if (!menu.hidden) { find.value = ''; paintJobs(); find.focus(); items.scrollTop = 0; } });
+    find.addEventListener('input', () => { armed = -1; paintJobs(); items.scrollTop = 0; });
     find.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = items.querySelector('[data-job]'); if (b) { pickJob(b.dataset.job); closeMenu(); } } });
     items.addEventListener('click', (e) => {
       const u = e.target.closest('[data-unsave]');
       if (u) { const i = Number(u.dataset.unsave); if (armed === i) { saved.splice(i, 1); keepSaved(); armed = -1; } else armed = i; paintJobs(); return; }
       const sv = e.target.closest('[data-saved]');
       if (sv) { const f = clean(saved[Number(sv.dataset.saved)]); sel = f.sel; nats = f.nats.filter((k) => jobPool().some((r) => natHit(r, [k]))); armed = -1; open = null; closeMenu(); paintJobs(); paintCharts(); return; }
-      const b = e.target.closest('[data-job]'); if (!b) return; pickJob(b.dataset.job); if (b.dataset.job === '') closeMenu(); });
+      const b = e.target.closest('[data-job]'); if (!b) return;
+      armed = -1; pickJob(b.dataset.job); if (b.dataset.job === '') closeMenu(); });
     // her word, 2026-12-31: "add a nationality picker beside the job picker". A to Z, with a search box, like the jobs
     const nbtn = panel.querySelector('.os-nat-btn'); const nmenu = panel.querySelector('.os-nat-menu');
     const nfind = nmenu.querySelector('.sh-occ-find'); const nitems = nmenu.querySelector('.sh-occ-items');
@@ -435,8 +441,9 @@ async function occupationStatsPanel(ctx) {
       const keep = nitems.scrollTop;
       const by = new Map(); const grp = new Map();
       for (const r of jobPool()) { if (!r.nat) continue; by.set(r.nat, (by.get(r.nat) || 0) + 1); const g = continentOf(r.nat); if (g) grp.set(g, (grp.get(g) || 0) + 1); }
+      const natSx = sexBy(jobPool(), (r) => r.nat); const grpSx = sexBy(jobPool(), (r) => continentOf(r.nat));
       const list = [...by.entries()].filter(([c]) => !q || c.toLowerCase().includes(q)).sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
-      const item = (k, label, n) => `<button type="button" class="sh-occ-item${nats.includes(k) ? ' on' : ''}" data-nat="${esc(k)}" aria-pressed="${nats.includes(k)}"><span>${esc(label)}</span><b>${n}</b></button>`;
+      const item = (k, label, n) => `<button type="button" class="sh-occ-item${nats.includes(k) ? ' on' : ''}" data-nat="${esc(k)}" aria-pressed="${nats.includes(k)}"><span>${esc(label)}</span>${sexShare(k.startsWith('g:') ? grpSx.get(label) : natSx.get(k))}<b>${n}</b></button>`;
       const all = (q ? '' : `<button type="button" class="sh-occ-item${!nats.length ? ' on' : ''}" data-nat=""><span>Every country</span><b>${jobPool().length}</b></button>`)
         + CONTINENTS.filter((g) => grp.has(g) && (!q || g.toLowerCase().includes(q))).map((g) => item(`g:${g}`, g, grp.get(g))).join('');
       nitems.innerHTML = list.length || all
@@ -457,7 +464,7 @@ async function occupationStatsPanel(ctx) {
       const name = (panel.querySelector('.os-save-name')?.value || '').trim();
       if (!name) { panel.querySelector('.os-save-name')?.focus(); return; }
       saved = [...saved.filter((s) => s.name !== name), { name, sel: [...sel], nats: [...nats] }].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-      keepSaved(); naming = false; paintJobs(); paintCharts();
+      keepSaved(); naming = false; armed = -1; paintJobs(); paintCharts();
     };
     panel.querySelector('.os-picks').addEventListener('keydown', (e) => { if (!e.target.classList.contains('os-save-name')) return; if (e.key === 'Enter') { e.preventDefault(); saveNow(); } else if (e.key === 'Escape') { naming = false; paintCharts(); } });
     panel.querySelector('.os-picks').addEventListener('click', (e) => {

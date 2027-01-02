@@ -4,6 +4,7 @@ import { exactBirth } from '../person-dates.js';
 import { clearInlineNote, zdIcon } from '../ui.js';
 import { autoCaseName, looksHurried } from '../names.js';
 import { sceneSvg, playOnArrival, zodiacSvg } from '../story-art.js';
+import { peopleSex } from '../study.js';
 
 // her 2026-10-25 "add the scene gallery to the Fun & Zodiac page": every
 // Their Story milestone scene in one place, the same drawings the timeline uses
@@ -254,7 +255,7 @@ export async function render(root, ctx) {
     panel.className = 'panel fz-group';
     panel.dataset.animal = sign;
     panel.style.setProperty('--zone', `var(--zc-${zodiacGroup(sign)})`);
-    panel.innerHTML = `<div class="panel-title"><span class="fz-gface" aria-hidden="true">${zodiacSvg(sign, 'fz-gzod')}</span>${animalHtml(sign)} <span class="mono" style="color:var(--text-3);font-size:11px">· ${entries.length} ${entries.length === 1 ? 'person' : 'people'}</span></div>`;
+    panel.innerHTML = `<div class="panel-title"><span class="fz-gface" aria-hidden="true">${zodiacSvg(sign, 'fz-gzod')}</span>${animalHtml(sign)} <span class="mono" style="color:var(--text-3);font-size:11px">· ${entries.length} ${entries.length === 1 ? 'person' : 'people'}${peopleSex(entries.map((e) => e.person))}</span></div>`;
     const list = document.createElement('div');
     list.className = 'stack';
     list.style.gap = '2px';

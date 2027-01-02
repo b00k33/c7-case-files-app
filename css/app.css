@@ -3467,3 +3467,26 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 .so-table a { color: var(--brass); }
 .so-note { margin-top: 8px; font-size: 12px; color: var(--text-2); }
 @media (max-width: 640px) { .so-table { min-width: 720px; } }
+
+/* v267: faults from the independent checks */
+.sx-in { font-style: normal; font-weight: 400; font-size: 11px; color: var(--text-2); margin-left: 6px; white-space: nowrap; }
+.sh-occ-item .sx-in { margin-left: auto; margin-right: 2px; }
+.sh-occ-item.on .sx-in, .pt-chip.on .sx-in { color: inherit; opacity: .8; }
+.os-panel .sh-occ-menu { width: 340px; }
+.or-list-nat .sx-in { margin-left: 4px; }
+/* Wealth: one column until two truly fit, four only on a very wide screen; labels wrap, never cut */
+.we-grid4, .we-grid2 { grid-template-columns: 1fr; }
+@media (min-width: 1200px) { .we-grid4, .we-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; } }
+@media (min-width: 2300px) { .we-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.oc-plain .or-val, .we-wide .or-val { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; overflow-wrap: anywhere; }
+.we-page .or-row { min-width: 0; }
+/* names are never cut: the per job lines and the grid wrap them */
+.or-subname, .oh-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+.oh-name { overflow-wrap: anywhere; padding: 2px 8px 2px 0; }
+.oh-name i { white-space: nowrap; }
+@media (max-width: 640px) {
+  .os-picks .btn, .os-save-name { min-height: 44px; height: 44px; }
+  .os-panel .sh-occ-menu { width: auto; }
+  .we-wide .or-val, .oc-plain .or-val { width: 84px; font-size: 12px; }
+  .we-page .or-track { min-width: 20px; }
+}

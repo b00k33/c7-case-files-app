@@ -10,6 +10,7 @@ import { layoutTree, yearsText } from '../tree.js';
 import { exactBirth } from '../person-dates.js';
 import { buildRelationshipLine, coupleChildIds } from '../lifemap.js';
 import { miniSvg, zodiacSvg, sceneKind } from '../story-art.js';
+import { peopleSex } from '../study.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 function svgEl(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
@@ -1113,7 +1114,7 @@ async function renderZodiacMap(mapSlot, ctx, people, rels) {
     const zone = document.createElement('div');
     zone.className = 'zmap-zone';
     zone.dataset.zone = z;
-    zone.innerHTML = `<div class="zmap-zone-title">${t.name} · ${t.members} <span class="n">· <b data-count="${members.length}">${members.length}</b></span></div><div class="zmap-animals"></div>`;
+    zone.innerHTML = `<div class="zmap-zone-title">${t.name} · ${t.members} <span class="n">· <b data-count="${members.length}">${members.length}</b>${peopleSex(members.map((f) => f.p))}</span></div><div class="zmap-animals"></div>`;
     const cols = zone.querySelector('.zmap-animals');
     for (const [j, a] of ANIMALS.filter((x) => zodiacGroup(x) === z).entries()) {
       const mem = members.filter((f) => f.animal === a).sort(byName);
@@ -1303,7 +1304,7 @@ function renderGrid(gridSlot, ctlSlot, people, swap = false) {
   });
   const byName = (a, b) => a.p.display_name.localeCompare(b.p.display_name);
   const row = (f) => `<tr><td>${f.p.display_name}</td><td class="num">${f.lp.ok ? f.lp.value + (f.lp.master ? '★' : '') : '—'}</td><td>${f.sign ? signChipHtml(f.sign) : '—'}</td><td>${f.animal ? animalChipHtml(f.animal) : f.ch.boundary ? 'boundary' : '—'}</td></tr>`;
-  const head = (cls, pic, label, sub, n) => `<tr class="grp-head"><td colspan="4"><div class="grp-bar ${cls}">${pic}${label}${sub ? `<span class="grp-sub">${sub}</span>` : ''}<span class="grp-count">· ${n}</span></div></td></tr>`;
+  const head = (cls, pic, label, sub, n, ps) => `<tr class="grp-head"><td colspan="4"><div class="grp-bar ${cls}">${pic}${label}${sub ? `<span class="grp-sub">${sub}</span>` : ''}<span class="grp-count">· ${n}${ps ? peopleSex(ps.map((f) => f.p)) : ''}</span></div></td></tr>`;
   const block = (rows) => `<tbody>${rows}</tbody>`;
 
   const isAnimal = primary === 'animal';
@@ -1326,14 +1327,14 @@ function renderGrid(gridSlot, ctlSlot, people, swap = false) {
         .sort((a, c) => groups.get(c).length - groups.get(a).length || order.indexOf(a) - order.indexOf(c));
       for (const k of repeats) {
         const pic = isAnimal ? animalPicHtml(k, 'grp-pic') : `<span class="grp-pic">${signGlyph(k)}</span>`;
-        body += block(head(`gb-${b.key}`, pic, isAnimal ? animalLabel(k) : k, null, groups.get(k).length) + groups.get(k).slice().sort(byName).map(row).join(''));
+        body += block(head(`gb-${b.key}`, pic, isAnimal ? animalLabel(k) : k, null, groups.get(k).length, groups.get(k)) + groups.get(k).slice().sort(byName).map(row).join(''));
       }
       const singles = facts.filter((f) => keyOf(f) && colourOf(keyOf(f)) === b.key && groups.get(keyOf(f)).length === 1)
         .sort((x, y) => order.indexOf(keyOf(x)) - order.indexOf(keyOf(y)) || byName(x, y));
-      if (singles.length) body += block(head(`gb-${b.key} soft`, '', 'No repeats', null, singles.length) + singles.map(row).join(''));
+      if (singles.length) body += block(head(`gb-${b.key} soft`, '', 'No repeats', null, singles.length, singles) + singles.map(row).join(''));
     }
     const unknown = facts.filter((f) => !keyOf(f)).sort(byName);
-    if (unknown.length) body += block(head('gb-none', '', 'Unknown', null, unknown.length) + unknown.map(row).join(''));
+    if (unknown.length) body += block(head('gb-none', '', 'Unknown', null, unknown.length, unknown) + unknown.map(row).join(''));
   } else {
     const buckets = isAnimal ? TRINES : WESTERN_ELEMENTS;
     const bucketOf = isAnimal ? (f) => (f.animal ? zodiacGroup(f.animal) : null) : (f) => (f.sign ? signElement(f.sign) : null);
@@ -1348,10 +1349,10 @@ function renderGrid(gridSlot, ctlSlot, people, swap = false) {
         const cx = count.get(keyOf(x)), cy = count.get(keyOf(y));
         return ((cy > 1) - (cx > 1)) || (cx > 1 && cy > 1 ? cy - cx : 0) || order.indexOf(keyOf(x)) - order.indexOf(keyOf(y)) || byName(x, y);
       });
-      if (members.length) body += block(head(`gb-${b.key}`, '', b.name, b.members, members.length) + members.map(row).join(''));
+      if (members.length) body += block(head(`gb-${b.key}`, '', b.name, b.members, members.length, members) + members.map(row).join(''));
     }
     const unknown = facts.filter((f) => !bucketOf(f)).sort(byName);
-    if (unknown.length) body += block(head('gb-none', '', 'Unknown', null, unknown.length) + unknown.map(row).join(''));
+    if (unknown.length) body += block(head('gb-none', '', 'Unknown', null, unknown.length, unknown) + unknown.map(row).join(''));
   }
 
   const table = document.createElement('table');

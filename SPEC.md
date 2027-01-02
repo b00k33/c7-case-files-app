@@ -1503,7 +1503,7 @@ then "build the list now". Her picks from my mock pictures: **A, her Excel colou
 the date as **separate digit columns**; the Rabbit printed **Cat**. Built exactly that, nothing else.
 - A first tab on People (`Sheet`, now the default; the old tile grid is the `Faces` tab). One row per person on the
   open shelf (Celebrities or Known, never both). Columns: Name, Occupation, D D M M Y Y Y Y, Total (sum of those
-  digits, her `=SUM(F:M)`), Life path, Energy (the birth day reduced, masters kept, as in her Excel), Chinese animal
+  digits, her `=SUM(F:M)`), Life path, Energy (the birth day reduced, masters kept, as in her Excel; born on the 20th is 20/11 in every view, her pick 2027-01-02), Chinese animal
   (Rabbit shown as Cat), Horoscope (sign number + name, e.g. "5 Leo"). Read only: a tap on a row opens the person.
 - Numbers only from a full birth date (`exactBirth`); anyone without one shows "needs a full birth date", never a guess;
   near the lunar new year the animal is "?". Pure logic in `js/sheet-rows.js`; the page is `js/pages/people-sheet.js`.

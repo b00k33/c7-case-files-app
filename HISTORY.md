@@ -3647,3 +3647,27 @@ and her tap "Works with no internet" after "keep everything offline".
   the outbox, and starts by itself when the signal returns. A sync run with no signal is not tried.
 - Still needs the internet, by nature: looking a person up, pictures never opened before, Learn videos, sign in.
 Tests 79 of 79. Not seen: a real phone with the network truly off (the test window cannot cut the network).
+
+## v267 (2027-01-02): faults from the independent checks, and Energy 20/11 everywhere
+
+22's checks of v262 to v265 and her new pick.
+- Her pick "Show 20/11 everywhere": a person born on the 20th has Energy 20/11 in every view. It is set once, in
+  `sheetRow` (`js/sheet-rows.js`), so the Sheet, the Wealth list, and the Patterns and Wealth charts agree; the Sheet
+  sorts it as 20. 11 stays 11. Energy is shown only in those four places (searched all of `js/`). The opened list of
+  a life path total row now reads "Total of every digit 20/11", so it cannot be taken for Energy 20/11.
+- 360: Clear, Save and the name box are 44 high.
+- Wealth: the founders line counts founders, not companies (top 100: 67 founders, women 9%). Charts are one column
+  under 1200, two from 1200, four only from 2300; labels wrap and are never cut. Measured at 360, 801, 1000, 1220,
+  1440 and 1920: no sideways scroll, nothing past its chart, no cut label.
+- The split now also sits in: the job and country menus, trait chips, the country shares of an opened list, the
+  Animals bands, the zodiac map zones, the grouped table heads in Relations, the Fun and Zodiac group titles.
+  Not done, no place for it without a layout pick: the Fun and Zodiac animal tiles ("n here") and the Relations
+  life path bars (a shared bar row).
+- A saved filter's "Remove?" no longer stays armed after another action.
+- The per job lines share one scale with the total bars, so a longer line is never cut at the total's width.
+- Nationality words: about 150 people words now read as their country ("Turkish", "Soviet", "South African"), and of
+  several ("American, British") the first counts. Denmark added to the table.
+- The grid says "stronger gold means more". Job names in the grid and the per job lines wrap, never cut.
+- Country labels corrected from 7 C7 Research's file (13 records); British Empire and Portuguese Empire stay in no
+  continent.
+Tests 79 of 79.

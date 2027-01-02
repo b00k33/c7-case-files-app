@@ -76,7 +76,7 @@ export async function render(root, ctx) {
         </div>
       </div>
 
-      <div class="panel"><div class="panel-title">When they founded · ${fo.length} companies with a founding year <span class="we-of">founders ${sexLine(fo, false)}</span></div>
+      <div class="panel"><div class="panel-title">When they founded · ${fo.length} companies with a founding year <span class="we-of">${new Set(fo.map((f) => f.rank)).size} founders ${sexLine([...new Map(fo.map((f) => [f.rank, f])).values()], false)}</span></div>
         <div class="or-grid we-grid4">
           ${rankChartHtml('oc-plain we-wide', 'Age at founding', rankCells(foA, (f) => ageBand(f.age), AGE_BANDS), { sex: sx(foA, (f) => ageBand(f.age)) })}
           ${rankChartHtml('oc-lp', 'Founder’s personal year', rankCells(fo, (f) => f.personalYear, [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22]), { sex: sx(fo, (f) => f.personalYear) })}

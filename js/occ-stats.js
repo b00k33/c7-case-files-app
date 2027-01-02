@@ -23,7 +23,7 @@ const COUNTED = [...MEASURES, ...WESTERN];
 
 // her pick 2027-01-02 ("Own row, named 20/11"): born on the 20th is energy 20/11 in the counts, and row 2 keeps only
 // the 2nd. The Sheet and the person page still print the reduced day.
-export const valueOf = (r, k) => (k === 'energy' && r.day === 20 ? '20/11' : r[k]);
+export const valueOf = (r, k) => r[k];
 const has = (r, key) => r.ok && r[key] != null && r[key] !== '';
 const bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
 

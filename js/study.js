@@ -86,3 +86,14 @@ export function sexLine(items, withCount = true) {
   const left = 'People with no sex recorded are left out of these two shares';
   return [withCount ? `<b>${items.length}</b> ${items.length === 1 ? 'person' : 'people'}` : '', share ? `<span title="${f} women, ${m} men. ${left}">${share}</span>` : '', none ? `<span title="${left}">${none} with no sex recorded${share ? ', left out of the shares' : ''}</span>` : ''].filter(Boolean).join(' ');
 }
+/** A short "♀ x% ♂ y%" for a count inside a menu or a line; nothing when no sex is recorded. s = { f, m }. */
+export function sexShare(s) {
+  const t = s ? s.f + s.m : 0;
+  if (!t) return '';
+  const f = Math.round((100 * s.f) / t);
+  return `<i class="sx-in" title="${s.f} women, ${s.m} men. People with no sex recorded are left out">♀ ${f}% ♂ ${100 - f}%</i>`;
+}
+/** The same for a list of people ({ sex }). */
+export function sexText(items) { return sexShare({ f: items.filter((r) => r.sex === 'f').length, m: items.filter((r) => r.sex === 'm').length }); }
+/** The split for a list of person rows from her data (gender typed by her, else Wikidata's). Uses the sex pack once it is loaded (main.js loads it at start). */
+export function peopleSex(people) { const map = sexCache || new Map(); return sexText(people.map((p) => ({ sex: sexOf(p.gender, p.wikidata_id, map) }))); }

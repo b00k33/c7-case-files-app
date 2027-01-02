@@ -371,6 +371,7 @@ async function boot() {
       if (!location.hash) { const last = localStorage.getItem('c7-last-hash'); location.hash = last && last !== '#/cases' ? last : `#/${HOME_ROUTE}`; } // a launch left on the Cases list opens on People, the home tab
       else renderRoute();
       sync.initSync(); // fire-and-forget — the app never waits on the network
+      import('./study.js').then((m) => m.loadSexMap()).catch(() => {}); // the women and men shares on every page read this once
       // the quiet name tidy (2026-09-13): a device that syncs gets tidied by
       // sync.js itself, after its first pull — a device that never signs in
       // has no pull to wait for, so it tidies as soon as sync settles to

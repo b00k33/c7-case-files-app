@@ -16,6 +16,7 @@ import { openShotViewer } from '../ui.js';
 import { fetchTallPhotos, getJSON, SPARQL } from '../lookup.js';
 import { markOpened } from './cases.js';
 import { getShelfView, shelfOf } from '../privacy.js';
+import { peopleSex } from '../study.js';
 
 // Animals shows the shelf she picked on People, never both in one scroll
 const onShelf = (p) => shelfOf(p) === getShelfView();
@@ -160,7 +161,7 @@ export async function renderAnimals(body, ctx, { animate = false } = {}) {
   };
   const bandInner = (band) => {
     const n = band.rows.reduce((a, r) => a + r.people.length, 0);
-    return `<div class="an-head">${animalChipHtml(band.animal)}<small>${n}</small></div>
+    return `<div class="an-head">${animalChipHtml(band.animal)}<small>${n}${peopleSex(band.rows.flatMap((r) => r.people))}</small></div>
       ${band.rows.map((r) => `<div class="an-row" data-row="${esc(r.key)}"><div class="an-lab">${esc(ROW_WORD[r.key] || r.key)}<b>${r.people.length}</b></div><div class="an-tiles">${r.people.map((p) => tileHtml(p, r.key)).join('')}</div></div>`).join('')}`;
   };
   const cantInner = () => `<div class="an-head"><span class="an-cant-word">Can't place</span><small>${groups.cant.length}</small></div>

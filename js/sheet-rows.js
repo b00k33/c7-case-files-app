@@ -39,7 +39,8 @@ export function sheetRow(p) {
     total,
     lp: lp.value,
     lpMaster: lp.master,
-    energy: reduce(day, true).value,
+    // her pick 2027-01-02 ("Show 20/11 everywhere"): born on the 20th is energy 20/11 in every view; 11 stays 11
+    energy: day === 20 ? '20/11' : reduce(day, true).value,
     animal: ch.ok && !ch.boundary ? catName(ch.animal) : null,
     animalNear: !!(ch.ok && ch.boundary),
     sign: su.ok ? su.sign : null,
@@ -51,10 +52,11 @@ export function sheetRow(p) {
 
 const NUM_KEYS = new Set(['day', 'month', 'year', 'total', 'lp', 'energy', 'signNo']);
 const TEXT_KEYS = new Set(['name', 'occupation', 'animal']);
+const numOf = (v) => (typeof v === 'string' ? parseFloat(v) : v); // "20/11" sorts as 20
 
 /** Sort rows by a column key. Rows with nothing in that column always go last. */
 export function sortSheet(rows, key, dir = 1) {
-  const val = (r) => (NUM_KEYS.has(key) ? (r.ok ? r[key] : null) : (r[key] || null));
+  const val = (r) => (NUM_KEYS.has(key) ? (r.ok ? numOf(r[key]) : null) : (r[key] || null));
   return [...rows].sort((a, b) => {
     const x = val(a); const y = val(b);
     if (x == null && y == null) return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
