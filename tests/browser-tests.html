@@ -649,6 +649,17 @@ test('my list: new people are counted once, people already here and odd names ar
   eq([sameName(['anna', 'example'], ['anna', 'marie', 'example']), sameName(['jon', 'sampel'], ['john', 'sample']), sameName(['kim', 'other'], ['kim', 'sample']), shownName('Mary McTest'), shownName('vincent van test')], [true, true, false, 'Mary McTest', 'Vincent van Test']);
 });
 
+test('my list: an event or a single letter is never a person; a relative matched by birth date counts toward joining the family', () => {
+  const list = { families: [
+    { name: 'Family of Events', rows: [{ name: 'Sample Example wedding', birth: '1990-01-01' }, { name: 'Ann Sample Death', birth: '1991-01-01' }, { name: 'Divorce', birth: '1992-01-01' }, { name: 'Film Title', birth: '1993-01-01', hold: 'event' }, { name: 'Q', birth: '1994-01-01' }] },
+    { name: 'Family of Joiners', rows: [{ name: 'Jon Sampel', birth: '1970-01-02' }, { name: 'Anna Example', birth: '1980-05-06' }, { name: 'New Younger', birth: '2001-01-01' }] },
+    { name: 'Family of One Match', rows: [{ name: 'Lee Alone', birth: '1950-01-01' }, { name: 'New Other', birth: '2002-02-02' }, { name: 'Anna' }, { name: 'Anna', birth: '1999' }] },
+  ] };
+  const plan = planMyList(list, [{ name: 'John Sample', birth: '1970-01-02', home: 'case-1' }, { name: 'Anna Marie Example', birth: '1980-05-06', home: 'case-1' }, { name: 'Lee Alone', birth: '1950-01-01', home: 'case-2' }]);
+  eq([plan.stats.held.event, plan.stats.held.notname, plan.stats.already, plan.stats.held.undated, plan.stats.add], [4, 1, 3, 1, 3]);
+  eq(plan.families.map((f) => [f.home, f.add.map((r) => r.name)]), [['case-1', ['New Younger']], [null, ['New Other', 'Anna']]]);
+});
+
 test('western sign: the day a sign starts belongs to it; element and modality follow the sign; no full date, no sign', () => {
   const row = (b, prec = 'day') => sheetRow({ id: 't', display_name: 'Test Person', birth_date: b, birth_precision: prec });
   eq(['1990-03-20', '1990-03-21', '1990-12-21', '1990-12-22', '1990-01-19', '1990-01-20', '2000-02-29'].map((d) => row(d).sign), ['Pisces', 'Aries', 'Sagittarius', 'Capricorn', 'Capricorn', 'Aquarius', 'Pisces']);

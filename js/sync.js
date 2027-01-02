@@ -360,6 +360,23 @@ export async function syncNow() {
   }
 }
 
+/** Is this device signed in, or was it when last online? (The sign in is kept even when the sync library could not load.) */
+export function hasAccount() {
+  if (session) return true;
+  try { return !!localStorage.getItem(AUTH_STORAGE_KEY); } catch (_) { return false; }
+}
+/** One whole sync, started now and finished without error. False when it could not finish in time. */
+export async function syncFully(ms = 30000) {
+  const end = Date.now() + ms;
+  const rest = () => new Promise((r) => setTimeout(r, 200));
+  while (running && Date.now() < end) await rest(); // one already on its way may have read the cloud too early
+  if (running || !sb || !session) return false;
+  const from = Date.now();
+  syncNow();
+  while (running && Date.now() < end) await rest();
+  return !running && state.status === 'idle' && (state.lastSync || 0) >= from;
+}
+
 // ---- auth ----------------------------------------------------------------
 
 async function loadSupabaseLib() {

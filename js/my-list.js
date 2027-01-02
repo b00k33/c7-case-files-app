@@ -60,12 +60,17 @@ export async function loadMyList(entry) {
 const ODD_NAME = /[0-9()[\]/:?]|,|&|\band\b/i;
 // A row that describes someone instead of naming them ("X son", "twins") is not a name.
 const NOT_A_NAME = /\b(sons?|daughters?|twins?|triplets?|bab(y|ies)|kids?|child(ren)?|wife|husband|mother|father|mum|mom|dad|brothers?|sisters?|boy|girl|grand(son|daughter|mother|father|ma|pa)|niece|nephew|aunt|uncle|cousin|unknown|unnamed)\b/i;
+// An event written on its own row ("X wedding", "X death") is not a person. The maker of the list marks each one
+// (hold: "event"); this word check is the second guard, and it may hold a real surname: held is the safe side.
+const EVENT = /\b(weddings?|wed|weds|married|marriage|marry|divorced?|separat(ed|ion)|engage(d|ment)|proposal|break ?up|dating|met|meets?|meeting|unite[ds]?|renew(s|al|ed)?|vows?|deaths?|dead|died|dies|funeral|born|birth|birthday|miscarr\w*|still ?born|ann?ull?ment|execut\w*|excuted|launch(ed)?|anniversary|service|university|bloodline)\b/i;
 export const HOLD_WORDS = {
+  event: 'an event, not a person (a wedding, a death, a divorce)',
   private: 'also on a private sheet, so kept private',
   name: 'the name holds a number, a bracket or two people',
-  notname: 'not a name (a word such as son, daughter or twins)',
+  notname: 'not a name (a word such as son, daughter or twins, or a single letter)',
   differ: 'the same name as someone already here or on the list, but a different birth date',
   maybe: 'the same birth date and part of the name as someone already here: the same person or a twin',
+  undated: 'part of the name of someone already here, with no full birth date to tell them apart',
   blank: 'no name',
 };
 
@@ -93,43 +98,54 @@ export function sameName(a, b) {
 
 /**
  * What Import would do, without doing it.
- * existing: everyone already in C7 (every shelf, Fun and Zodiac too) as { name, birth } (a plain name also works).
+ * existing: everyone already in C7 (every shelf, Fun and Zodiac too) as { name, birth, home } (a plain name also works);
+ * home is the Celebrity family case the person sits in, if any.
  * homes: folded name -> the family case that person sits in.
  * Returns { families: [{ name, home, add: [row] }], stats }.
  */
 export function planMyList(list, existing, homes = new Map()) {
   const here = new Map();   // folded name -> the full birth dates on file under that name
-  const byDate = new Map(); // full birth date -> the name words of everyone born that day
+  const byDate = new Map(); // full birth date -> the name words and family case of everyone born that day
+  const everyone = [];
+  const caseOf = new Map(homes); // folded name -> family case
   for (const e of existing) {
     const name = typeof e === 'string' ? e : e.name; const birth = fullDate(typeof e === 'string' ? '' : e.birth);
     const key = fold(name); if (!key) continue;
+    everyone.push({ words: tokens(name), birth, year: birth.slice(0, 4) || String((e && e.year) || '') });
     if (!here.has(key)) here.set(key, []);
     here.get(key).push(birth);
-    if (birth) { if (!byDate.has(birth)) byDate.set(birth, []); byDate.get(birth).push(tokens(name)); }
+    if (birth) { if (!byDate.has(birth)) byDate.set(birth, []); byDate.get(birth).push({ words: tokens(name), home: (e && e.home) || homes.get(key) || null }); }
+    if (e && e.home) caseOf.set(key, e.home);
   }
   const seen = new Map(); // folded name -> the birth of the first row with that name on this list
   const heldNames = new Map(); // a name the maker held back is held on every row of the list, not only the flagged one
   for (const fam of list.families) for (const row of fam.rows || []) if (row.hold && fold(row.name)) heldNames.set(fold(row.name), row.hold);
   const stats = { rows: 0, add: 0, already: 0, twice: 0, held: {}, families: 0, newCases: 0, joined: 0, singles: 0, noDate: 0, yearOnly: 0 };
   const hold = (why) => { stats.held[why] = (stats.held[why] || 0) + 1; };
+  const sits = (inCase, c) => { if (c) inCase.set(c, (inCase.get(c) || 0) + 1); };
   const families = [];
   for (const fam of list.families) {
     const add = []; const inCase = new Map();
     for (const row of fam.rows || []) {
       stats.rows += 1;
       const key = fold(row.name); const birth = fullDate(row.birth);
-      const why = row.hold || heldNames.get(key) || (!key ? 'blank' : (ODD_NAME.test(row.name) ? 'name' : (NOT_A_NAME.test(row.name) ? 'notname' : '')));
+      const why = row.hold || heldNames.get(key) || (!key ? 'blank' : (EVENT.test(row.name) ? 'event' : (NOT_A_NAME.test(row.name) || [...key].length === 1 ? 'notname' : (ODD_NAME.test(row.name) ? 'name' : ''))));
       if (why) { hold(why); continue; }
       if (here.has(key)) { // the same name is already in C7: the same person unless both birth dates are known and differ
         const dates = here.get(key).filter(Boolean);
         if (birth && dates.length && !dates.includes(birth)) { hold('differ'); continue; }
-        stats.already += 1; const c = homes.get(key); if (c) inCase.set(c, (inCase.get(c) || 0) + 1); continue;
+        stats.already += 1; sits(inCase, caseOf.get(key)); continue;
       }
       if (birth && byDate.has(birth)) { // someone in C7 shares the birth date: compare the names
         const mine = tokens(row.name); const born = byDate.get(birth);
-        if (born.some((t) => sameName(mine, t))) { stats.already += 1; continue; }
-        if (born.some((t) => t.some((w) => mine.includes(w)))) { hold('maybe'); continue; }
+        const same = born.find((t) => sameName(mine, t.words));
+        if (same) { stats.already += 1; sits(inCase, same.home); continue; } // a relative matched by date counts toward joining too
+        if (born.some((t) => t.words.some((w) => mine.includes(w)))) { hold('maybe'); continue; }
       }
+      // one of the two has no full birth date, and one name sits inside the other: nothing can settle it, so it is held
+      const own = tokens(row.name); const year = birth.slice(0, 4) || (/^\d{4}$/.test(String(row.birth || '')) ? String(row.birth) : '');
+      if (own.length && everyone.some((p) => p.words.length && !(birth && p.birth) && !(year && p.year && year !== p.year)
+        && (own.every((w) => p.words.includes(w)) || p.words.every((w) => own.includes(w))) && (!birth || Math.min(own.length, p.words.length) >= 2))) { hold('undated'); continue; }
       if (seen.has(key)) { // the same name earlier on this list
         const first = seen.get(key);
         if (birth && first && birth !== first) { hold('differ'); continue; }
@@ -165,7 +181,7 @@ export async function addMyList(store, plan, listKey = 'list') {
       if (!rows.length) continue;
       const single = !fam.home && rows.length === 1; // one person alone is a person, not a family (her word: no single people in Cases)
       let home = fam.home;
-      if (!home) { home = (await store.createCase({ name: single ? shownName(rows[0].name) : fam.name, kind: single ? 'person' : 'family', shelf: 'celebrity' })).id; cases.push(home); }
+      if (!home) { home = (await store.createCase({ name: single ? shownName(rows[0].name) : fam.name.replace(/^(Family of )(.+)$/, (_, a, b) => a + shownName(b)), kind: single ? 'person' : 'family', shelf: 'celebrity' })).id; cases.push(home); }
       for (const r of rows) {
         const p = await store.createPerson({ case_id: home, kind: 'person', display_name: shownName(r.name), ...birthOf(r), notes: r.note || null });
         have.add(fold(r.name)); people.push(p.id);
@@ -179,7 +195,9 @@ export async function addMyList(store, plan, listKey = 'list') {
 
 /** Everyone in C7 with their birth date, for the plan: every shelf, Fun and Zodiac too. */
 function everyoneHere() {
-  return db.exec(`SELECT p.display_name AS name, CASE WHEN p.birth_precision = 'day' THEN p.birth_date ELSE '' END AS birth
+  return db.exec(`SELECT p.display_name AS name, CASE WHEN p.birth_precision = 'day' THEN p.birth_date ELSE '' END AS birth,
+      CASE WHEN c.kind = 'family' AND c.shelf = 'celebrity' THEN c.id END AS home,
+      CASE WHEN p.birth_precision = 'year' THEN p.birth_year_min END AS year
     FROM person p LEFT JOIN case_file c ON c.id = p.case_id
     WHERE p.deleted_at IS NULL AND (c.id IS NULL OR c.deleted_at IS NULL)`);
 }
@@ -194,13 +212,16 @@ export async function openMyList(slot, ctx, entry, onDone) {
   let plan;
   const compute = async () => {
     const list = await loadMyList(entry);
-    const homes = new Map();
-    for (const p of await ctx.store.listAllPeople()) if (p.case_kind === 'family' && p.case_shelf === 'celebrity') homes.set(fold(p.display_name), p.case_id);
-    return planMyList(list, everyoneHere(), homes);
+    return planMyList(list, everyoneHere());
   };
+  // signed in: what her other device added must come down first, or the same person could be added twice. No finished sync, no import.
+  const account = sync.hasAccount();
+  const NOSYNC = 'C7 could not finish syncing first, so nothing was imported. Someone added on your other device could be added twice. Check the internet and the sync dot, then open this again.';
   try {
-    // when she is signed in, what her other device added comes down first, so the same person is not added twice
-    if (sync.currentUser() && navigator.onLine !== false) { try { await Promise.race([sync.syncNow(), new Promise((res) => setTimeout(res, 20000))]); } catch (_) { /* the plan still reads what is here */ } }
+    if (account) {
+      body.innerHTML = '<div class="wp-note">Syncing first, so nobody is added twice.</div>';
+      if (!(await sync.syncFully())) { body.innerHTML = `<div class="inline-note">${NOSYNC}</div>`; return; }
+    }
     plan = await compute();
   } catch (e) { body.innerHTML = `<div class="inline-note">${esc(e.message || 'This list could not be read.')}</div>`; return; }
   const s = plan.stats;
@@ -211,6 +232,7 @@ export async function openMyList(slot, ctx, entry, onDone) {
     <div class="wp-fam-counts"><span><b>${s.add}</b> people to add</span><span><b>${s.newCases}</b> new family cases</span><span><b>${s.joined}</b> families already in C7, joined</span><span><b>${s.singles}</b> single people</span><span><b>${s.already}</b> already in C7</span><span><b>${s.twice}</b> twice on the list</span><span><b>${heldN}</b> held back</span></div>
     ${s.noDate || s.yearOnly ? `<div class="wp-note">Of those to add: ${[s.yearOnly ? `${s.yearOnly} with a year only` : '', s.noDate ? `${s.noDate} with no birth date` : ''].filter(Boolean).join(', ')}. They are added as they are, with no numbers worked out.</div>` : ''}
     ${held.length ? `<div class="wp-note">Held back, not added: ${held.map(esc).join('; ')}.</div>` : ''}
+    ${account ? '' : '<div class="wp-note">You are not signed in to sync, so this compares with the people on this computer only.</div>'}
     <div class="row wrap ml-actions" style="gap:8px"><button class="btn btn-primary btn-sm" id="ml-go"${s.add ? '' : ' disabled'}>Import ${s.add} people</button><button class="btn btn-ghost btn-sm" id="ml-cancel">Cancel</button></div>
     <div class="wp-fam-progress"></div>`;
   body.querySelector('#ml-cancel').addEventListener('click', close);
@@ -218,20 +240,25 @@ export async function openMyList(slot, ctx, entry, onDone) {
     if (wikiJob.running) return;
     wikiJob.running = true; e.target.disabled = true; body.querySelector('#ml-cancel').disabled = true;
     const prog = body.querySelector('.wp-fam-progress');
-    prog.innerHTML = '<div class="pt-now mono">Saving a copy of your data first.</div>';
-    let res;
+    prog.innerHTML = '<div class="pt-now mono">Checking, then saving a copy of your data first.</div>';
+    let res; let again = false;
     try {
+      if (account && !(await sync.syncFully())) { prog.innerHTML = `<div class="inline-note">${NOSYNC}</div>`; e.target.disabled = false; body.querySelector('#ml-cancel').disabled = false; return; }
+      const now = await compute();
+      if (JSON.stringify(now.stats) !== JSON.stringify(plan.stats)) { // the sync brought something new: she sees the new counts before anything is added
+        again = true; return;
+      }
       const kept = await db.backupNow('before-import');
       if (!kept) { prog.innerHTML = '<div class="inline-note">The safety copy could not be saved, so nothing was imported.</div>'; e.target.disabled = false; body.querySelector('#ml-cancel').disabled = false; return; }
       prog.querySelector('.pt-now').textContent = 'Adding.';
       ctx.store.setBulkImport(true);
-      res = await addMyList(ctx.store, await compute(), entry.key || 'list'); // planned again at this moment
+      res = await addMyList(ctx.store, now, entry.key || 'list'); // planned again at this moment
     } catch (err) {
       prog.innerHTML = '<div class="inline-note">The import stopped, and nothing was added: your data is as it was.</div>';
       body.querySelector('.ml-actions').innerHTML = '<button class="btn btn-ghost btn-sm" id="ml-close">Close</button>';
       body.querySelector('#ml-close').addEventListener('click', close);
       return;
-    } finally { wikiJob.running = false; ctx.store.setBulkImport(false); }
+    } finally { wikiJob.running = false; ctx.store.setBulkImport(false); if (again) { close(); openMyList(slot, ctx, entry, onDone); } }
     prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--green)">Added ${res.added} people in ${res.cases} new cases.</div>`;
     body.querySelector('.ml-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="ml-done">Done</button>';
     body.querySelector('#ml-done').addEventListener('click', () => onDone());

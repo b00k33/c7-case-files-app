@@ -242,7 +242,7 @@ now. New build entries go in `HISTORY.md`; only a rule that still binds is added
 
 **Where a section above is older than a rule below, the newer rule wins.** Lines above known to be out of date: the
 phone tab order and home page (People is first since v213); "Contradictions" and "Dashboard (old)" were removed
-(v186); Import left the person tabs (v226); the test suite is 80/80, not 44/44; a person opens on the Tree tab
+(v186); Import left the person tabs (v226); the test suite is 81/81, not 44/44; a person opens on the Tree tab
 (Tree · Profile · Evidence · More), not Profile (v233).
 **Open, her word needed:** "anything visible gets a mock first" (code6 section) against "always push live" and the
 lively pages built without mocks (v205–v211). Until she says, show a mock for a new visible design.
@@ -415,7 +415,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 
 - Finish check for every version (her pick 2027-01-02, "Works with no internet"): after one online load, every file a page asks for must be kept (walk the pages, compare `performance` resource names with `caches.match`); a new outside host needs a line in the `sw.js` keep list or a plain "needs the internet" note. (v266)
 - A new data source is one record in `packs/sources.json`; the Sources page reads it. (v266)
-- Her own lists come in through the import door only (`js/my-list.js`, v271): a private file in `data/import/`, counts first, her one tap, a safety copy before anything is written, her numbers kept as typed in notes, odd names held back and never guessed apart. The door never guesses: certainly new is added, certainly here is skipped, anything uncertain is held back and said so; the whole import is all or nothing (`db.allOrNothing`) and keeps the ids it added in `meta` (v274). Nothing from a list goes in code, tests or commits.
+- Her own lists come in through the import door only (`js/my-list.js`, v271): a private file in `data/import/`, counts first, her one tap, a safety copy before anything is written, her numbers kept as typed in notes, odd names held back and never guessed apart. The door never guesses: certainly new is added, certainly here is skipped, anything uncertain is held back and said so; the whole import is all or nothing (`db.allOrNothing`) and keeps the ids it added in `meta` (v274). Event rows are held, and a signed in import needs a finished sync first (v276). Read every row of an add list before calling it ready. Nothing from a list goes in code, tests or commits.
 - A big research set stays on her laptop (her rule 2027-01-02: never in git or the published pack): it lives in `data/study-sets/` and joins Patterns only while its country is ticked (her pick, "Separate Australia set"). Only rows from Research's `handover/` files are loaded, never its working files. (v270)
 
 - Install must fetch the shell with `new Request(u, { cache: 'reload' })` (GitHub Pages `max-age=600`); never plain `addAll(SHELL)`. (v229)
@@ -465,7 +465,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Setting `c7-current-case` in localStorage does not switch case; use `ctx.setCaseId`. (v225)
 - The hidden pane freezes animations/lazy images at frame one, never fires `ResizeObserver`, reports a touch pointer, can't fake hover; folder mode and real sync can't be tested. Report these as not seen. (v189, v205–v225)
 - In the hidden pane `img.decode()` never settles and a smooth scroll never moves: for a test, patch `Element.prototype.scrollIntoView` to `behavior: 'auto'` in that tab only, and add a style turning animation off to see the settled page. (v232)
-- `tests/browser-tests.html` (80/80 at `v275`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
+- `tests/browser-tests.html` (81/81 at `v276`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
 - Phone checks in the test window: the mobile size also emulates a touch phone, so C7's 44px phone button floor (`max-width: 640px`) applies; compare `document.documentElement.scrollWidth` with `innerWidth` (a wide child widens the whole page and `innerWidth` grows with it). (v233)
 - Interconnected or data-merge changes get an adversarial multi-lens review before push (ask what happens when merged things reference each other). (v86, v112)
 - A failed agent's "not confirmed" is not a refutation; re-check. Re-run coverage searches wider (e.g. `createPerson(` including `store.js`) and grep for reachability after removals. (v87, v89, v186)

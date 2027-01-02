@@ -3823,3 +3823,21 @@ only (the library's rule). Replaces the 43,027 of the first test file. Ticking i
 United States, not loaded, no file yet: timed with stand in rows (the Australian rows repeated) kept in the test
 browser only, one run each at 1440. Ticking the country: 95,000 rows 8.4 MB 1.6 s; 190,000 rows 16.9 MB 4.5 s;
 380,000 rows 33.7 MB 6.7 s and about 540 MB of memory. Opening Patterns with the set unticked was not slowed by its size.
+
+## v276 (2027-01-02): the import door holds events, joins families better and never runs on an unfinished sync
+
+22's recheck of v274: 76 of the 219 rows it would add were events (weddings, deaths, divorces), not people.
+- The sheet greys only 41 of its event rows, so its own mark is not enough. All 419 rows were read one by one; 141
+  are events and carry `hold: "event"` in the private list file (the 41 grey ones are all among them). The app's own
+  word check (`EVENT`) is the second guard. A single letter is not a name either.
+- A relative matched by birth date under another spelling now counts toward joining the family case.
+- Someone with no full birth date, whose name sits inside the name of someone already here, is held (`undated`).
+- Signed in: one whole sync must finish (`sync.syncFully`) before the counts and again at the tap, or nothing is
+  imported and the door says so. If the sync changes the counts, the new ones are shown and she taps again. A pull no
+  longer redraws the page under an open door. Signed out: the door says it compares with this computer only.
+- A new family case gets capitals when its name was typed in small letters.
+Seen on a copy: 125 to add (28 new family cases, 5 joined, 14 single people), 92 already here, 3 twice on the list, 199
+held back; the add list read row by row, all people. With a stand in cloud: a failing and a hanging sync are
+both refused with nothing added; a person arriving in the sync dropped the count from 125 to 124 before the import.
+Tests 81 of 81. Real sync and the folder on her laptop not seen. Lesson: counts that add up say nothing about what the
+rows are. Read the rows before calling an import ready.
