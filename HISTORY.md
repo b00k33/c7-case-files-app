@@ -3592,3 +3592,12 @@ too"; then "work on it now i want it done now".
 - Not counted as statistics and left alone: the People, Cases, Review and Inbox list counts.
 Tests 77 of 77. Seen on a copy at 1220 and 360: Patterns and Wealth, no page overflow. Not seen: her own window,
 the other three grounds, hover.
+
+## v263 (2027-01-02): Patterns charts two by two, tags inside their column
+
+22's check of v262 found: a MOST or LEAST tag touching the next column at 1220 and passing the card edge at 360, and
+Star sign alone with empty space beside it. Now the four charts sit two by two from 1101px up (Life path, Chinese
+animal; Energy, Star sign), so every row fits its column and no place is left empty; at phone width the tag is smaller
+and stays inside the card. The group line says people with no sex recorded are "left out of the shares" (and on hover),
+and shows the people count when a filter is on. Measured at 1220, 1440 and 360: no row child past its chart, no tag
+past the card, no page overflow. Tests 77 of 77.

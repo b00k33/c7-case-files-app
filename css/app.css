@@ -3432,3 +3432,8 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 @media (max-width: 1900px) { .we-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 800px) { .we-grid4, .we-grid2 { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .os-pick { height: 40px; } .we-page .or-n { display: none; } .we-page .or-tail { width: 48px; } .we-page .or-track { min-width: 28px; } .we-page .or-row { gap: 6px; } .we-wide .or-val { width: 92px; } }
+
+/* v263: Patterns charts sit two by two on a wide screen, so no tag touches the next column and the fourth chart leaves no gap */
+@media (min-width: 1101px) { .os-panel .or-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; } }
+.or-tail { min-width: 0; }
+@media (max-width: 640px) { .os-panel .or-tail, .we-page .or-tail { width: 44px; } .os-panel .or-tag, .we-page .or-tag { padding: 1px 4px; font-size: 9.5px; letter-spacing: 0; } .os-panel .or-row, .we-page .or-row { gap: 6px; } }

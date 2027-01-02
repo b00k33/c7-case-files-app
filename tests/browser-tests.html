@@ -590,8 +590,8 @@ test('women and men: shares leave out people with no sex recorded, who are count
   const by = sexBy(g, (r) => r.v);
   eq([by.get(1), by.get(2), by.has(null)], [{ f: 1, m: 2 }, { f: 1, m: 0 }, false]);
   const line = sexLine(g);
-  eq([line.includes('<b>6</b> people'), line.includes('♀ 40% ♂ 60%'), line.includes('1 with no sex recorded')], [true, true, true]);
-  eq([sexLine([{ sex: '' }], false), sexBits(null)[0], sexBits({ f: 1, m: 3 })[1].includes('♀ 25% ♂ 75%')], ['<span>1 with no sex recorded</span>', '', true]);
+  eq([line.includes('<b>6</b> people'), line.includes('♀ 40% ♂ 60%'), line.includes('1 with no sex recorded, left out of the shares')], [true, true, true]);
+  eq([sexLine([{ sex: '' }], false).replace(/ title="[^"]*"/, ''), sexBits(null)[0], sexBits({ f: 1, m: 3 })[1].includes('♀ 25% ♂ 75%')], ['<span>1 with no sex recorded</span>', '', true]);
 });
 
 test('western sign: the day a sign starts belongs to it; element and modality follow the sign; no full date, no sign', () => {

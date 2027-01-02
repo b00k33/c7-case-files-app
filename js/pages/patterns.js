@@ -351,7 +351,7 @@ async function occupationStatsPanel(ctx) {
       + (nat ? `<button type="button" class="sh-chip os-pick" data-unnat="1" title="Take ${esc(nat)} off">${esc(nat)} ${x}</button>` : '')
       + (sel.length || nat ? '<button type="button" class="btn btn-ghost btn-sm os-clear">Clear</button>' : '');
     // her words 2027-01-02: "show male - female ration for all statistics regardless of astrology": the split of everyone counted here
-    panel.querySelector('.os-total').innerHTML = `Whole group ${sexLine(poolOf(), false)}`;
+    panel.querySelector('.os-total').innerHTML = `Whole group ${sexLine(poolOf(), !!(sel.length || nat))}`;
     drawList();
   };
   const paint = () => {

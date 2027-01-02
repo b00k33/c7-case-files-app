@@ -83,5 +83,6 @@ export function sexLine(items, withCount = true) {
   const f = items.filter((r) => r.sex === 'f').length; const m = items.filter((r) => r.sex === 'm').length;
   const none = items.length - f - m;
   const share = f + m ? `♀ ${Math.round((100 * f) / (f + m))}% ♂ ${100 - Math.round((100 * f) / (f + m))}%` : '';
-  return [withCount ? `<b>${items.length}</b> ${items.length === 1 ? 'person' : 'people'}` : '', share ? `<span title="${f} women, ${m} men">${share}</span>` : '', none ? `<span>${none} with no sex recorded</span>` : ''].filter(Boolean).join(' ');
+  const left = 'People with no sex recorded are left out of these two shares';
+  return [withCount ? `<b>${items.length}</b> ${items.length === 1 ? 'person' : 'people'}` : '', share ? `<span title="${f} women, ${m} men. ${left}">${share}</span>` : '', none ? `<span title="${left}">${none} with no sex recorded${share ? ', left out of the shares' : ''}</span>` : ''].filter(Boolean).join(' ');
 }
