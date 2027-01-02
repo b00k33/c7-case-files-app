@@ -3563,3 +3563,14 @@ She asked "show me the seven look choices" and picked, one picture question each
 ## v261 (2027-01-01): duplicate buttons stay inside a Faces tile
 Found during the v260 check: on a 150px Faces tile the "Possible duplicate" and "Not the same person" buttons were wider than the tile and, pushed to the right end of their row, ran off its left edge. CSS only: the row starts at the left, the buttons take at most the tile's width and wrap their words. Wording and colours unchanged.
 - Tests 75/75. Seen on a copy at 1220 and 360 with the Possible duplicates chip on: 120 tiles, no button outside its tile.
+
+## Western astrology on Patterns (2027-01-02): built behind a switch, NOT live, no version
+
+Her words through 33 and 22: "include western astrology analysis too". Three measures are counted beside the usual
+three (`WESTERN` in `js/occ-stats.js`; `sign`, `element`, `modality` on a Sheet row): Western sign, Element, Modality,
+with the same rows, split, Most and Least, open list and pickers. Patterns shows them only when `localStorage`
+`c7-western` is `sign`, `element` or `all`; without it her page is unchanged. Sign start days are those of
+`js/western.js`, as on the Sheet; a start day belongs to the sign it starts; no full birth date, no sign. Bars are
+violet, already in the look. Her pick (signs only, with elements, or all three) is asked Wed 6 Jan through 33; the
+pictures and the question are in the parent folder, `mocks/c7-western/`. Tests 76 of 76; seen on the study library
+alone at 1220 and 360 in a test window. To go live after her pick: make her choice the default, bump the version, push.
