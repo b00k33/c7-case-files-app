@@ -20,8 +20,8 @@ export function ownSources(people) {
   const wiki = people.filter((p) => p.wikidata_id).length;
   const mine = people.length - wiki;
   return [
-    { id: 'me', name: 'Added by me', supplies: 'Everything I typed or imported', used: 'People and Cases', url: '', licence: 'Mine, kept on my devices', retrieved: '', people: mine },
-    { id: 'me-wikidata', name: 'Wikidata: people I added', supplies: 'Names, birth dates, occupations, family, pictures', used: 'People and Cases', url: 'https://www.wikidata.org/', licence: 'CC0 (public domain)', retrieved: '', people: wiki },
+    { id: 'me', name: 'Added by me', supplies: 'Everything I typed or imported', used: 'People, Cases, Fun and Zodiac', url: '', licence: 'Mine, kept on my devices', retrieved: '', people: mine },
+    { id: 'me-wikidata', name: 'Wikidata: people I added', supplies: 'Names, birth dates, occupations, family, pictures', used: 'People, Cases, Fun and Zodiac', url: 'https://www.wikidata.org/', licence: 'CC0 (public domain)', retrieved: '', people: wiki },
   ];
 }
 
@@ -29,7 +29,7 @@ export async function render(root, ctx) {
   let packed = [];
   try { packed = await loadSources(); } catch (_) { packed = []; }
   let people = [];
-  try { people = await ctx.store.listAllPeople(); } catch (_) { people = []; }
+  try { people = await ctx.store.listPeopleKeys(); } catch (_) { people = []; } // everyone, Fun and Zodiac people too (v269)
   const rows = [...ownSources(people), ...packed];
   root.innerHTML = '<div class="stack so-page"></div>';
   const page = root.querySelector('.so-page');
@@ -38,7 +38,7 @@ export async function render(root, ctx) {
   panel.className = 'panel';
   panel.innerHTML = `<div class="panel-title">Where the data comes from · ${rows.length} sources</div>
     <div class="we-scroll"><table class="we-table so-table"><thead><tr><th class="l">Source</th><th class="l">What it gives</th><th class="l">Used for</th><th>People</th><th class="l">Last retrieved</th><th class="l">Licence</th></tr></thead>
-    <tbody>${rows.map((s) => `<tr><td class="l"><b>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}</b></td><td class="l">${esc(s.supplies)}</td><td class="l">${esc(s.used)}</td><td>${num(s.people)}${s.unit ? ` ${esc(s.unit)}` : ''}</td><td class="l">${esc(day(s.retrieved))}</td><td class="l">${esc(s.licence)}</td></tr>`).join('')}</tbody></table></div>
+    <tbody>${rows.map((s) => `<tr><td class="l"><b>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}</b></td><td class="l" data-l="Gives">${esc(s.supplies)}</td><td class="l" data-l="Used for">${esc(s.used)}</td><td data-l="${s.unit ? 'Count' : 'People'}">${num(s.people)}${s.unit ? ` ${esc(s.unit)}` : ''}</td><td class="l" data-l="Last retrieved">${esc(day(s.retrieved))}</td><td class="l" data-l="Licence">${esc(s.licence)}</td></tr>`).join('')}</tbody></table></div>
     <div class="so-note">One person can come from more than one source, so the numbers do not add up to one total.</div>`;
   page.appendChild(panel);
 }

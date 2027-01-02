@@ -66,6 +66,7 @@ function wireFindPhotos(btn, slot, ctx, people, onChanged) {
   const { store } = ctx;
   btn.addEventListener('click', async () => {
     if (slot.children.length) { slot.innerHTML = ''; return; }
+    if (navigator.onLine === false) { slot.innerHTML = '<div class="inline-note" style="border-left-color:var(--brass)">Finding photos needs the internet. Nothing was changed. Try again when you are back online.</div>'; return; }
     const missing = people.filter((p) => !p.photo_path && !p.photo_url);
     slot.innerHTML = `
       <div id="fp-progress" class="inline-note" style="border-left-color:var(--brass)">Starting…</div>
@@ -74,7 +75,7 @@ function wireFindPhotos(btn, slot, ctx, people, onChanged) {
     const prog = slot.querySelector('#fp-progress');
     let cancelled = false;
     slot.querySelector('#fp-cancel').addEventListener('click', () => { cancelled = true; slot.innerHTML = ''; });
-    let found = 0, checked = 0;
+    let found = 0, checked = 0, offline = false;
     const failed = [];
     for (const p of missing) {
       if (cancelled) return;
@@ -92,9 +93,10 @@ function wireFindPhotos(btn, slot, ctx, people, onChanged) {
         await savePhotoFromUrl(store, p.id, photoUrl);
         if (!p.wikidata_id) await store.updatePerson(p.id, { wikidata_id: qid });
         found++;
-      } catch (e) { failed.push(p.display_name); }
+      } catch (e) { if (navigator.onLine === false) { offline = true; break; } failed.push(p.display_name); }
     }
     if (cancelled) return;
+    if (offline) { prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--brass)">The internet dropped out: ${found} found so far. The rest were not checked. Try again when you are back online.</div>`; slot.querySelector('#fp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="fp-done">Done</button>'; slot.querySelector('#fp-done').addEventListener('click', onChanged); return; }
     prog.innerHTML = `<div class="inline-note" style="border-left-color:var(--brass)">Done: ${found} of ${missing.length} found${failed.length ? `. No luck for: ${failed.slice(0, 6).map(esc).join(', ')}${failed.length > 6 ? `, +${failed.length - 6} more` : ''}` : ''}.</div>`;
     slot.querySelector('#fp-actions').innerHTML = '<button class="btn btn-primary btn-sm" id="fp-done">Done</button>';
     slot.querySelector('#fp-done').addEventListener('click', onChanged);

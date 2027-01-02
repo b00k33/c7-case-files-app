@@ -171,13 +171,13 @@ function chartPanel(person, status) {
       ${big(dayBorn, 'day born')}
       ${big(chinese.boundary ? '—' : animalLabel(chinese.animal), chinese.boundary ? 'animal · unresolved' : chinese.element.toLowerCase(), chinese.boundary ? null : zodiacColor(chinese.animal))}
       ${big(sun.sign, sun.cusp ? 'sun · cusp' : 'sun', signColor(sun.sign))}
-      ${big(`${bn.day}/${bn.value}${bn.master ? '★' : ''}`, 'lucky number')}
+      ${big(`${bn.day}/${bn.day === 20 ? 11 : bn.value}${bn.master || bn.day === 20 ? '★' : ''}`, 'lucky number')}
     </div>
     <details style="margin-top:4px">
       <summary style="cursor:pointer;font-size:11px;color:var(--text-3);list-style:none">show working ▸</summary>
       <div class="stack mono" style="font-size:12px;color:var(--text-2);margin-top:8px;gap:4px">
         <div>Life path ${lp.parts.total}/${lp.value}${lp.master ? ' (master)' : ''} — ${lp.parts.day}→${lp.parts.dayReduced} · ${lp.parts.month}→${lp.parts.monthReduced} · ${lp.parts.year}→${lp.parts.yearReduced} · = ${lp.parts.total} → ${lp.value}</div>
-        <div>Lucky number (birthday number) ${bn.day}/${bn.value}${bn.master ? ' (master)' : ''} — from day ${dayBorn}</div>
+        <div>Lucky number (birthday number) ${bn.day}/${bn.day === 20 ? 11 : bn.value}${bn.master || bn.day === 20 ? ' (master)' : ''} — from day ${dayBorn}</div>
         <div>${chinese.boundary ? 'Animal year: unresolved (near lunar new year, no CNY date on file for this year)' : `${animalHtml(chinese.animal)} · ${chinese.element}`}</div>
         <div>${signHtml(sun.sign)}${sun.cusp ? ' (cusp)' : ''}</div>
       </div>

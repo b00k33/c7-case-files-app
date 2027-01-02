@@ -352,7 +352,7 @@ async function occupationStatsPanel(ctx) {
   // her pick 2027-01-02 ("One line per country"): one line per ticked country or continent, percent up the side, the
   // values of one measure along the bottom, a switch for the measure, the people count beside each name.
   // Three lines use the look's three colours. A fourth waits for her colour pick: no colour is invented here.
-  const LINE_COLOURS = ['var(--oc-lp)', 'var(--oc-energy)', 'var(--violet)'];
+  const LINE_COLOURS = ['var(--oc-lp)', 'var(--oc-energy)', 'var(--violet)', 'var(--red)', 'var(--line-lime)', 'var(--line-white)']; // her pick 2027-01-02: coral, lime, white for lines 4 to 6; lime and white are for lines only
   let lineKey = 'lp';
   const lines = () => {
     if (!nats.length) return '';
@@ -374,7 +374,7 @@ async function occupationStatsPanel(ctx) {
     return `<div class="oc-title">Countries as lines</div>
       <div class="ol-bar"><span class="zd-shelf" role="group" aria-label="What the lines show">${shown.map(([k, l]) => `<button type="button" class="zb${k === key ? ' on' : ''}" data-line="${k}" aria-pressed="${k === key}">${esc(l)}</button>`).join('')}</span>
         <span class="ol-legend">${picks.map((p) => `<span><i style="background:${p.colour}"></i>${esc(p.name)} <b>${p.n}</b></span>`).join('')}</span></div>
-      ${nats.length > LINE_COLOURS.length ? `<div class="ol-note">Lines show your first ${LINE_COLOURS.length} picks. More lines need more colours, which wait for your pick.</div>` : ''}
+      ${nats.length > LINE_COLOURS.length ? `<div class="ol-note">Lines show your first ${LINE_COLOURS.length} picks.</div>` : ''}
       <div class="ol-plot"><span class="ol-top">${pct(top)}</span><span class="ol-zero">0%</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Share of each value, one line per country">${svg}</svg></div>
       <div class="ol-x">${values.map((v) => `<b>${esc(v)}</b>`).join('')}</div>`;
   };

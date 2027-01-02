@@ -82,6 +82,7 @@
   --sh-lp: var(--sh-total); --sh-ink-num: var(--sh-ink); --sh-ink-total: var(--sh-ink); --sh-ink-lp: var(--sh-ink); --sh-ink-e: var(--sh-ink);
   /* Patterns bars: life path is gold on every ground (her word 2026-12-31: no pink but the zodiac) */
   --oc-lp: var(--gold); --oc-energy: #62c6f2;
+  --line-lime: #b8e06a; --line-white: #f4f6ff; /* Patterns country lines 5 and 6 only (her pick 2027-01-02): nowhere else without her yes */
   --font-nav: var(--font-body); /* tab names */
   --bar-stars: none;
   --sh-ink-on-dark: #fff; /* text on the strong sign colours */
@@ -132,6 +133,7 @@
   --ink-0: #f4f5f7;      /* the ground — cool white */
   --ink-rail: #ffffff;   /* nav bar, top bar, tab bar — white, floating on --rail-shadow */
   --oc-lp: #d9a441;      /* Patterns life path bars: day's own gold is too dark under the chips' dark ink */
+  --line-lime: #5f8f1d; --line-white: var(--text); /* the same two lines, readable on the white ground */
   --ink-1: #fafbfc;      /* panels */
   --ink-2: #ffffff;      /* cards, rows, inputs */
   --ink-3: #e9ecf0;      /* chips, hover, pressed */

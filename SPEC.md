@@ -4697,3 +4697,11 @@ People › From Wikipedia has a second panel, "Relatives and family cases". It r
 **Wealth** (`#/wealth`, tab after Patterns). Data is `packs/wiki-wealth.json`: every person on Wikidata with a net worth (P2218) in US dollars of 500 million or more, ranked by the newest figure, each figure kept with its year (P585), plus the companies they founded (P112) with founding date and industry. It is a snapshot, not a live list: figures are as old as their year says. The page reads the pack only and writes nothing. Top 100 | Top 1000 (the pack has 907). Charts are ranked rows, MOST on top and LEAST at the bottom, as on Patterns. Numbers come only from a full birth date; age at founding is founding year minus birth year, kept only from 10 to 95.
 
 **Study library** (`packs/study-people.json`, `js/study.js`). Since v256 it holds the most linked people for each of the 100 most common occupations (up to 1,000 each) plus medicine; field groups are Medicine, Law and Economics. Rows of `[wikidata id, birth date, jobs, f or m, name, country]` (names, sex and country since v258, when she asked to open the list behind a bar and to see women, men and nationality). It exists only for counting on Patterns: it is never added to People, never saved to her data, and joins only when the Celebrities shelf is open. A library person whose Wikidata id she already has is skipped. Patterns says how many of the counted people came from the library. Field groups in the picker (Medicine) gather every job that matches the field.
+
+## 125. Countries as lines, and their colours (v268, v269, 2027-01-02)
+
+Patterns draws one line per ticked country or continent, six at most, in this order: gold, mint, violet, then her
+pick "Coral, lime, white": coral is the LEAST tag's own colour (`--red`), lime is `--line-lime`, white is
+`--line-white`. Lime and white are approved for these lines only and are used nowhere else without her yes. A
+seventh tick draws no line; a short note says the lines show the first six picks.
+A country label is looked up whole before it is cut at a comma or "and"; an alias ("England") is read first.

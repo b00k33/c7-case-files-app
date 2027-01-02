@@ -16,7 +16,7 @@
 // time — it looked like the update mechanism worked because it happens
 // to also fire whenever a deploy happens to touch the SHELL array below
 // (a new page file), which masked how dead it otherwise was.
-// build: c7-v268
+// build: c7-v269
 importScripts('js/version.js'); // the single version number; bump it there
 const CACHE_VERSION = self.C7_VERSION;
 
@@ -129,7 +129,26 @@ self.addEventListener('activate', (e) => {
       Promise.all(keys.filter((k) => k.startsWith('c7-') && k !== CACHE_VERSION && k !== 'c7-share' && k !== 'c7-outside').map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
+  warmFonts().catch(() => {}); // never inside waitUntil: activation must not wait on the network
 });
+
+// The app's own lettering, every alphabet of it, is fetched once so a name in another script still reads
+// the same with no signal (v269). Quiet: a failure only means the next online load tries again.
+async function warmFonts() {
+  const shell = (await caches.match('./index.html')) || (await caches.match('./'));
+  if (!shell) return;
+  const m = /href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/.exec(await shell.text());
+  if (!m) return;
+  const css = await (await fetch(m[1].replace(/&amp;/g, '&'))).text();
+  const cache = await caches.open('c7-outside');
+  const urls = new Set();
+  for (const block of css.split('@font-face')) {
+    if (!/font-family:\s*'Open Sans'/.test(block)) continue;
+    const u = /url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/.exec(block);
+    if (u) urls.add(u[1]);
+  }
+  await Promise.all([...urls].map(async (u) => { if (await cache.match(u)) return; const r = await fetch(u); if (r.ok) await cache.put(u, r); }));
+}
 
 self.addEventListener('message', (e) => {
   if (e.data === 'c7-skip-waiting') self.skipWaiting();

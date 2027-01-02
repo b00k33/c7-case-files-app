@@ -3680,3 +3680,37 @@ animal, Energy or Star sign, and the people count beside each name. Gold, mint a
 No regions inside continents (her pick). A fourth tick draws no fourth line: a short note says more colours wait for
 her pick (she chose "Add new colours" and sees them first). Tap or hover a point for its count and share.
 Tests 79 of 79. Seen on a copy at 1440 and 360: nothing past the card, bottom labels do not overlap (upright at 360).
+
+## v269 (2027-01-02): faults from the independent checks of v266 and v267
+
+Found by 22's checks, fixed here.
+- `js/continents.js`: `countryLabel` cut every label at "and" or a comma before looking it up, so "Trinidad and Tobago",
+  "Bosnia and Herzegovina" and "United Kingdom of Great Britain and Ireland" (1,408 people) lost their continent. A whole
+  label is now looked up first, then its first part up to a comma, semicolon or slash, and only then the part before
+  "and". Letter case no longer matters ("South african"), and more typed forms are read (`MORE`: Palestinian, Yemeni and
+  others). A form counts only when its country is a label in `TABLE`. On a copy of her data plus the library, 1 label of
+  430 is in no group (British Empire, 3 people), as intended.
+- `js/main.js`: the Wikidata sex pack is read before the first page is drawn. It was fire and forget, so a first load
+  could show shares from typed sex only.
+- `js/pages/subject.js`: the Chart panel's lucky number reads 20/11 for the 20th, as everywhere else (her pick, v267).
+- `packs/sources.json`: relatives 34,775 people (the 38,846 family links are named in words, not added to the people);
+  countries 28,548.
+- `js/pages/sources.js`: her own counts use `store.listPeopleKeys()`, so Fun and Zodiac people are counted.
+- Sources on the phone: each source is a stacked block (label before each value), no sideways swipe, links 44 high,
+  the list scrolls with the page.
+- Find photos with no internet says it needs the internet and changes nothing; a drop part way says how many were
+  found and that the rest were not checked.
+- `sw.js`: `warmFonts()` on activate fetches every alphabet of Open Sans into `c7-outside` once, so a name in another
+  script reads the same offline.
+Checks: tests 79 of 79; Sources at 360 (no overflow, 12 blocks); a person born on the 20th shows 20/11; continents
+counted on a copy. Not seen: Find photos with the network truly off, the first load race itself (fixed by reading the
+code), her own window.
+Lesson: a splitter for "several values in one field" must try the whole value first. Test with real labels that hold
+the separator.
+Also in v269, her pick the same evening ("B. Coral, lime, white"): country lines 4, 5 and 6 are coral (the LEAST tag's
+own `--red`), lime `--line-lime` and white `--line-white`; six lines at most, a seventh tick shows "Lines show your
+first 6 picks." Lime and white are approved for these lines only.
+From my own review before the push (two reviewers, each finding checked again): an alias that is also a label
+("England", "China") is read as its alias first; `warmFonts()` is not inside `waitUntil`, so switching to a new version
+never waits on the network; the sex pack read at start gives up after 1.5 s. A comment at the end of a one line function
+once hid its closing bracket: keep such comments on their own line.

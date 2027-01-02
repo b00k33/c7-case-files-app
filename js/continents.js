@@ -36,8 +36,28 @@ const DEMONYM = {
 };
 /** The country a typed nationality means: "American" -> "United States". Of several ("American, British") the first counts, as in the library. */
 export function countryLabel(label) {
-  const first = String(label || '').split(/\s*(?:,|;|\/|&| and )\s*/)[0].trim();
-  return DEMONYM[first] || DEMONYM[first.replace(/^./, (c) => c.toUpperCase())] || first;
+  const whole = String(label || '').trim();
+  const a = known(whole); // a whole name first: "Trinidad and Tobago" is one country, never cut at "and" (v269)
+  if (a) return a;
+  const part = whole.split(/\s*[,;/]\s*/)[0].trim();
+  const b = known(part);
+  if (b) return b;
+  return known(part.split(/\s*(?:&| and )\s*/)[0]) || part;
 }
+// More typed forms (v269). A form is used only when its country is a label we know; letter case never matters.
+const MORE = {
+  Palestinian: 'Palestine', Yemeni: 'Yemen', Omani: 'Oman', Bahraini: 'Bahrain', Israeli: 'Israel', Egyptian: 'Egypt', Turkish: 'Turkey', Vietnamese: 'Vietnam', Filipino: 'Philippines', Filipina: 'Philippines',
+  Korean: 'South Korea', 'South Korean': 'South Korea', 'North Korean': 'North Korea', Scottish: 'United Kingdom', English: 'United Kingdom', Welsh: 'United Kingdom', 'Northern Irish': 'United Kingdom', Briton: 'United Kingdom',
+  Icelandic: 'Iceland', Finnish: 'Finland', Macedonian: 'North Macedonia', Montenegrin: 'Montenegro', Moldovan: 'Moldova', Kosovan: 'Kosovo', Bhutanese: 'Bhutan', Maldivian: 'Maldives', Bruneian: 'Brunei',
+  Tajik: 'Tajikistan', Turkmen: 'Turkmenistan', Kyrgyz: 'Kyrgyzstan', Rwandan: 'Rwanda', Burundian: 'Burundi', Malawian: 'Malawi', Namibian: 'Namibia', Botswanan: 'Botswana', Malian: 'Mali', Chadian: 'Chad',
+  Gabonese: 'Gabon', Togolese: 'Togo', Beninese: 'Benin', Liberian: 'Liberia', 'Sierra Leonean': 'Sierra Leone', Gambian: 'The Gambia', Guinean: 'Guinea', Eritrean: 'Eritrea', Mauritian: 'Mauritius', Malagasy: 'Madagascar',
+  'South Sudanese': 'South Sudan', Guyanese: 'Guyana', Surinamese: 'Suriname', Belizean: 'Belize', Grenadian: 'Grenada', 'New Zealander': 'New Zealand', Kiwi: 'New Zealand', Aussie: 'Australia', 'South African': 'South Africa',
+  Hongkonger: 'Hong Kong', 'Hong Konger': 'Hong Kong', Macanese: 'Macau', Kazakhstani: 'Kazakhstan', Argentine: 'Argentina', Argentinian: 'Argentina', Brazilian: 'Brazil', Mexican: 'Mexico', Canadian: 'Canada',
+};
+const LOW = new Map();
+for (const [k, v] of [...Object.entries(MORE), ...Object.entries(DEMONYM)]) if (BY_LABEL.has(v)) LOW.set(k.toLowerCase(), v);
+for (const l of BY_LABEL.keys()) if (!LOW.has(l.toLowerCase())) LOW.set(l.toLowerCase(), l);
+// An alias first: "England" is the United Kingdom.
+function known(s) { const t = String(s || '').trim(); return !t ? '' : (DEMONYM[t] || (BY_LABEL.has(t) ? t : '') || LOW.get(t.toLowerCase()) || '');}
 /** The continent of a country label, or '' when the label is not a place we know. */
 export function continentOf(label) { return BY_LABEL.get(countryLabel(label)) || ''; }
