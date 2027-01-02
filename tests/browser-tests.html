@@ -585,6 +585,16 @@ test('wealth: rows, most and least, foundings with age and the year animal', () 
   eq([ageBand(19), ageBand(24), ageBand(52), money(5e9), money(79e10)], ['under 20', '20 to 24', '50 and over', '$5.0 B', '$790 B']);
 });
 
+test('western sign: the day a sign starts belongs to it; element and modality follow the sign; no full date, no sign', () => {
+  const row = (b, prec = 'day') => sheetRow({ id: 't', display_name: 'Test Person', birth_date: b, birth_precision: prec });
+  eq(['1990-03-20', '1990-03-21', '1990-12-21', '1990-12-22', '1990-01-19', '1990-01-20', '2000-02-29'].map((d) => row(d).sign), ['Pisces', 'Aries', 'Sagittarius', 'Capricorn', 'Capricorn', 'Aquarius', 'Pisces']);
+  eq([row('1990-03-21').element, row('1990-03-21').modality, row('1990-11-01').element, row('1990-11-01').modality, row('1990-06-01').element, row('1990-06-01').modality], ['Fire', 'Cardinal', 'Water', 'Fixed', 'Air', 'Mutable']);
+  eq([row('1990-01-01', 'year').ok, row('1990-01-01', 'year').sign], [false, undefined]);
+  const rows = ['1990-03-21', '1991-03-25', '1992-07-01'].map((d, i) => ({ ...row(d), id: `w` }));
+  const c = compareJob(rows, null, 'sign', ['Aries', 'Cancer', 'Leo']);
+  eq([c.n, c.cells.map((x) => x.n)], [3, [2, 1, 0]]);
+});
+
 test('study library: only full dates, and nobody she already has is counted twice', () => {
   const lib = toStudyRows([['Q1', '1960-03-14', 'physician'], ['Q2', '1970-07-01', 'surgeon'], ['Q3', 'bad', 'nurse']]);
   eq(lib.map((r) => r.id), ['Q1', 'Q2']);

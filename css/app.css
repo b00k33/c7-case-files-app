@@ -3410,3 +3410,9 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 .zd-people .tile .foot .badges { min-width: 0; max-width: 100%; }
 .zd-people .tile .badges .dup-flag, .zd-people .tile .badges .not-dup { max-width: 100%; height: auto; min-height: 24px; padding-top: 3px; padding-bottom: 3px; white-space: normal; text-align: left; line-height: 1.25; }
 .zd-people .tile .badges .not-dup { margin-left: 0 !important; }
+
+/* Patterns: western sign, element, modality (behind the c7-western switch until her pick). Violet is the look's own third colour. */
+.oc-sign .oc-job, .oc-element .oc-job, .oc-modality .oc-job { background: var(--violet); }
+.oc-sign .or-val { width: 82px; }
+.oc-modality .or-val { width: 62px; }
+@media (min-width: 1101px) { .or-grid.or-w5 .oc-sign .or-track, .or-grid.or-w6 .oc-sign .or-track, .or-grid.or-w6 .oc-modality .or-track { min-width: 30px; } .or-grid.or-w5 .oc-sign .or-sex, .or-grid.or-w6 .oc-sign .or-sex, .or-grid.or-w6 .oc-modality .or-sex { width: 88px; } .or-grid.or-w4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; } .or-grid.or-w5, .or-grid.or-w6 { row-gap: 18px; } }

@@ -10,6 +10,9 @@ import { signFor } from './chinese.js';
 import { sunSign } from './western.js';
 
 export const SIGN_ORDER = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+// Element and modality follow from the sign alone (the classic table), so they need no more than the sun sign does.
+const SIGN_ELEMENT = ["Fire", "Earth", "Air", "Water"];
+const SIGN_MODALITY = ["Cardinal", "Fixed", "Mutable"];
 
 // her call, 2026-12-30 ("Cat"): the Rabbit is printed Cat on the Sheet, as in her Excel
 const catName = (animal) => (animal === 'Rabbit' ? 'Cat' : animal);
@@ -41,6 +44,8 @@ export function sheetRow(p) {
     animalNear: !!(ch.ok && ch.boundary),
     sign: su.ok ? su.sign : null,
     signNo: su.ok ? SIGN_ORDER.indexOf(su.sign) + 1 : 0,
+    element: su.ok ? SIGN_ELEMENT[SIGN_ORDER.indexOf(su.sign) % 4] : null,
+    modality: su.ok ? SIGN_MODALITY[SIGN_ORDER.indexOf(su.sign) % 3] : null,
   };
 }
 

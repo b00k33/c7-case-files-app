@@ -4,7 +4,7 @@ import { exactBirth } from '../person-dates.js';
 import { searchPeople, fillFromWikidata } from '../lookup.js';
 import { renderWikiFeed, countUp, zdIcon, wireMenu } from '../ui.js';
 import { sheetRow, occupationKeys } from '../sheet-rows.js';
-import { MEASURES, jobsWithDates, compareJob } from '../occ-stats.js';
+import { MEASURES, WESTERN, jobsWithDates, compareJob } from '../occ-stats.js';
 import { loadWealth, wealthRows } from '../wealth.js';
 import { loadStudyRows, withStudy, loadSexMap, sexOf, loadNatMap } from '../study.js';
 import { shelfOf, getShelfView } from '../privacy.js';
@@ -294,7 +294,11 @@ async function occupationStatsPanel(ctx) {
   };
   let open = null; let shownMax = 100; // the row whose people are listed under the charts
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const KEY_LABEL = { lp: 'Life path', animal: 'Chinese animal', energy: 'Energy' };
+  const KEY_LABEL = { lp: 'Life path', animal: 'Chinese animal', energy: 'Energy', sign: 'Western sign', element: 'Element', modality: 'Modality' };
+  // her words 2027-01-02: "include western astrology analysis too". Off until she picks the shape:
+  // the switch is a saved word (sign, element or all), set by hand for now, so her page is unchanged.
+  const westN = ({ sign: 1, element: 2, all: 3 })[localStorage.getItem('c7-western') || ''] || 0;
+  const shown = [...MEASURES, ...WESTERN.slice(0, westN)];
   const drawList = () => {
     const box = panel.querySelector('.or-list');
     if (!open) { box.hidden = true; box.innerHTML = ''; return; }
@@ -342,7 +346,7 @@ async function occupationStatsPanel(ctx) {
   };
   const labelOf = (k) => (richOf(k) ? richOf(k)[1] : k);
   const paintCharts = () => {
-    panel.querySelector('.or-grid').innerHTML = MEASURES.map(chart).join('');
+    panel.querySelector('.or-grid').innerHTML = shown.map(chart).join('');
     panel.querySelector('.os-note').hidden = !sel.some((k) => k.startsWith('rich:'));
     panel.querySelector('.os-job-btn').innerHTML = `${!sel.length ? 'Everyone' : esc(labelOf(sel[0]))}${sel.length > 1 ? ` + ${sel.length - 1} more` : ''}${sel.length ? ` <b>${jobPool().length}</b>` : ''} ▾`;
     panel.querySelector('.os-nat-btn').innerHTML = `${nat ? `${esc(nat)} <b>${poolOf().length}</b>` : 'Every country'} ▾`;
@@ -355,7 +359,7 @@ async function occupationStatsPanel(ctx) {
         <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-job-btn" aria-haspopup="true" aria-expanded="false" title="Everyone, or one or more occupations"></button><div class="sh-occ-menu os-job-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a job" aria-label="Find a job"><div class="sh-occ-items"></div></div></span>
         <span class="sh-occ-wrap"><button type="button" class="sh-occ-btn os-nat-btn" aria-haspopup="true" aria-expanded="false" title="Every country, or one nationality"></button><div class="sh-occ-menu os-nat-menu" hidden><input class="sh-occ-find" type="search" placeholder="Find a country" aria-label="Find a country"><div class="sh-occ-items"></div></div></span>
       </div>
-      <div class="or-grid"></div><div class="or-list" hidden></div><div class="os-note" hidden><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>`;
+      <div class="or-grid${westN ? ` or-w${3 + westN}` : ''}"></div><div class="or-list" hidden></div><div class="os-note" hidden><a href="#/wealth">Their timeline, ages and the full list: Wealth</a></div>`;
     // her picks, 2026-12-31: jobs A to Z with a search box; then "allow for multiple job picking":
     // a tap ticks or unticks a job and the menu stays open, so several can be picked; Everyone clears them
     const btn = panel.querySelector('.os-job-btn'); const menu = panel.querySelector('.os-job-menu');

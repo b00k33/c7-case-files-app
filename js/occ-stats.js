@@ -3,13 +3,22 @@
 // energy, each by occupation). Pure functions over Sheet rows (js/sheet-rows.js):
 // only people with a full birth date count, never a guess.
 // Counted once per list of rows (one pass), so 20,000 people stay quick.
-import { occupationKeys } from './sheet-rows.js';
+import { occupationKeys, SIGN_ORDER } from './sheet-rows.js';
 
 export const MEASURES = [
   ['lp', 'Life path', [1, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33]],
   ['animal', 'Chinese animal', ['Rat', 'Ox', 'Tiger', 'Cat', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']],
   ['energy', 'Energy', [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22]],
 ];
+
+// Western astrology (her words 2027-01-02: "include western astrology analysis too"). Counted with the
+// three above; Patterns shows them only when its switch is on, until she picks the shape.
+export const WESTERN = [
+  ["sign", "Western sign", SIGN_ORDER],
+  ["element", "Element", ["Fire", "Earth", "Air", "Water"]],
+  ["modality", "Modality", ["Cardinal", "Fixed", "Mutable"]],
+];
+const COUNTED = [...MEASURES, ...WESTERN];
 
 const has = (r, key) => r.ok && r[key] != null && r[key] !== '';
 const bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
@@ -19,13 +28,13 @@ const indexes = new WeakMap();
 function indexOf(rows) {
   let ix = indexes.get(rows);
   if (ix) return ix;
-  const blank = () => Object.fromEntries(MEASURES.map(([k]) => [k, { n: 0, by: new Map() }]));
+  const blank = () => Object.fromEntries(COUNTED.map(([k]) => [k, { n: 0, by: new Map() }]));
   ix = { dated: new Map(), all: blank(), jobs: new Map() };
   for (const r of rows) {
     if (!r.ok) continue;
     const keys = occupationKeys(r.occupation);
     for (const j of keys) { bump(ix.dated, j); if (!ix.jobs.has(j)) ix.jobs.set(j, blank()); }
-    for (const [k] of MEASURES) {
+    for (const [k] of COUNTED) {
       if (!has(r, k)) continue;
       ix.all[k].n += 1; bump(ix.all[k].by, r[k]);
       for (const j of keys) { const c = ix.jobs.get(j)[k]; c.n += 1; bump(c.by, r[k]); }
