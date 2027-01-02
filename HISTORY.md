@@ -3815,3 +3815,11 @@ under a second; a second run adds nobody. Tests 80 of 80.
 Tests 80 of 80. The hung download itself was not reproduced; that part is read from the code. The import door is
 not touched. Trap met twice today: a `//` comment added by script at the end of a statement that is not the end of
 its line hides the rest of the line. Put such comments on their own line.
+
+## Study sets: Australia installed, United States measured (2027-01-02, no release)
+
+Australia: 41,423 people in `data/study-sets/` on her laptop, from Research's corrected file, first listed citizenship
+only (the library's rule). Replaces the 43,027 of the first test file. Ticking it took 1.6 s.
+United States, not loaded, no file yet: timed with stand in rows (the Australian rows repeated) kept in the test
+browser only, one run each at 1440. Ticking the country: 95,000 rows 8.4 MB 1.6 s; 190,000 rows 16.9 MB 4.5 s;
+380,000 rows 33.7 MB 6.7 s and about 540 MB of memory. Opening Patterns with the set unticked was not slowed by its size.
