@@ -3614,3 +3614,19 @@ Caribbean are North America. A typed people word ("American") reads as its count
 beside "United States". Not mapped, in no group: British Empire, Portuguese Empire, British National (Overseas),
 English people, British Pakistanis, Russian, Albanaise, Canda, Cerrillo, Apodaca, Alzheimer's disease.
 The line graph and regions inside a continent are not built: asked of her. Tests 78 of 78; seen at 1440 and 360.
+
+## v265 (2027-01-02): her four picks on Patterns
+
+Tapped by her in 33's chat against pictured questions, relayed by 22:
+- Energy 20: "Own row, named 20/11". Born on the 20th counts as 20/11 on the Patterns and Wealth Energy charts; row 2
+  keeps only the 2nd; 11 is unchanged (`valueOf` in `js/occ-stats.js`). The Sheet, the person page and the Wealth list
+  still print the reduced day: she was asked about the chart row only.
+- Save a filter: "Both". The last jobs and countries come back when Patterns opens; Save names the current picks, and
+  saved ones sit at the top of the job menu (tap to bring back; x then "Remove?" to remove). Kept in the browser on
+  this device, one set per shelf; not synced.
+- Several jobs: "Thin bar per job". With two or more jobs ticked, each row keeps its total and gets a thin line per
+  job (share inside that job, count, name), bars lined up with the main bar.
+- More visuals: "Grid, darker = more". "Jobs by life path" under the charts when a job is ticked: jobs down with their
+  people count, life paths across, each cell the percent, the darkest the highest in the grid. Gold only.
+Tests 79 of 79. Measured at 1220, 1440 and 360: nothing past its chart or the card, no page overflow.
+Not seen: her own window, the other three grounds, eight jobs at once at 360.

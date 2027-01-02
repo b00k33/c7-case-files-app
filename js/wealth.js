@@ -71,7 +71,7 @@ export function foundings(rows) {
         age: age != null && age >= 10 && age <= 95 ? age : null,
         personalYear: py && py.ok ? py.value : null,
         animal: yearAnimal(year),
-        coLp: co.ok ? co.lp : null, coEnergy: co.ok ? co.energy : null,
+        coLp: co.ok ? co.lp : null, coEnergy: co.ok ? (co.day === 20 ? '20/11' : co.energy) : null,
       });
     }
   }

@@ -8,7 +8,7 @@ import { occupationKeys, SIGN_ORDER } from './sheet-rows.js';
 export const MEASURES = [
   ['lp', 'Life path', [1, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33]],
   ['animal', 'Chinese animal', ['Rat', 'Ox', 'Tiger', 'Cat', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']],
-  ['energy', 'Energy', [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22]],
+  ['energy', 'Energy', [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, '20/11', 22]],
 ];
 
 // Western astrology (her words 2027-01-02: "include western astrology analysis too"). Counted with the
@@ -20,6 +20,10 @@ export const WESTERN = [
 ];
 const COUNTED = [...MEASURES, ...WESTERN];
 
+
+// her pick 2027-01-02 ("Own row, named 20/11"): born on the 20th is energy 20/11 in the counts, and row 2 keeps only
+// the 2nd. The Sheet and the person page still print the reduced day.
+export const valueOf = (r, k) => (k === 'energy' && r.day === 20 ? '20/11' : r[k]);
 const has = (r, key) => r.ok && r[key] != null && r[key] !== '';
 const bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
 
@@ -36,8 +40,9 @@ function indexOf(rows) {
     for (const j of keys) { bump(ix.dated, j); if (!ix.jobs.has(j)) ix.jobs.set(j, blank()); }
     for (const [k] of COUNTED) {
       if (!has(r, k)) continue;
-      ix.all[k].n += 1; bump(ix.all[k].by, r[k]);
-      for (const j of keys) { const c = ix.jobs.get(j)[k]; c.n += 1; bump(c.by, r[k]); }
+      const v = valueOf(r, k);
+      ix.all[k].n += 1; bump(ix.all[k].by, v);
+      for (const j of keys) { const c = ix.jobs.get(j)[k]; c.n += 1; bump(c.by, v); }
     }
   }
   indexes.set(rows, ix);

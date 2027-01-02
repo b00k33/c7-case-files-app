@@ -7,7 +7,7 @@ import { reduce, lifePath, personalYear, universalYear, birthdayNumber, expressi
 import { animalIndex, elementIndex, signFor } from '../js/chinese.js';
 import { sunSign } from '../js/western.js';
 import { sheetRow, sortSheet, filterSheet, occupationKeys, occupationList } from '../js/sheet-rows.js';
-import { jobsWithDates, compareJob, topTrends } from '../js/occ-stats.js';
+import { jobsWithDates, compareJob, topTrends, valueOf, MEASURES } from '../js/occ-stats.js';
 import { planPack, planCompanies } from '../js/wiki-pack.js';
 import { planFamilies } from '../js/wiki-families.js';
 import { wealthRows, rankCells, foundings, ageBand, money, yearAnimal } from '../js/wealth.js';
@@ -593,6 +593,17 @@ test('women and men: shares leave out people with no sex recorded, who are count
   const line = sexLine(g);
   eq([line.includes('<b>6</b> people'), line.includes('♀ 40% ♂ 60%'), line.includes('1 with no sex recorded, left out of the shares')], [true, true, true]);
   eq([sexLine([{ sex: '' }], false).replace(/ title="[^"]*"/, ''), sexBits(null)[0], sexBits({ f: 1, m: 3 })[1].includes('♀ 25% ♂ 75%')], ['<span>1 with no sex recorded</span>', '', true]);
+});
+
+test('energy 20/11: born on the 20th has its own row, row 2 keeps only the 2nd, 11 is unchanged', () => {
+  const row = (b, i) => ({ ...sheetRow({ id: `e`, display_name: 'Test Person', birth_date: b, birth_precision: 'day' }) });
+  const rows = ['1990-05-20', '1991-06-20', '1992-07-02', '1993-08-11', '1994-09-29'].map(row);
+  eq(rows.map((r) => valueOf(r, 'energy')), ['20/11', '20/11', 2, 11, 11]);
+  eq(rows.map((r) => r.energy), [2, 2, 2, 11, 11]);
+  const values = MEASURES.find((m) => m[0] === 'energy')[2];
+  const c = compareJob(rows, null, 'energy', values);
+  const n = (v) => c.cells.find((x) => x.value === v).n;
+  eq([n('20/11'), n(2), n(11), c.n], [2, 1, 2, 5]);
 });
 
 test('continents: the country label is mapped, a typed people word reads as its country, an unknown label is in no group', () => {

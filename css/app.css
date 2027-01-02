@@ -3437,3 +3437,26 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 @media (min-width: 1101px) { .os-panel .or-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; } }
 .or-tail { min-width: 0; }
 @media (max-width: 640px) { .os-panel .or-tail, .we-page .or-tail { width: 44px; } .os-panel .or-tag, .we-page .or-tag { padding: 1px 4px; font-size: 9.5px; letter-spacing: 0; } .os-panel .or-row, .we-page .or-row { gap: 6px; } }
+
+/* v265: her four picks. Energy 20/11 label, a thin line per picked job, the jobs by life path grid, saved filters */
+.oc-energy .or-val { width: 44px; }
+.or-sub { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.or-subname { flex: none; width: 178px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.or-sub .or-track { height: 6px; }
+.or-sub .or-track i { opacity: .6; }
+.or-sub .or-pct { font-weight: 400; }
+.or-sub + .or-row { margin-top: 5px; }
+.or-heat { margin-top: 18px; }
+.or-heat[hidden] { display: none; }
+.oh-grid { display: grid; grid-template-columns: minmax(120px, 220px) repeat(var(--n), minmax(22px, 1fr)); gap: 2px; margin-top: 6px; align-items: center; font-size: 11px; font-variant-numeric: tabular-nums; }
+.oh-grid > b { text-align: center; font-weight: 700; }
+.oh-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+.oh-name i { font-style: normal; color: var(--text-3); margin-left: 4px; }
+.oh-cell { height: 22px; display: flex; align-items: center; justify-content: center; color: var(--text); background: color-mix(in srgb, var(--oc-lp) var(--a), transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.oh-cell.oh-hi { color: var(--on-code); font-weight: 700; }
+.os-save-name { width: 170px; height: 30px; }
+.os-saved-head { padding: 6px 6px 2px; font-size: 11px; color: var(--text-3); }
+.os-saved-row { display: flex; align-items: stretch; }
+.os-saved-row .sh-occ-item { flex: 1 1 auto; min-width: 0; }
+.os-saved-x { flex: none; min-width: 30px; padding: 0 8px; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
+@media (max-width: 640px) { .or-subname { width: 130px; } .or-sub { gap: 6px; } .os-panel .or-sub .or-n { display: none; } .oh-grid { grid-template-columns: 104px repeat(var(--n), minmax(0, 1fr)); gap: 1px; font-size: 9.5px; } .os-save-name { height: 40px; width: 150px; } .os-saved-x { min-width: 44px; } }

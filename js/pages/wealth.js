@@ -2,7 +2,7 @@
 // their companies (her ask and picks, 2026-12-31; data and rules in js/wealth.js, SPEC §124).
 // Mostly pictures: ranked rows, most common first, MOST on top and LEAST at the bottom, the
 // same charts as Patterns. Read only: nobody here is added to her data.
-import { MEASURES } from '../occ-stats.js';
+import { MEASURES, valueOf } from '../occ-stats.js';
 import { zodiacGroup, emptyState } from '../indicators.js';
 import { zdIcon } from '../ui.js';
 import { loadWealth, wealthRows, rankCells, foundings, money, SIGNS, AGE_BANDS, ageBand } from '../wealth.js';
@@ -44,7 +44,7 @@ export async function render(root, ctx) {
     rows.forEach((r) => { r.sex = sexOf('', r.id, sexMap); }); // from Wikidata, never guessed from a name
     const dated = rows.filter((r) => r.ok);
     const fo = foundings(rows);
-    const byKey = (key) => rankCells(dated, (r) => r[key], MEASURES.find((m) => m[0] === key)[2]);
+    const byKey = (key) => rankCells(dated, (r) => valueOf(r, key), MEASURES.find((m) => m[0] === key)[2]);
     const sx = (items, fn) => sexBy(items, fn);
     const foA = fo.filter((f) => f.age != null);
     const years = new Map();
@@ -71,7 +71,7 @@ export async function render(root, ctx) {
         <div class="or-grid we-grid4">
           ${rankChartHtml('oc-lp', 'Life path', byKey('lp'), { said: dated.length, sex: sx(dated, (r) => r.lp) })}
           ${rankChartHtml('oc-animal', 'Chinese animal', byKey('animal'), { animal: true, said: dated.length, sex: sx(dated, (r) => r.animal) })}
-          ${rankChartHtml('oc-energy', 'Energy', byKey('energy'), { said: dated.length, sex: sx(dated, (r) => r.energy) })}
+          ${rankChartHtml('oc-energy', 'Energy', byKey('energy'), { said: dated.length, sex: sx(dated, (r) => valueOf(r, 'energy')) })}
           ${rankChartHtml('oc-plain', 'Star sign', rankCells(dated, (r) => r.sign, SIGNS), { said: dated.length, sex: sx(dated, (r) => r.sign) })}
         </div>
       </div>
