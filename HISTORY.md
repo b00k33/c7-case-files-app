@@ -3714,3 +3714,22 @@ From my own review before the push (two reviewers, each finding checked again): 
 ("England", "China") is read as its alias first; `warmFonts()` is not inside `waitUntil`, so switching to a new version
 never waits on the network; the sex pack read at start gives up after 1.5 s. A comment at the end of a one line function
 once hid its closing bracket: keep such comments on their own line.
+
+## v270 (2027-01-02): study sets kept on this computer (the separate Australia set)
+
+Her pick after the measured question (today 2.0 s to open Patterns; everyone loaded 2.5 s; a separate set 2.0 s):
+"Separate Australia set". Her rule for the research data: it stays on the laptop, never in git or the published pack.
+Built: a set lives in her data folder, `data/study-sets/` (`index.json` plus one file per set, the library's row
+shape). `db.readDataText` reads it through the folder she opened (on the local test server the same path is
+fetched); `study.js` `extraSets()` and `loadSetRows()`. On Patterns a set joins the count only while its country or
+its continent is ticked: the panel is built again with or without it, and the remembered filter keeps the picks.
+Only rows whose recorded country is the set's own are used, never a guess from the place of birth. The country
+menu says "+N when ticked" on a set that is waiting; the Sources page lists each local set with its count and date.
+A phone has no such folder, so it shows the app's own 66,306.
+Measured on a test set of 43,027 Australians: ticking Australia 1.4 s, unticking 0.9 s, opening Patterns unchanged.
+Tests 79 of 79. Not seen: the folder read on her own laptop (the test window cannot open a folder).
+`.gitignore` now names `data/study-sets/` and `data/study-staging/`.
+From my own review of v270 before the push: the picks are handed straight to the rebuilt panel (not through saved
+storage, which can be full); a waiting set's country stays a valid pick and stays in the menu for every job; the
+country menu comes back open after the rebuild, so several countries can be ticked in a row. Known and left: the
+search text in the menu and an open "name this filter" box are lost on the one tick that joins or drops a set.

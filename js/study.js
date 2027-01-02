@@ -3,6 +3,7 @@
 // the app's speed stay as they are. packs/study-people.json: [[Wikidata id, birth date, jobs, f or m, name, country]].
 // Only full birth dates, born 1583 or later, one birth date on Wikidata. Read only.
 import { sheetRow } from './sheet-rows.js';
+import * as db from './db.js';
 
 let rowsCache = null;
 /** Every library person as a Sheet row (id = Wikidata id). Worked out once per visit to the app. */
@@ -23,6 +24,35 @@ export function withStudy(ownRows, ownWikidataIds, studyRows) {
   const have = ownWikidataIds instanceof Set ? ownWikidataIds : new Set(ownWikidataIds);
   const extra = studyRows.filter((r) => !have.has(r.id));
   return { rows: [...ownRows, ...extra], added: extra.length };
+}
+
+// Extra study sets (her pick 2027-01-02: "Separate Australia set"). A big set stays on this computer, in her
+// data folder under study-sets/, never in the app's own packs or in git. index.json lists them:
+// [{ key: "Australia", file: "australia.json", name, people, retrieved }]; a set file has the library's shape.
+// A set joins Patterns only while its country or its continent is ticked, so the app opens as fast as before.
+let setIndex = null;
+const setRows = new Map();
+async function readSetText(file) {
+  const text = await db.readDataText('study-sets', file);
+  if (text != null) return text;
+  try { const res = await fetch(`data/study-sets/${file}`); return res.ok ? await res.text() : null; } catch (_) { return null; }
+}
+/** The sets found on this computer; none on a phone or wherever the folder is not there. Asked once per visit. */
+export async function extraSets() {
+  if (setIndex) return setIndex;
+  let list = [];
+  try { const text = await readSetText('index.json'); list = text ? JSON.parse(text) : []; } catch (_) { list = []; }
+  setIndex = (Array.isArray(list) ? list : []).filter((s) => s && typeof s.key === 'string' && s.key && /^[\w-]+\.json$/.test(s.file || '') && s.file !== 'index.json');
+  return setIndex;
+}
+/** One set's people as Sheet rows: only those whose recorded country is the set's own, never a guess. */
+export async function loadSetRows(set) {
+  if (setRows.has(set.key)) return setRows.get(set.key);
+  let pack = [];
+  try { const text = await readSetText(set.file); pack = text ? JSON.parse(text) : []; } catch (_) { pack = []; }
+  const rows = toStudyRows((Array.isArray(pack) ? pack : []).filter((p) => Array.isArray(p) && p[5] === set.key));
+  setRows.set(set.key, rows);
+  return rows;
 }
 
 // Women and men (her ask, 2026-12-31: "give breakdown between men and women"). Library rows carry

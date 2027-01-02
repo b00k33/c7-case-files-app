@@ -2,6 +2,7 @@
 // all sources"). One row per source, read from packs/sources.json, plus her own entries counted from her
 // data. A new source is one more record in that file: the page fills itself. Counts only, no names.
 import { emptyState } from '../indicators.js';
+import { extraSets } from '../study.js';
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -30,7 +31,10 @@ export async function render(root, ctx) {
   try { packed = await loadSources(); } catch (_) { packed = []; }
   let people = [];
   try { people = await ctx.store.listPeopleKeys(); } catch (_) { people = []; } // everyone, Fun and Zodiac people too (v269)
-  const rows = [...ownSources(people), ...packed];
+  // sets kept on this computer only (v270): listed from their own index, so the count and date are the real ones
+  let local = [];
+  try { local = (await extraSets()).map((s) => ({ id: `set-${s.key}`, name: s.name || `Wikidata: ${s.key} set`, supplies: 'Names, birth dates, occupations, sex, country', used: `Patterns, only while ${s.key} is ticked. Kept on this computer only`, url: 'https://www.wikidata.org/', licence: 'CC0 (public domain)', retrieved: s.retrieved || '', people: s.people })); } catch (_) { local = []; }
+  const rows = [...ownSources(people), ...packed, ...local];
   root.innerHTML = '<div class="stack so-page"></div>';
   const page = root.querySelector('.so-page');
   if (!packed.length) page.appendChild(emptyState({ missing: 'The source list is not here yet.', why: 'It comes with the app. Open C7 once with the internet on.' }));

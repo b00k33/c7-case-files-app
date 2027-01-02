@@ -595,6 +595,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && dir
 
 // --- asset storage (data/assets/), keyed by content hash ---
 
+/**
+ * The text of a file in her data folder, read only: null when there is no such file or the app is not
+ * working from a folder. Used for the extra study sets, which stay on this computer (v270).
+ */
+export async function readDataText(...parts) {
+  if (mode !== 'folder' || !dataHandle) return null;
+  try {
+    let dir = dataHandle;
+    for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: false });
+    const handle = await dir.getFileHandle(parts[parts.length - 1], { create: false });
+    return await (await handle.getFile()).text();
+  } catch (_) { return null; }
+}
+
 export async function sha256(arrayBuffer) {
   const digest = await crypto.subtle.digest('SHA-256', arrayBuffer);
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');

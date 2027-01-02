@@ -4701,7 +4701,15 @@ People › From Wikipedia has a second panel, "Relatives and family cases". It r
 ## 125. Countries as lines, and their colours (v268, v269, 2027-01-02)
 
 Patterns draws one line per ticked country or continent, six at most, in this order: gold, mint, violet, then her
-pick "Coral, lime, white": coral is the LEAST tag's own colour (`--red`), lime is `--line-lime`, white is
+pick "Coral, lime, white": coral is the LEAST tag's own colour (`--red`, #ff7a6b on this look, kept as built: it is already in the app), lime is `--line-lime`, white is
 `--line-white`. Lime and white are approved for these lines only and are used nowhere else without her yes. A
 seventh tick draws no line; a short note says the lines show the first six picks.
 A country label is looked up whole before it is cut at a comma or "and"; an alias ("England") is read first.
+
+## 126. Study sets kept on this computer (v270, 2027-01-02)
+
+A set of people too big or too private for the app's own packs lives in her data folder: `data/study-sets/index.json`
+(`[{ key, file, name, people, retrieved }]`) and one file per set with the study library's rows. The key is a country
+label. A set joins Patterns only while that country or its continent is ticked, on the Celebrities shelf only; it is
+never added to People, never synced, never in git or on the website. The country menu shows "+N when ticked"; the
+Sources page lists the set. Where there is no such folder (a phone), nothing changes.

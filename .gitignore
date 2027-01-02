@@ -4,3 +4,6 @@ data/assets/*
 data/backups/*
 !data/assets/.gitkeep
 !data/backups/.gitkeep
+# Study sets and research staging stay on this machine too.
+data/study-sets/
+data/study-staging/

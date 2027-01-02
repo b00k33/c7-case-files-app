@@ -3510,3 +3510,6 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 @media (max-width: 640px) { .ol-plot { height: 160px; } .ol-x { font-size: 9px; } .ol-x b { writing-mode: vertical-rl; transform: rotate(180deg); justify-content: flex-end; } .ol-bar .zb { min-height: 44px; } }
 .ol-bar .zd-shelf { display: flex; flex-wrap: wrap; max-width: 100%; }
 @media (max-width: 640px) { .ol-bar .zd-shelf .zb { flex: 1 1 40%; padding: 0 8px; font-size: 11px; } }
+
+/* v270: a study set kept on this computer waits behind its country in the menu */
+.os-set-hint { color: var(--brass); }

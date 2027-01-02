@@ -6,7 +6,7 @@ import { renderWikiFeed, countUp, zdIcon, wireMenu } from '../ui.js';
 import { sheetRow, occupationKeys } from '../sheet-rows.js';
 import { MEASURES, WESTERN, jobsWithDates, compareJob, valueOf } from '../occ-stats.js';
 import { loadWealth, wealthRows } from '../wealth.js';
-import { loadStudyRows, withStudy, loadSexMap, sexOf, loadNatMap, sexBits, sexLine, sexBy, sexShare, sexText } from '../study.js';
+import { loadStudyRows, withStudy, extraSets, loadSetRows, loadSexMap, sexOf, loadNatMap, sexBits, sexLine, sexBy, sexShare, sexText } from '../study.js';
 import { shelfOf, getShelfView } from '../privacy.js';
 import { CONTINENTS, continentOf, countryLabel } from '../continents.js';
 
@@ -230,13 +230,27 @@ async function traitsGalleryPanel(ctx) {
  * everyone on the open shelf, with the gaps that are unlikely to be chance marked.
  * Reads only; js/occ-stats.js does the counting.
  */
+let handoff = null; // the picks a panel hands to the one that replaces it when a study set joins or leaves
 async function occupationStatsPanel(ctx) {
+  const handed = handoff; handoff = null;
   const people = (await ctx.store.listAllPeople()).filter((p) => shelfOf(p) === getShelfView());
   // the study library joins the count on the Celebrities shelf only; Known people are never mixed with it
   const sexMap = await loadSexMap();
   const natMap = await loadNatMap();
   const own = people.map((p) => ({ ...sheetRow(p), sex: sexOf(p.gender, p.wikidata_id, sexMap), nat: countryLabel(p.nationality) || (p.wikidata_id && natMap.get(p.wikidata_id)) || '' }));
-  const study = getShelfView() === 'celebrity' ? withStudy(own, people.map((p) => p.wikidata_id).filter(Boolean), await loadStudyRows()) : { rows: own, added: 0 };
+  // her pick 2027-01-02 ("Separate Australia set"): a set kept on this computer joins only while its country
+  // (or its continent) is ticked. The remembered filter says whether it is ticked when the page opens.
+  const sets = getShelfView() === 'celebrity' ? await extraSets() : [];
+  const setOn = (s, list) => list.includes(s.key) || list.includes(`g:${continentOf(s.key)}`);
+  const wantNats = handed ? handed.nats : (() => { try { const f = JSON.parse(localStorage.getItem(`c7-patterns-filter:${getShelfView()}`) || 'null'); return Array.isArray(f && f.nats) ? f.nats : []; } catch (_) { return []; } })();
+  const joined = sets.filter((s) => setOn(s, wantNats));
+  let library = getShelfView() === 'celebrity' ? await loadStudyRows() : [];
+  if (joined.length) { // a new list: the library's own cached list is never changed
+    const have = new Set(library.map((r) => r.id)); const more = [];
+    for (const s of joined) for (const r of await loadSetRows(s)) if (!have.has(r.id)) { have.add(r.id); more.push(r); }
+    library = [...library, ...more];
+  }
+  const study = getShelfView() === 'celebrity' ? withStudy(own, people.map((p) => p.wikidata_id).filter(Boolean), library) : { rows: own, added: 0 };
   const rows = study.rows;
   const jobs = jobsWithDates(rows, 20);
   const panel = document.createElement('div');
@@ -301,7 +315,9 @@ async function occupationStatsPanel(ctx) {
   const clean = (f) => ({ sel: (Array.isArray(f && f.sel) ? f.sel : []).filter((k) => typeof k === 'string' && validJob(k)), nats: (Array.isArray(f && f.nats) ? f.nats : []).filter((k) => typeof k === 'string') });
   let saved = readJson(SKEY, []).filter((s) => s && typeof s.name === 'string');
   let naming = false; let armed = -1;
-  { const f = clean(readJson(FKEY, null)); sel = f.sel; nats = f.nats.filter((k) => jobPool().some((r) => natHit(r, [k]))); }
+  // a country is a valid pick when someone has it, or when a waiting set would bring its people once ticked
+  const natValid = (k) => jobPool().some((r) => natHit(r, [k])) || sets.some((s) => !joined.includes(s) && setOn(s, [k]));
+  { const f = clean(handed || readJson(FKEY, null)); sel = f.sel; nats = f.nats.filter(natValid); }
   const remember = () => { try { localStorage.setItem(FKEY, JSON.stringify({ sel, nats })); } catch (_) { /* storage full or off: the filter still works for this visit */ } };
   const keepSaved = () => { try { localStorage.setItem(SKEY, JSON.stringify(saved)); } catch (_) { /* as above */ } };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -399,8 +415,20 @@ async function occupationStatsPanel(ctx) {
         <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span>${sexBits(sx.get(c.value))[1]}<span class="or-tail">${tag}</span></div>${subs(c, grp)}`;
     }).join('')}${key === 'lp' ? specialRows(max) : ''}</div></div>`;
   };
+  const joinedKey = joined.map((s) => s.key).join('\u0001');
+  let rebuilding = false;
   const paintCharts = () => {
     remember();
+    // a set's country was ticked or unticked: build the panel again with or without that set
+    if (sets.filter((s) => setOn(s, nats)).map((s) => s.key).join('\u0001') !== joinedKey) {
+      if (rebuilding) return;
+      rebuilding = true;
+      const t = panel.querySelector('.os-total'); if (t) t.textContent = 'One moment: counting again.';
+      const menuOpen = !panel.querySelector('.os-nat-menu').hidden; // ticking several countries in a row: the menu comes back open
+      handoff = { sel: [...sel], nats: [...nats] };
+      occupationStatsPanel(ctx).then((fresh) => { if (!panel.isConnected) return; panel.replaceWith(fresh); if (menuOpen) fresh.querySelector('.os-nat-btn')?.click(); }).catch(() => { handoff = null; rebuilding = false; });
+      return;
+    }
     const hb = panel.querySelector('.or-heat'); hb.innerHTML = heat(); hb.hidden = !sel.length;
     const lb = panel.querySelector('.or-lines'); lb.innerHTML = lines(); lb.hidden = !nats.length;
     panel.querySelector('.or-grid').innerHTML = shown.map(chart).join('');
@@ -449,7 +477,7 @@ async function occupationStatsPanel(ctx) {
     };
     const pickJob = (k) => {
       if (k === '') sel = []; else sel = sel.includes(k) ? sel.filter((x) => x !== k) : [...sel, k];
-      nats = nats.filter((k) => jobPool().some((r) => natHit(r, [k])));
+      nats = nats.filter(natValid);
       open = null; paintJobs(); paintCharts();
     };
     btn.addEventListener('click', () => { armed = -1; if (!menu.hidden) { find.value = ''; paintJobs(); find.focus(); items.scrollTop = 0; } });
@@ -459,7 +487,7 @@ async function occupationStatsPanel(ctx) {
       const u = e.target.closest('[data-unsave]');
       if (u) { const i = Number(u.dataset.unsave); if (armed === i) { saved.splice(i, 1); keepSaved(); armed = -1; } else armed = i; paintJobs(); return; }
       const sv = e.target.closest('[data-saved]');
-      if (sv) { const f = clean(saved[Number(sv.dataset.saved)]); sel = f.sel; nats = f.nats.filter((k) => jobPool().some((r) => natHit(r, [k]))); armed = -1; open = null; closeMenu(); paintJobs(); paintCharts(); return; }
+      if (sv) { const f = clean(saved[Number(sv.dataset.saved)]); sel = f.sel; nats = f.nats.filter(natValid); armed = -1; open = null; closeMenu(); paintJobs(); paintCharts(); return; }
       const b = e.target.closest('[data-job]'); if (!b) return;
       armed = -1; pickJob(b.dataset.job); if (b.dataset.job === '') closeMenu(); });
     // her word, 2026-12-31: "add a nationality picker beside the job picker". A to Z, with a search box, like the jobs
@@ -471,9 +499,11 @@ async function occupationStatsPanel(ctx) {
       const keep = nitems.scrollTop;
       const by = new Map(); const grp = new Map();
       for (const r of jobPool()) { if (!r.nat) continue; by.set(r.nat, (by.get(r.nat) || 0) + 1); const g = continentOf(r.nat); if (g) grp.set(g, (grp.get(g) || 0) + 1); }
+      for (const s of sets) if (!joined.includes(s) && !by.has(s.key)) by.set(s.key, 0); // a waiting set is always reachable, even for a job the library has no one of that country in
       const natSx = sexBy(jobPool(), (r) => r.nat); const grpSx = sexBy(jobPool(), (r) => continentOf(r.nat));
       const list = [...by.entries()].filter(([c]) => !q || c.toLowerCase().includes(q)).sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
-      const item = (k, label, n) => `<button type="button" class="sh-occ-item${nats.includes(k) ? ' on' : ''}" data-nat="${esc(k)}" aria-pressed="${nats.includes(k)}"><span>${esc(label)}</span>${sexShare(k.startsWith('g:') ? grpSx.get(label) : natSx.get(k))}<b>${n}</b></button>`;
+      const item = (k, label, n) => `<button type="button" class="sh-occ-item${nats.includes(k) ? ' on' : ''}" data-nat="${esc(k)}" aria-pressed="${nats.includes(k)}"><span>${esc(label)}</span>${setHint(k)}${sexShare(k.startsWith('g:') ? grpSx.get(label) : natSx.get(k))}<b>${n}</b></button>`;
+      const setHint = (k) => { const s = sets.find((x) => x.key === k && !joined.includes(x)); return s && s.people ? `<i class="sx-in os-set-hint">+${Number(s.people).toLocaleString('en-AU')} when ticked</i>` : ''; };
       const all = (q ? '' : `<button type="button" class="sh-occ-item${!nats.length ? ' on' : ''}" data-nat=""><span>Every country</span><b>${jobPool().length}</b></button>`)
         + CONTINENTS.filter((g) => grp.has(g) && (!q || g.toLowerCase().includes(q))).map((g) => item(`g:${g}`, g, grp.get(g))).join('');
       nitems.innerHTML = list.length || all
