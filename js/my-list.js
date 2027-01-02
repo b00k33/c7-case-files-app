@@ -96,6 +96,11 @@ export function sameName(a, b) {
   return a.length === 1 && b.length === 1 && a[0].length >= 4 && near(a[0], b[0]);
 }
 
+/** One name sits inside the other with two words or more in common: a title, a middle name or a comma more or less. */
+const inside = (a, b) => Math.min(a.length, b.length) >= 2 && (a.every((w) => b.includes(w)) || b.every((w) => a.includes(w)));
+/** A stage name made of first letters ("abc" for "Anna Bell Cole"). */
+const initials = (a, b) => a.length === 1 && b.length >= 2 && a[0] === b.map((w) => w[0]).join('');
+
 /**
  * What Import would do, without doing it.
  * existing: everyone already in C7 (every shelf, Fun and Zodiac too) as { name, birth, home } (a plain name also works);
@@ -140,12 +145,16 @@ export function planMyList(list, existing, homes = new Map()) {
         const mine = tokens(row.name); const born = byDate.get(birth);
         const same = born.find((t) => sameName(mine, t.words));
         if (same) { stats.already += 1; sits(inCase, same.home); continue; } // a relative matched by date counts toward joining too
-        if (born.some((t) => t.words.some((w) => mine.includes(w)))) { hold('maybe'); continue; }
+        if (born.some((t) => t.words.some((w) => mine.includes(w)) || initials(mine, t.words) || initials(t.words, mine))) { hold('maybe'); continue; }
       }
       // one of the two has no full birth date, and one name sits inside the other: nothing can settle it, so it is held
-      const own = tokens(row.name); const year = birth.slice(0, 4) || (/^\d{4}$/.test(String(row.birth || '')) ? String(row.birth) : '');
+      const own = tokens(row.name);
+      // the same name with a title, a middle name or a comma more or less, but another full birth date: a typing slip or a different person.
+      // Born more than 12 years apart is a parent and a child who share names, so those are two people
+      if (birth && everyone.some((p) => p.birth && p.birth !== birth && Math.abs(Number(p.year) - Number(birth.slice(0, 4))) <= 12 && inside(own, p.words))) { hold('differ'); continue; }
+      const year = birth.slice(0, 4) || (/^\d{4}$/.test(String(row.birth || '')) ? String(row.birth) : '');
       if (own.length && everyone.some((p) => p.words.length && !(birth && p.birth) && !(year && p.year && year !== p.year)
-        && (own.every((w) => p.words.includes(w)) || p.words.every((w) => own.includes(w))) && (!birth || Math.min(own.length, p.words.length) >= 2))) { hold('undated'); continue; }
+        && (own.every((w) => p.words.includes(w)) || p.words.every((w) => own.includes(w)) || new Set(own.filter((w) => p.words.includes(w))).size >= 2) && (!birth || Math.min(own.length, p.words.length) >= 2))) { hold('undated'); continue; }
       if (seen.has(key)) { // the same name earlier on this list
         const first = seen.get(key);
         if (birth && first && birth !== first) { hold('differ'); continue; }

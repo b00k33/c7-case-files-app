@@ -4722,4 +4722,4 @@ are kept, picks are judged only after the set is in the count, and a pick nobody
 shelf shows "My list: <title>" where one is found. The door plans first (`planMyList`: new, already here, twice on the
 list, held back) and writes only on her tap, after a safety copy. New people go on the Celebrities shelf in the
 family the list gives; an existing Celebrity family case that already holds one of the family is joined; nobody
-already in C7 is moved or changed.
+already in C7 is moved or changed. A near match (a title, a middle name, stage initials, a date a few years off) is held (v278).

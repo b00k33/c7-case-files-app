@@ -3852,3 +3852,13 @@ rows are. Read the rows before calling an import ready.
 - One row of the Australia set was a disappearance, not a person. Removed: 41,422 people. The other names were scanned
   for the same kind of row and none was found.
 Seen on a copy with the file slowed by 1.5 and 2.5 seconds, at 1440 and 360. Tests 81 of 81. Her folder not seen.
+
+**2027-01-02, v278: the import door holds seven more rows.** From 22's read of the add list on v276.
+- Same name with a title, a middle name or a comma more or less, but another full birth date within 12 years: held
+  (`differ`). Further apart is a parent and a child who share names, so both stand.
+- No full date on one side and two words in common: held (`undated`), even when neither name sits inside the other.
+- Same birth date and the name is the other one's first letters (a stage name): held (`maybe`).
+- Two rows need someone who knows them (a married name, a baby's nickname): marked `hold` in the private list file.
+Seen on a copy: 118 to add (27 new family cases, 4 joined, 14 single people), 92 already here, 3 twice, 206 held; one
+whole import run there. The first version of the date rule also held a child named after a parent: found by comparing
+the add list before and after. Tests 82 of 82. Real sync and her folder not seen.
