@@ -312,7 +312,7 @@ async function occupationStatsPanel(ctx) {
   const FKEY = `c7-patterns-filter:${getShelfView()}`; const SKEY = `c7-patterns-saved:${getShelfView()}`;
   const validJob = (k) => !!richOf(k) || jobs.some((j) => j.name === k);
   const readJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (_) { return d; } };
-  const clean = (f) => ({ sel: (Array.isArray(f && f.sel) ? f.sel : []).filter((k) => typeof k === 'string' && validJob(k)), nats: (Array.isArray(f && f.nats) ? f.nats : []).filter((k) => typeof k === 'string') });
+  const clean = (f) => ({ sel: (Array.isArray(f && f.sel) ? f.sel : []).filter((k) => typeof k === 'string' && validJob(k)), nats: [...new Set((Array.isArray(f && f.nats) ? f.nats : []).filter((k) => typeof k === 'string').map((k) => (k.startsWith('g:') ? k : countryLabel(k))))] }); // a country kept under an older label ("England") is read as the label in use today ("United Kingdom")
   let saved = readJson(SKEY, []).filter((s) => s && typeof s.name === 'string');
   let naming = false; let armed = -1;
   // a country is a valid pick when someone has it, or when a waiting set would bring its people once ticked
@@ -372,7 +372,7 @@ async function occupationStatsPanel(ctx) {
   let lineKey = 'lp';
   let solo = ''; // the country whose line is kept bright while the others dim (a tap on its name; tap again to restore)
   const lines = () => {
-    if (!nats.length) return '';
+    if (!nats.length) { solo = ''; return ''; }
     const [key, , values] = shown.find((m) => m[0] === lineKey) || shown[0];
     const picks = nats.slice(0, LINE_COLOURS.length).map((k, i) => {
       const pk = `line:${selKey()}|${k}`; if (!pools.has(pk)) pools.set(pk, jobPool().filter((r) => natHit(r, [k])));
@@ -382,7 +382,7 @@ async function occupationStatsPanel(ctx) {
     const top = Math.max(...picks.flatMap((p) => [...p.by.values()].map((c) => c.share)), 0.01);
     const W = 1000; const H = 200; const pad = 10;
     const x = (i) => (values.length > 1 ? pad + (i * (W - 2 * pad)) / (values.length - 1) : W / 2);
-    const y = (s) => H - pad - (s / top) * (H - 2 * pad);
+    const y = (s) => H - (s / top) * H; // the top border is the top value and the bottom border is 0, exactly
     if (!picks.some((p) => p.name === solo)) solo = '';
     const svg = picks.map((p) => {
       const pts = values.map((v, i) => [x(i), y((p.by.get(v) || { share: 0 }).share), p.by.get(v) || { n: 0, share: 0 }, v]);
@@ -539,7 +539,7 @@ async function occupationStatsPanel(ctx) {
     });
     // her words 2026-12-31: "if i want to see the actual list e.g. 81 people that are 3lp, i can open the list"
     const toggle = (row) => { const o = { k: row.dataset.k, v: row.dataset.v }; open = open && open.k === o.k && open.v === o.v ? null : o; shownMax = 100; paintCharts(); if (open) panel.querySelector('.or-list').scrollIntoView({ block: 'nearest' }); };
-    panel.querySelector('.or-lines').addEventListener('click', (e) => { const lb = panel.querySelector('.or-lines'); const so = e.target.closest('[data-solo]'); if (so) { solo = solo === so.dataset.solo ? '' : so.dataset.solo; lb.innerHTML = lines(); return; } const b = e.target.closest('[data-line]'); if (!b) return; lineKey = b.dataset.line; lb.innerHTML = lines(); });
+    panel.querySelector('.or-lines').addEventListener('click', (e) => { const lb = panel.querySelector('.or-lines'); const so = e.target.closest('[data-solo]'); if (so) { const name = so.dataset.solo; solo = solo === name ? '' : name; lb.innerHTML = lines(); [...lb.querySelectorAll('[data-solo]')].find((b) => b.dataset.solo === name)?.focus(); return; } const b = e.target.closest('[data-line]'); if (!b) return; lineKey = b.dataset.line; lb.innerHTML = lines(); });
     panel.querySelector('.or-grid').addEventListener('click', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row) toggle(row); });
     panel.querySelector('.or-grid').addEventListener('keydown', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(row); } });
     paintCharts();

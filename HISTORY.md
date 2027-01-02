@@ -3800,3 +3800,18 @@ Seen on a copy of her data: 219 to add (43 new family cases, 5 joined, 10 single
 on the list, 99 held back (55 odd names, 20 same date and part of the name, 12 not names, 11 same name with another
 date, 1 private); an injected error at the 120th person left people and cases unchanged; a real run added 219 in
 under a second; a second run adds nobody. Tests 80 of 80.
+
+## v275 (2027-01-02): faults from the independent check of v273
+
+- A remembered or saved filter holding "England", "Scotland" or "Wales" (kept before v272) silently showed everyone:
+  such a pick is now read as the label in use today, "United Kingdom" (`clean()` maps every country through
+  `countryLabel`). England + Japan opens as United Kingdom + Japan.
+- "Top line N%, bottom line 0%" is now exact: the plot has no inner margin up and down, so the two borders are the
+  two values.
+- A legend name keeps the keyboard focus after Enter or Space; Clear forgets the bright line, so picking the same
+  country again starts with every line bright.
+- The sex pack: one shared wait of 4 s for every page, then a minute without asking again (the download may still
+  finish meanwhile). Before, each page waited its own 4 s, up to 11.5 s on Patterns.
+Tests 80 of 80. The hung download itself was not reproduced; that part is read from the code. The import door is
+not touched. Trap met twice today: a `//` comment added by script at the end of a statement that is not the end of
+its line hides the rest of the line. Put such comments on their own line.

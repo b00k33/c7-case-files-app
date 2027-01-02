@@ -60,17 +60,24 @@ export async function loadSetRows(set) {
 // it as a fourth field. For the people of the other Wikipedia packs it is packs/wiki-gender.json:
 // { f: "Q1 Q2 ...", m: "Q3 ..." }, from Wikidata's "sex or gender". Read only.
 let sexCache = null;
-export async function loadSexMap() {
-  if (sexCache) return sexCache;
-  const map = new Map();
-  try {
-    // a download that hangs must not leave a page blank: after 4 s the page draws without the shares and the next open tries again
-    const j = await Promise.race([fetch('packs/wiki-gender.json').then((res) => (res.ok ? res.json() : {})), new Promise((res) => setTimeout(() => res(null), 4000))]);
-    if (j === null) return map;
-    for (const k of ['f', 'm']) for (const q of String(j[k] || '').split(' ')) if (q) map.set(q, k);
-  } catch (_) { /* offline before the pack was cached: no split, the charts still draw */ }
-  sexCache = map;
-  return map;
+let sexWait = null;   // the one wait every page shares while the pack is on its way
+let sexGaveUp = 0;    // when a hung download was last given up on
+export function loadSexMap() {
+  if (sexCache) return Promise.resolve(sexCache);
+  // a download that hangs must not leave a page blank, and must not be waited for page after page: one shared
+  // wait of 4 s, then every page draws without the shares for a minute; the download itself may still finish
+  if (Date.now() - sexGaveUp < 60000) return Promise.resolve(new Map());
+  if (!sexWait) {
+    const fill = (j) => { const map = new Map(); for (const k of ['f', 'm']) for (const q of String((j && j[k]) || '').split(' ')) if (q) map.set(q, k); sexCache = map; return map; };
+    const got = fetch('packs/wiki-gender.json').then((res) => (res.ok ? res.json() : {})).then(fill, () => fill({})); // offline before the pack was cached: no split, the charts still draw
+    sexWait = Promise.race([got, new Promise((res) => setTimeout(() => res(null), 4000))]).then((map) => {
+      sexWait = null;
+      if (map) return map;
+      sexGaveUp = Date.now();
+      return new Map();
+    });
+  }
+  return sexWait;
 }
 /** 'f', 'm' or '': what she typed on the person wins, then the pack by Wikidata id. Never guessed from a name. */
 export function sexOf(gender, wikidataId, map) {
