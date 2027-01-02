@@ -33,7 +33,7 @@ export async function render(root, ctx) {
   try { people = await ctx.store.listPeopleKeys(); } catch (_) { people = []; } // everyone, Fun and Zodiac people too (v269)
   // sets kept on this computer only (v270): listed from their own index, so the count and date are the real ones
   let local = [];
-  try { local = (await extraSets()).map((s) => ({ id: `set-${s.key}`, name: s.name || `Wikidata: ${s.key} set`, supplies: 'Names, birth dates, occupations, sex, country', used: `Patterns, only while ${s.key} is ticked. Kept on this computer only`, url: 'https://www.wikidata.org/', licence: 'CC0 (public domain)', retrieved: s.retrieved || '', people: s.people })); } catch (_) { local = []; }
+  try { local = (await extraSets()).map((s) => ({ id: `set-${s.key}`, name: s.name || `Wikidata: ${s.key} set`, supplies: 'Names, birth dates, occupations, sex, country', used: `Patterns, only while ${s.key} is ticked. Counted by recorded citizenship of ${s.key}: someone born there with none recorded is not counted. Kept on this computer only`, url: 'https://www.wikidata.org/', licence: 'CC0 (public domain)', retrieved: s.retrieved || '', people: s.people })); } catch (_) { local = []; }
   const rows = [...ownSources(people), ...packed, ...local];
   root.innerHTML = '<div class="stack so-page"></div>';
   const page = root.querySelector('.so-page');

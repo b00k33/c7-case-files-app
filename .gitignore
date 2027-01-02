@@ -7,3 +7,4 @@ data/backups/*
 # Study sets and research staging stay on this machine too.
 data/study-sets/
 data/study-staging/
+data/import/

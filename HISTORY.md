@@ -3733,3 +3733,28 @@ From my own review of v270 before the push: the picks are handed straight to the
 storage, which can be full); a waiting set's country stays a valid pick and stays in the menu for every job; the
 country menu comes back open after the rebuild, so several countries can be ticked in a row. Known and left: the
 search text in the menu and an open "name this filter" box are lost on the one tick that joins or drops a set.
+
+## v271 (2027-01-02): the import door for her own lists
+
+Her words 2026-12-30: "add data from my excel database"; her answer on 2 Jan to which shelf one sheet belongs:
+"Celebrity families". The sheet had only ever been read on a copy for counts: nothing from it was in C7.
+Built: `js/my-list.js`. A list is a private file in her data folder (`data/import/`, in `.gitignore`), made on her
+laptop from a copy of her sheet; the app only knows how to read one. People (Celebrities shelf) shows a button per
+list found. The door shows counts first (to add, new family cases, families already in C7 and joined, single people,
+already here, held back with the reason) and one Import button. Her tap first saves a safety copy
+(`db.backupNow`, named `before-import-…` so the tidy of old backups never removes it; if it cannot be saved, nothing
+is imported), then adds the people on the Celebrities shelf, each group of the sheet as one family case; one person
+alone becomes a person, not a family. Her own numbers are kept word for word in the person's notes and are never
+replaced. No online lookup. Held back, never guessed apart: a name with a number, a bracket or two people; anyone
+who is also on her private sheet.
+Seen on a copy of her data: the counts add up to the sheet's rows; the import ran in under two seconds; a second
+run adds nobody. Tests 80 of 80 (one new, with made up names). Not seen: the folder read and the safety copy on her
+own laptop (the test window cannot open a folder; there the copy went to browser storage).
+From my own review of v271 before the push (two reviewers, each finding checked again), all fixed: names are matched
+with the app's own fold (`privacy.foldName`: accents and letter forms too), so someone already on the private shelf
+can never be added again as a Celebrity; a name held back on one row is held on every row; a year alone is stored the
+app's way (a year range, no date); a family already in C7 is joined only when two or more of its people sit in the
+same family case (one shared name is not proof); a failed safety copy leaves no empty file. With these the copy of her
+data showed: 268 to add, 47 new family cases, 5 joined, 7 single people, 95 already here, 56 held back (55 odd names,
+1 private). Lesson: a perl script without `use utf8` writes an accented literal wrongly; write such test text as an
+escape.

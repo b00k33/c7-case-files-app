@@ -596,6 +596,29 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && dir
 // --- asset storage (data/assets/), keyed by content hash ---
 
 /**
+ * A safety copy of the data as it is now, made before a big import (v271). Its name does not start
+ * with "c7-", so the tidy of old backups never removes it. False when it could not be written.
+ */
+export async function backupNow(prefix) {
+  try {
+    const bytes = exportBytes();
+    if (!bytes || !bytes.length) return false;
+    const name = `${prefix}-${backupName().slice(3)}`;
+    if (mode === 'idb') { await idbSet('backups', name, bytes); return true; }
+    try {
+      const handle = await backupsHandle.getFileHandle(name, { create: true });
+      const w = await handle.createWritable();
+      await w.write(bytes);
+      await w.close();
+      return (await handle.getFile()).size > 0;
+    } catch (_) {
+      try { await backupsHandle.removeEntry(name); } catch (__) { /* nothing was made */ }
+      return false;
+    }
+  } catch (_) { return false; }
+}
+
+/**
  * The text of a file in her data folder, read only: null when there is no such file or the app is not
  * working from a folder. Used for the extra study sets, which stay on this computer (v270).
  */

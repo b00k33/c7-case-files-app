@@ -17,6 +17,7 @@ import { searchPeople, fillFromWikidata, fetchItemPhoto, savePhotoFromUrl } from
 import { renderAnimals, animalsCount } from './people-animals.js';
 import { renderSheet } from './people-sheet.js';
 import { openWikiPack } from '../wiki-pack.js';
+import { myLists, openMyList } from '../my-list.js';
 
 import { getShelfView, setShelfView, shelfOf, CELEBRITY, KNOWN } from '../privacy.js';
 const FILTER_KEY = 'c7-people-filter'; // the People filter tab she last picked
@@ -399,6 +400,16 @@ export async function render(root, ctx) {
   root.querySelector('#new-person-btn').addEventListener('click', () => openAddPerson(root.querySelector('#new-person-slot'), ctx));
   const wikiPackBtn = root.querySelector('#wiki-pack-btn');
   if (wikiPackBtn) wikiPackBtn.addEventListener('click', () => openWikiPack(root.querySelector('#new-person-slot'), ctx, () => render(root, ctx)));
+  // her own lists, kept in her data folder on this computer (v271): a button per list, only where one is found
+  if (wikiPackBtn) myLists().then((lists) => {
+    if (!wikiPackBtn.isConnected) return;
+    for (const l of [...lists].reverse()) {
+      const b = document.createElement('button');
+      b.className = 'zb'; b.type = 'button'; b.textContent = `My list: ${l.title}`;
+      b.addEventListener('click', () => openMyList(root.querySelector('#new-person-slot'), ctx, l, () => render(root, ctx)));
+      wikiPackBtn.after(b);
+    }
+  }).catch(() => {});
   const findPhotosBtn = root.querySelector('#find-photos-btn');
   if (findPhotosBtn) wireFindPhotos(findPhotosBtn, root.querySelector('#find-photos-slot'), ctx, people, () => render(root, ctx));
 

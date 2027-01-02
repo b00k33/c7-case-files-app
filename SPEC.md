@@ -4713,3 +4713,12 @@ A set of people too big or too private for the app's own packs lives in her data
 label. A set joins Patterns only while that country or its continent is ticked, on the Celebrities shelf only; it is
 never added to People, never synced, never in git or on the website. The country menu shows "+N when ticked"; the
 Sources page lists the set. Where there is no such folder (a phone), nothing changes.
+
+## 127. The import door for her own lists (v271, 2027-01-02)
+
+`data/import/index.json` lists private list files (`[{ key, file, title }]`); a list is
+`{ title, shelf, families: [{ name, rows: [{ name, birth, precision, note, hold }] }] }`. People on the Celebrities
+shelf shows "My list: <title>" where one is found. The door plans first (`planMyList`: new, already here, twice on the
+list, held back) and writes only on her tap, after a safety copy. New people go on the Celebrities shelf in the
+family the list gives; an existing Celebrity family case that already holds one of the family is joined; nobody
+already in C7 is moved or changed.

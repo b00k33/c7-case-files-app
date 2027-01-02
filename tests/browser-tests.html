@@ -13,6 +13,7 @@ import { planFamilies } from '../js/wiki-families.js';
 import { wealthRows, rankCells, foundings, ageBand, money, yearAnimal } from '../js/wealth.js';
 import { toStudyRows, withStudy, sexOf, sexBy, sexLine, sexBits } from '../js/study.js';
 import { CONTINENTS, continentOf, countryLabel } from '../js/continents.js';
+import { planMyList, birthOf } from '../js/my-list.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -617,6 +618,23 @@ test('continents: the country label is mapped, a typed people word reads as its 
   eq(['South african', 'Palestinian', 'Yemeni', 'american and british', 'AUSTRALIAN', 'new zealander', 'Trinidad and Tobago; United Kingdom'].map(continentOf), ['Africa', 'Asia', 'Asia', 'North America', 'Oceania', 'Oceania', 'North America']);
   eq(['England', 'Scotland', 'Wales', 'england', 'China'].map(countryLabel), ['United Kingdom', 'United Kingdom', 'United Kingdom', 'United Kingdom', "People's Republic of China"]);
   eq([countryLabel('Trinidad and Tobago'), countryLabel('south african'), countryLabel('Narnia and Oz')], ['Trinidad and Tobago', 'South Africa', 'Narnia and Oz']);
+});
+
+test('my list: new people are counted once, people already here and odd names are never added, a family already here is joined', () => {
+  const list = { families: [
+    { name: 'Family of Test One', rows: [{ name: 'Test One', birth: '1990-01-02', precision: 'day' }, { name: 'Test Two', birth: '1992', precision: 'year' }, { name: 'test one', birth: '' }, { name: 'Test Three and Four' }, { name: 'Test Five (12)' }] },
+    { name: 'Family of Held Person', rows: [{ name: 'Held Person', hold: 'private' }, { name: 'Already Here' }, { name: 'Also Here' }, { name: 'Test Six' }, { name: 'held  PERSON' }] },
+    { name: 'Family of Test Seven', rows: [{ name: 'Test Seven' }] },
+    { name: 'Family of Nobody New', rows: [{ name: 'ALREADY here' }, { name: '' }] },
+  ] };
+  const plan = planMyList(list, ['Already Here', 'Also Here', 'Zoe Sample'], new Map([['already here', 'case-9'], ['also here', 'case-9']]));
+  eq(plan.families.map((f) => [f.name, f.home, f.add.map((r) => r.name)]), [['Family of Test One', null, ['Test One', 'Test Two']], ['Family of Held Person', 'case-9', ['Test Six']], ['Family of Test Seven', null, ['Test Seven']]]);
+  const s = plan.stats;
+  eq([s.rows, s.add, s.already, s.twice, s.held.name, s.held.private, s.held.blank, s.newCases, s.joined, s.singles, s.yearOnly, s.noDate], [13, 4, 3, 1, 2, 2, 1, 1, 1, 1, 1, 2]);
+  // one shared name is not proof of the same family; an accent never hides someone already here; a year alone is stored as a year
+  const two = planMyList({ families: [{ name: 'Family of Test Eight', rows: [{ name: 'Already Here' }, { name: 'Test Eight' }, { name: 'Test Nine' }, { name: 'Zo\u00eb Sample' }] }] }, ['Already Here', 'Zoe Sample'], new Map([['already here', 'case-9']]));
+  eq([two.families[0].home, two.families[0].add.length, two.stats.already], [null, 2, 2]);
+  eq([birthOf({ birth: '1992' }), birthOf({ birth: '1990-01-02' }), birthOf({ birth: '12/3' })], [{ birth_date: null, birth_precision: 'year', birth_year_min: 1992, birth_year_max: 1992 }, { birth_date: '1990-01-02', birth_precision: 'day' }, { birth_date: null, birth_precision: 'unknown' }]);
 });
 
 test('western sign: the day a sign starts belongs to it; element and modality follow the sign; no full date, no sign', () => {
