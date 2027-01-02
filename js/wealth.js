@@ -67,7 +67,7 @@ export function foundings(rows) {
       const age = r.ok ? year - r.year : null;
       const py = r.ok ? personalYear(`${String(r.year).padStart(4, '0')}-${String(r.month).padStart(2, '0')}-${String(r.day).padStart(2, '0')}`, year) : null;
       out.push({
-        year, date: c.d, full, company: c.n, industry: c.t || '', founder: r.name, rank: r.rank,
+        year, date: c.d, full, company: c.n, industry: c.t || '', founder: r.name, rank: r.rank, sex: r.sex || '',
         age: age != null && age >= 10 && age <= 95 ? age : null,
         personalYear: py && py.ok ? py.value : null,
         animal: yearAnimal(year),

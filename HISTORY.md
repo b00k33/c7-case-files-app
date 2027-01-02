@@ -3574,3 +3574,21 @@ with the same rows, split, Most and Least, open list and pickers. Patterns shows
 violet, already in the look. Her pick (signs only, with elements, or all three) is asked Wed 6 Jan through 33; the
 pictures and the question are in the parent folder, `mocks/c7-western/`. Tests 76 of 76; seen on the study library
 alone at 1220 and 360 in a test window. To go live after her pick: make her choice the default, bump the version, push.
+
+## v262 (2027-01-02): picks you can take off, women and men on every statistic, star sign chart
+
+Her words the same day, through 33 and 22: "cant see if i can unselect categories or save filter analysis - make this
+easier"; "show male - female ration for all statistics regardless of astrology"; "include western astrology analysis
+too"; then "work on it now i want it done now".
+- Patterns filters: every picked job, group and the country is a chip with its own x beside the two buttons, and Clear
+  takes them all off. Unticking inside the menu and Everyone still work. Saving a filter does not exist: asked of her.
+- Women and men: a "Whole group" line under the Patterns filters, the split on every Wealth chart (people and
+  foundings, by the founder), on the Wealth title line and beside each Traits gallery count. People with no sex
+  recorded are left out of the two shares and counted in words ("14 with no sex recorded"); never guessed.
+  `sexBits`, `sexBy`, `sexLine` in `js/study.js`. 157 Wealth people got their recorded sex from Wikidata (3 have none).
+- Star sign: a fourth chart on Patterns, the same rows, filters and open list, named as Wealth already names it. It
+  takes the next grid place under Life path (four do not fit side by side at 1220). Element and Modality stay behind
+  the `c7-western` word (`element`, `all`) until she asks for them.
+- Not counted as statistics and left alone: the People, Cases, Review and Inbox list counts.
+Tests 77 of 77. Seen on a copy at 1220 and 360: Patterns and Wealth, no page overflow. Not seen: her own window,
+the other three grounds, hover.

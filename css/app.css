@@ -3415,4 +3415,20 @@ body:has(#page-root .subject-layout .zd-name) #page-title { visibility: hidden; 
 .oc-sign .oc-job, .oc-element .oc-job, .oc-modality .oc-job { background: var(--violet); }
 .oc-sign .or-val { width: 82px; }
 .oc-modality .or-val { width: 62px; }
-@media (min-width: 1101px) { .or-grid.or-w5 .oc-sign .or-track, .or-grid.or-w6 .oc-sign .or-track, .or-grid.or-w6 .oc-modality .or-track { min-width: 30px; } .or-grid.or-w5 .oc-sign .or-sex, .or-grid.or-w6 .oc-sign .or-sex, .or-grid.or-w6 .oc-modality .or-sex { width: 88px; } .or-grid.or-w4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; } .or-grid.or-w5, .or-grid.or-w6 { row-gap: 18px; } }
+@media (min-width: 1101px) { .or-grid.or-w5 .oc-sign .or-track, .or-grid.or-w6 .oc-sign .or-track, .or-grid.or-w6 .oc-modality .or-track { min-width: 30px; } .or-grid.or-w5 .oc-sign .or-sex, .or-grid.or-w6 .oc-sign .or-sex, .or-grid.or-w6 .oc-modality .or-sex { width: 88px; } .or-grid.or-w4, .or-grid.or-w5, .or-grid.or-w6 { row-gap: 18px; } }
+
+/* Patterns filters: every pick is a chip with its own x, and Clear (her words 2027-01-02); the group's women and men line */
+.os-picks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.os-picks:empty { display: none; }
+.os-pick { height: 26px; padding: 0 9px; }
+.os-pick i { font-style: normal; margin-left: 5px; color: var(--text-2); }
+.os-total { margin: 8px 0 2px; font-size: 12px; color: var(--text-2); }
+.os-total span { margin-left: 6px; }
+.os-total span:first-child { color: var(--text); }
+.pt-sex { width: auto; margin-left: 8px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.we-sexline { margin-left: 12px; font-size: 12px; color: var(--text-2); }
+.we-sexline span + span { margin-left: 8px; }
+.we-page .or-track s { position: absolute; right: 0; top: 0; bottom: 0; }
+@media (max-width: 1900px) { .we-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .we-grid4, .we-grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .os-pick { height: 40px; } .we-page .or-n { display: none; } .we-page .or-tail { width: 48px; } .we-page .or-track { min-width: 28px; } .we-page .or-row { gap: 6px; } .we-wide .or-val { width: 92px; } }

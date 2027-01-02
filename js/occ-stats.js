@@ -14,7 +14,7 @@ export const MEASURES = [
 // Western astrology (her words 2027-01-02: "include western astrology analysis too"). Counted with the
 // three above; Patterns shows them only when its switch is on, until she picks the shape.
 export const WESTERN = [
-  ["sign", "Western sign", SIGN_ORDER],
+  ["sign", "Star sign", SIGN_ORDER],
   ["element", "Element", ["Fire", "Earth", "Air", "Water"]],
   ["modality", "Modality", ["Cardinal", "Fixed", "Mutable"]],
 ];

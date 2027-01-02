@@ -61,3 +61,27 @@ export async function loadNatMap() {
   natCache = map;
   return map;
 }
+
+// The small women and men form used on every statistic (her words 2027-01-02: "show male - female
+// ration for all statistics regardless of astrology"). People with no sex recorded are never guessed:
+// they are left out of the two shares and counted on their own.
+/** For one bar: [the men overlay for the bar, the "♀ x% ♂ y%" text]. s = { f, m }. */
+export function sexBits(s) {
+  const t = s ? s.f + s.m : 0;
+  if (!t) return ['', '<span class="or-sex"></span>'];
+  const f = Math.round((100 * s.f) / t);
+  return [`<s style="width:${100 - f}%"></s>`, `<span class="or-sex" title="${s.f} women, ${s.m} men">♀ ${f}% ♂ ${100 - f}%</span>`];
+}
+/** Women and men per value: Map(value -> { f, m }). */
+export function sexBy(items, valueOf) {
+  const by = new Map();
+  for (const it of items) { const v = valueOf(it); if (v == null || v === '' || !it.sex) continue; const c = by.get(v) || { f: 0, m: 0 }; c[it.sex] += 1; by.set(v, c); }
+  return by;
+}
+/** One line for a whole group: "1,982 people ♀ 12% ♂ 88%, 14 with no sex recorded". */
+export function sexLine(items, withCount = true) {
+  const f = items.filter((r) => r.sex === 'f').length; const m = items.filter((r) => r.sex === 'm').length;
+  const none = items.length - f - m;
+  const share = f + m ? `♀ ${Math.round((100 * f) / (f + m))}% ♂ ${100 - Math.round((100 * f) / (f + m))}%` : '';
+  return [withCount ? `<b>${items.length}</b> ${items.length === 1 ? 'person' : 'people'}` : '', share ? `<span title="${f} women, ${m} men">${share}</span>` : '', none ? `<span>${none} with no sex recorded</span>` : ''].filter(Boolean).join(' ');
+}

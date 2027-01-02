@@ -242,7 +242,7 @@ now. New build entries go in `HISTORY.md`; only a rule that still binds is added
 
 **Where a section above is older than a rule below, the newer rule wins.** Lines above known to be out of date: the
 phone tab order and home page (People is first since v213); "Contradictions" and "Dashboard (old)" were removed
-(v186); Import left the person tabs (v226); the test suite is 76/76, not 44/44; a person opens on the Tree tab
+(v186); Import left the person tabs (v226); the test suite is 77/77, not 44/44; a person opens on the Tree tab
 (Tree · Profile · Evidence · More), not Profile (v233).
 **Open, her word needed:** "anything visible gets a mock first" (code6 section) against "always push live" and the
 lively pages built without mocks (v205–v211). Until she says, show a mock for a new visible design.
@@ -344,6 +344,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Patterns bars (her words 2026-12-31, SPEC §124): each bar is split women solid, men lighter, shares beside it; a tapped row opens its people under the charts with the nationality shares on the head line. Sex and nationality come from Wikidata packs or from what she typed, never guessed from a name. (v258)
 - Patterns pickers (her words 2026-12-31): the job picker takes several ticks (any of them, each person once; Everyone clears) and a nationality picker sits beside it, both A to Z with a search box. (v259)
 - Her seven look picks (2026-12-31, one picture question each): sync and save are one dot on the title line, words only when something needs her; every two way switch is one framed strip; table headers are plain bold like the Sheet; a section heading is the panel title look (sentence case, 15px, thin line); Faces has no fact line; People has three tabs (Sheet, Faces, Companies) with the face filters as chips inside Faces. Keep these. (v260)
+- Her words 2027-01-02: every Patterns pick is a chip with its own x, with Clear beside them; every statistic shows women and men in the small Patterns form, and people with no sex recorded are counted in words, never guessed; Patterns has a Star sign chart (start days of `js/western.js`, a start day belongs to the sign it starts). Element and Modality are built but off until she asks. (v262)
 - Patterns › Numbers by occupation (her words 2026-12-31: "use mostly visuals to communicate data"): charts carry the data, words stay a short key; do not add explanatory paragraphs or tables back. (v242)
 - Cases lists no single-person case (her word 2026-12-31: "no single people in cases") and shows its tiles in bands by kind: Families, Companies, Series, Events. She chose to keep the Cases page, not rename it. (v243)
 - Relatives and family cases (her pick 2026-12-31: "Everything Wikipedia lists", SPEC §122): a bulk add checks `store.listPeopleKeys()` (everyone, Fun & Zodiac too), runs one at a time (`wikiJob`), and turns the audit line off (`setBulkImport`). People in her own cases are never moved; Known people are never touched. (v250)
@@ -458,7 +459,7 @@ lively pages built without mocks (v205–v211). Until she says, show a mock for 
 - Setting `c7-current-case` in localStorage does not switch case; use `ctx.setCaseId`. (v225)
 - The hidden pane freezes animations/lazy images at frame one, never fires `ResizeObserver`, reports a touch pointer, can't fake hover; folder mode and real sync can't be tested. Report these as not seen. (v189, v205–v225)
 - In the hidden pane `img.decode()` never settles and a smooth scroll never moves: for a test, patch `Element.prototype.scrollIntoView` to `behavior: 'auto'` in that tab only, and add a style turning animation off to see the settled page. (v232)
-- `tests/browser-tests.html` (76/76 after the western sign build, 2027-01-02) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
+- `tests/browser-tests.html` (77/77 at `v262`) does not cover case routing or Wikidata modules. (v121, v228, v232, v233)
 - Phone checks in the test window: the mobile size also emulates a touch phone, so C7's 44px phone button floor (`max-width: 640px`) applies; compare `document.documentElement.scrollWidth` with `innerWidth` (a wide child widens the whole page and `innerWidth` grows with it). (v233)
 - Interconnected or data-merge changes get an adversarial multi-lens review before push (ask what happens when merged things reference each other). (v86, v112)
 - A failed agent's "not confirmed" is not a refutation; re-check. Re-run coverage searches wider (e.g. `createPerson(` including `store.js`) and grep for reachability after removals. (v87, v89, v186)

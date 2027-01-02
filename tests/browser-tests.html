@@ -11,7 +11,7 @@ import { jobsWithDates, compareJob, topTrends } from '../js/occ-stats.js';
 import { planPack, planCompanies } from '../js/wiki-pack.js';
 import { planFamilies } from '../js/wiki-families.js';
 import { wealthRows, rankCells, foundings, ageBand, money, yearAnimal } from '../js/wealth.js';
-import { toStudyRows, withStudy, sexOf } from '../js/study.js';
+import { toStudyRows, withStudy, sexOf, sexBy, sexLine, sexBits } from '../js/study.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -583,6 +583,15 @@ test('wealth: rows, most and least, foundings with age and the year animal', () 
   const c = rankCells(rows, (r) => r.country);
   eq([c.total, c.cells[0].value, c.cells[0].n], [2, 'Testland', 2]);
   eq([ageBand(19), ageBand(24), ageBand(52), money(5e9), money(79e10)], ['under 20', '20 to 24', '50 and over', '$5.0 B', '$790 B']);
+});
+
+test('women and men: shares leave out people with no sex recorded, who are counted on their own', () => {
+  const g = [{ sex: 'f', v: 1 }, { sex: 'm', v: 1 }, { sex: 'm', v: 1 }, { sex: '', v: 1 }, { sex: 'f', v: 2 }, { sex: 'm', v: null }];
+  const by = sexBy(g, (r) => r.v);
+  eq([by.get(1), by.get(2), by.has(null)], [{ f: 1, m: 2 }, { f: 1, m: 0 }, false]);
+  const line = sexLine(g);
+  eq([line.includes('<b>6</b> people'), line.includes('♀ 40% ♂ 60%'), line.includes('1 with no sex recorded')], [true, true, true]);
+  eq([sexLine([{ sex: '' }], false), sexBits(null)[0], sexBits({ f: 1, m: 3 })[1].includes('♀ 25% ♂ 75%')], ['<span>1 with no sex recorded</span>', '', true]);
 });
 
 test('western sign: the day a sign starts belongs to it; element and modality follow the sign; no full date, no sign', () => {

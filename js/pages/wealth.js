@@ -6,12 +6,13 @@ import { MEASURES } from '../occ-stats.js';
 import { zodiacGroup, emptyState } from '../indicators.js';
 import { zdIcon } from '../ui.js';
 import { loadWealth, wealthRows, rankCells, foundings, money, SIGNS, AGE_BANDS, ageBand } from '../wealth.js';
+import { loadSexMap, sexOf, sexBits, sexBy, sexLine } from '../study.js';
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
 
 /** One ranked chart. cls picks the bar colour (oc-lp gold, oc-energy mint, oc-animal by group, oc-plain violet). */
-export function rankChartHtml(cls, label, { cells, total }, { tags = true, animal = false, said = null } = {}) {
+export function rankChartHtml(cls, label, { cells, total }, { tags = true, animal = false, said = null, sex = null } = {}) {
   const max = Math.max(...cells.map((c) => c.share), 0.01);
   const w = (x) => Math.max(x > 0 ? 1 : 0, Math.round((x / max) * 100));
   return `<div class="oc-chart ${cls}"><div class="oc-title">${esc(label)}${total === said ? '' : ` <span class="we-of">${total}</span>`}</div><div class="or-rows">${cells.map((c, i) => {
@@ -19,8 +20,8 @@ export function rankChartHtml(cls, label, { cells, total }, { tags = true, anima
     const tag = !tags ? '' : (i === 0 ? '<span class="or-tag or-lead">Most</span>' : (i === cells.length - 1 ? '<span class="or-tag or-least">Least</span>' : ''));
     return `<div class="or-row${i === 0 ? ' or-first' : ''}${i === cells.length - 1 ? ' or-last' : ''}${grp}" title="${esc(`${c.value}: ${c.n} of ${total}, ${pct(c.share)}`)}">
       <b class="or-val">${esc(c.value)}</b>
-      <span class="or-track"><i class="oc-job" style="width:${w(c.share)}%"></i></span>
-      <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span><span class="or-tail">${tag}</span></div>`;
+      <span class="or-track"><i class="oc-job" style="width:${w(c.share)}%">${sex ? sexBits(sex.get(c.value))[0] : ''}</i></span>
+      <span class="or-pct">${pct(c.share)}</span><span class="or-n">${c.n}</span>${sex ? sexBits(sex.get(c.value))[1] : ''}<span class="or-tail">${tag}</span></div>`;
   }).join('')}</div></div>`;
 }
 
@@ -29,6 +30,7 @@ const TOP_KEY = 'c7-wealth-top';
 export async function render(root, ctx) {
   let pack = [];
   try { pack = await loadWealth(); } catch (_) { pack = []; }
+  const sexMap = await loadSexMap();
   if (!pack.length) {
     root.innerHTML = '<div class="stack"></div>';
     root.querySelector('.stack').appendChild(emptyState({ missing: 'The list is not here yet.', why: 'It comes with the app. Open C7 once with the internet on.' }));
@@ -39,9 +41,12 @@ export async function render(root, ctx) {
 
   const paint = () => {
     const rows = wealthRows(pack, top);
+    rows.forEach((r) => { r.sex = sexOf('', r.id, sexMap); }); // from Wikidata, never guessed from a name
     const dated = rows.filter((r) => r.ok);
     const fo = foundings(rows);
     const byKey = (key) => rankCells(dated, (r) => r[key], MEASURES.find((m) => m[0] === key)[2]);
+    const sx = (items, fn) => sexBy(items, fn);
+    const foA = fo.filter((f) => f.age != null);
     const years = new Map();
     for (const f of fo) { if (!years.has(f.year)) years.set(f.year, []); years.get(f.year).push(f); }
     const yMin = fo.length ? Math.max(1850, fo[0].year) : 1900; const yMax = new Date().getFullYear();
@@ -57,27 +62,27 @@ export async function render(root, ctx) {
 
     root.innerHTML = `<div class="stack we-page">
       <div class="zd-head">
-        <div class="zd-top"><span class="zd-since">${zdIcon('user')}<span><b>${rows.length}</b> richest on Wikidata, each figure with its year</span></span></div>
+        <div class="zd-top"><span class="zd-since">${zdIcon('user')}<span><b>${rows.length}</b> richest on Wikidata, each figure with its year</span><span class="we-sexline">${sexLine(rows, false)}</span></span></div>
         <div class="zd-who"><div class="zd-id"><div class="zd-name">Wealth</div></div></div>
         <div class="zd-btns"><span class="zd-shelf" role="group" aria-label="How many people">${[100, 1000].map((n) => `<button type="button" data-top="${n}" class="zb${top === n ? ' on' : ''}" aria-pressed="${top === n}">Top ${n}</button>`).join('')}</span></div>
       </div>
 
       <div class="panel"><div class="panel-title">Most and least · ${dated.length} of ${rows.length} with a full birth date</div>
         <div class="or-grid we-grid4">
-          ${rankChartHtml('oc-lp', 'Life path', byKey('lp'), { said: dated.length })}
-          ${rankChartHtml('oc-animal', 'Chinese animal', byKey('animal'), { animal: true, said: dated.length })}
-          ${rankChartHtml('oc-energy', 'Energy', byKey('energy'), { said: dated.length })}
-          ${rankChartHtml('oc-plain', 'Star sign', rankCells(dated, (r) => r.sign, SIGNS), { said: dated.length })}
+          ${rankChartHtml('oc-lp', 'Life path', byKey('lp'), { said: dated.length, sex: sx(dated, (r) => r.lp) })}
+          ${rankChartHtml('oc-animal', 'Chinese animal', byKey('animal'), { animal: true, said: dated.length, sex: sx(dated, (r) => r.animal) })}
+          ${rankChartHtml('oc-energy', 'Energy', byKey('energy'), { said: dated.length, sex: sx(dated, (r) => r.energy) })}
+          ${rankChartHtml('oc-plain', 'Star sign', rankCells(dated, (r) => r.sign, SIGNS), { said: dated.length, sex: sx(dated, (r) => r.sign) })}
         </div>
       </div>
 
-      <div class="panel"><div class="panel-title">When they founded · ${fo.length} companies with a founding year</div>
+      <div class="panel"><div class="panel-title">When they founded · ${fo.length} companies with a founding year <span class="we-of">founders ${sexLine(fo, false)}</span></div>
         <div class="or-grid we-grid4">
-          ${rankChartHtml('oc-plain we-wide', 'Age at founding', rankCells(fo.filter((f) => f.age != null), (f) => ageBand(f.age), AGE_BANDS))}
-          ${rankChartHtml('oc-lp', 'Founder’s personal year', rankCells(fo, (f) => f.personalYear, [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22]))}
-          ${rankChartHtml('oc-animal', 'Animal of the founding year', rankCells(fo, (f) => f.animal, MEASURES[1][2]), { animal: true })}
-          ${rankChartHtml('oc-lp', 'Company life path', rankCells(fo, (f) => f.coLp, MEASURES[0][2]))}
-          ${rankChartHtml('oc-energy', 'Company energy', rankCells(fo, (f) => f.coEnergy, MEASURES[2][2]))}
+          ${rankChartHtml('oc-plain we-wide', 'Age at founding', rankCells(foA, (f) => ageBand(f.age), AGE_BANDS), { sex: sx(foA, (f) => ageBand(f.age)) })}
+          ${rankChartHtml('oc-lp', 'Founder’s personal year', rankCells(fo, (f) => f.personalYear, [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22]), { sex: sx(fo, (f) => f.personalYear) })}
+          ${rankChartHtml('oc-animal', 'Animal of the founding year', rankCells(fo, (f) => f.animal, MEASURES[1][2]), { animal: true, sex: sx(fo, (f) => f.animal) })}
+          ${rankChartHtml('oc-lp', 'Company life path', rankCells(fo, (f) => f.coLp, MEASURES[0][2]), { sex: sx(fo, (f) => f.coLp) })}
+          ${rankChartHtml('oc-energy', 'Company energy', rankCells(fo, (f) => f.coEnergy, MEASURES[2][2]), { sex: sx(fo, (f) => f.coEnergy) })}
         </div>
       </div>
 
@@ -90,8 +95,8 @@ export async function render(root, ctx) {
 
       <div class="panel"><div class="panel-title">Where and what</div>
         <div class="or-grid we-grid2">
-          ${rankChartHtml('oc-plain we-wide', 'Country', (() => { const r = rankCells(rows, (x) => x.country); return { cells: r.cells.slice(0, 12), total: r.total }; })(), { tags: false })}
-          ${rankChartHtml('oc-plain we-wide', 'Industry of the company', (() => { const r = rankCells(fo, (f) => f.industry); return { cells: r.cells.slice(0, 12), total: r.total }; })(), { tags: false })}
+          ${rankChartHtml('oc-plain we-wide', 'Country', (() => { const r = rankCells(rows, (x) => x.country); return { cells: r.cells.slice(0, 12), total: r.total }; })(), { tags: false, sex: sx(rows, (x) => x.country) })}
+          ${rankChartHtml('oc-plain we-wide', 'Industry of the company', (() => { const r = rankCells(fo, (f) => f.industry); return { cells: r.cells.slice(0, 12), total: r.total }; })(), { tags: false, sex: sx(fo, (f) => f.industry) })}
         </div>
       </div>
 
