@@ -3779,3 +3779,24 @@ Six lines bunch on a phone (22's check of v269). Built the idea 22 agreed: tap a
 line stays bright while the others dim; tap it again and all come back. Nothing changes until tapped, no new colour.
 The pick survives a change of measure. Legend names are buttons, 44 high at phone width. Tests 80 of 80; seen at 360
 with six real lines. The import door is not touched.
+
+## v274 (2027-01-02): the import door made safe (22's check of v271 on a copy)
+
+22's check found the door not safe to tap: likely duplicates under another spelling, rows that are not names, a half
+done import after an error or a reload, and no record of what was added. Rebuilt around one rule: never guess.
+- Same birth date as someone in C7: another spelling, word order or a middle name counts as already here
+  (`sameName`); a shared first name or surname alone is held back ("the same person or a twin").
+- The same name with a different birth date, in C7 or twice on the list, is held back, not dropped as "already here".
+  "Already in C7" and "twice on the list" are counted apart.
+- A row with a word such as son, daughter or twins is not a name: held back.
+- All or nothing: `db.allOrNothing` holds every save and keeps sync out while the batch runs, and puts the data back
+  exactly as it was if anything throws. The plan is made again at the moment of the tap.
+- The ids the import adds are kept in `meta` under `import:<list>:<time>` (people and cases), so exactly those can be
+  found again.
+- A name typed all in small letters gets its capitals (`titleCaseName`); any other name is kept as typed.
+- Cancel on the counts screen. When she is signed in, a sync runs before the plan, so what another device added is
+  seen first.
+Seen on a copy of her data: 219 to add (43 new family cases, 5 joined, 10 single people), 93 already in C7, 8 twice
+on the list, 99 held back (55 odd names, 20 same date and part of the name, 12 not names, 11 same name with another
+date, 1 private); an injected error at the 120th person left people and cases unchanged; a real run added 219 in
+under a second; a second run adds nobody. Tests 80 of 80.

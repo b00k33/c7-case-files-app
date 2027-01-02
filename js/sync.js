@@ -329,7 +329,7 @@ async function migrateIfFirst() {
 }
 
 export async function syncNow() {
-  if (!sb || !session || running || !db.isReady()) return;
+  if (!sb || !session || running || !db.isReady() || db.isHeld()) return; // never in the middle of an all or nothing batch
   // no signal: nothing is tried and nothing is lost. The outbox keeps every change and the next run sends it.
   if (typeof navigator !== 'undefined' && navigator.onLine === false) { setState({ status: 'offline', pending: pendingCount(), error: null }); return; }
   running = true;

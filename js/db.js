@@ -531,7 +531,7 @@ async function pruneIdbBackups() {
 }
 
 export async function persist() {
-  if (!db || !dirty) return;
+  if (!db || !dirty || saveHold) return; // nothing is saved in the middle of an all or nothing batch
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
   setState({ saveState: 'saving' });
   try {
@@ -594,6 +594,32 @@ window.addEventListener('pagehide', () => { if (dirty) persist(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && dirty) persist(); });
 
 // --- asset storage (data/assets/), keyed by content hash ---
+
+// All or nothing (v274). A big import must never be left half done: while the batch runs nothing is
+// saved to disk and sync does not run; if anything throws, the data is put back exactly as it was.
+let saveHold = false;
+export function isHeld() { return saveHold; }
+export async function allOrNothing(fn) {
+  if (!db) throw new Error('database not open');
+  if (saveHold) throw new Error('another batch is running');
+  const before = db.export();
+  const wasDirty = dirty;
+  saveHold = true;
+  try {
+    const out = await fn();
+    saveHold = false;
+    markDirty();
+    return out;
+  } catch (e) {
+    const Database = db.constructor;
+    try { db.close(); } catch (_) { /* the old copy is dropped either way */ }
+    db = new Database(before);
+    saveHold = false;
+    dirty = wasDirty;
+    setState({ saveState: wasDirty ? 'unsaved' : 'saved' });
+    throw e;
+  }
+}
 
 /**
  * A safety copy of the data as it is now, made before a big import (v271). Its name does not start

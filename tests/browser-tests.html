@@ -13,7 +13,7 @@ import { planFamilies } from '../js/wiki-families.js';
 import { wealthRows, rankCells, foundings, ageBand, money, yearAnimal } from '../js/wealth.js';
 import { toStudyRows, withStudy, sexOf, sexBy, sexLine, sexBits } from '../js/study.js';
 import { CONTINENTS, continentOf, countryLabel } from '../js/continents.js';
-import { planMyList, birthOf } from '../js/my-list.js';
+import { planMyList, birthOf, sameName, shownName } from '../js/my-list.js';
 import { clash, trine, harmony, same, relation } from '../js/relations.js';
 import { expectedCounts } from '../js/stats.js';
 import { parseDate, parseProfileText } from '../js/profile-parse.js';
@@ -635,6 +635,18 @@ test('my list: new people are counted once, people already here and odd names ar
   const two = planMyList({ families: [{ name: 'Family of Test Eight', rows: [{ name: 'Already Here' }, { name: 'Test Eight' }, { name: 'Test Nine' }, { name: 'Zo\u00eb Sample' }] }] }, ['Already Here', 'Zoe Sample'], new Map([['already here', 'case-9']]));
   eq([two.families[0].home, two.families[0].add.length, two.stats.already], [null, 2, 2]);
   eq([birthOf({ birth: '1992' }), birthOf({ birth: '1990-01-02' }), birthOf({ birth: '12/3' })], [{ birth_date: null, birth_precision: 'year', birth_year_min: 1992, birth_year_max: 1992 }, { birth_date: '1990-01-02', birth_precision: 'day' }, { birth_date: null, birth_precision: 'unknown' }]);
+  // v274, never guess: with the same birth date another spelling, word order or a middle name is the same person;
+  // a shared first name or surname alone is held back; a word such as son or twins is not a name; the same name
+  // with another birth date is held back, here and on the list itself
+  const here = [{ name: 'Anna Marie Example', birth: '1980-05-06' }, { name: 'Jon Sampel', birth: '1970-01-02' }, { name: 'Kim Sample', birth: '1999-09-09' }, { name: 'Pat Person', birth: '1960-03-03' }, { name: 'Lee Undated', birth: '' }];
+  const p3 = planMyList({ families: [{ name: 'Family of Checks', rows: [
+    { name: 'Anna Example', birth: '1980-05-06' }, { name: 'Sampel Jon', birth: '1970-01-02' }, { name: 'John Sample', birth: '1970-01-02' },
+    { name: 'Kim Other', birth: '1999-09-09' }, { name: 'Max Sample', birth: '1999-09-09' }, { name: 'Pat Person', birth: '1961-04-04' }, { name: 'Lee Undated', birth: '1950-01-01' },
+    { name: 'Example son' }, { name: 'twins' }, { name: 'New Person', birth: '2001-01-01' }, { name: 'new person', birth: '2002-02-02' }, { name: 'New Person', birth: '2001-01-01' }, { name: 'ada lovelace test' },
+  ] }] }, here);
+  eq([p3.stats.add, p3.stats.already, p3.stats.twice, p3.stats.held.maybe, p3.stats.held.differ, p3.stats.held.notname], [2, 4, 1, 2, 2, 2]);
+  eq(p3.families[0].add.map((r) => shownName(r.name)), ['New Person', 'Ada Lovelace Test']);
+  eq([sameName(['anna', 'example'], ['anna', 'marie', 'example']), sameName(['jon', 'sampel'], ['john', 'sample']), sameName(['kim', 'other'], ['kim', 'sample']), shownName('Mary McTest'), shownName('vincent van test')], [true, true, false, 'Mary McTest', 'Vincent van Test']);
 });
 
 test('western sign: the day a sign starts belongs to it; element and modality follow the sign; no full date, no sign', () => {
