@@ -233,6 +233,8 @@ async function traitsGalleryPanel(ctx) {
 let handoff = null; // the picks a panel hands to the one that replaces it when a study set joins or leaves
 async function occupationStatsPanel(ctx) {
   const handed = handoff; handoff = null;
+  const keptNow = () => { try { return localStorage.getItem(`c7-patterns-filter:${getShelfView()}`); } catch (_) { return null; } };
+  const keptAtStart = keptNow();
   const people = (await ctx.store.listAllPeople()).filter((p) => shelfOf(p) === getShelfView());
   // the study library joins the count on the Celebrities shelf only; Known people are never mixed with it
   const sexMap = await loadSexMap();
@@ -332,7 +334,8 @@ async function occupationStatsPanel(ctx) {
     gone = [...job.map((k) => names[k] || k.replace(/^\w+:/, '')), ...nat.map(natName)];
   };
   { const f = clean(handed || readJson(FKEY, null)); sel = f.sel; nats = f.nats; settle(); if (!gone.length && handed && handed.gone) gone = handed.gone; }
-  const remember = () => { try { localStorage.setItem(FKEY, JSON.stringify({ sel, nats })); } catch (_) { /* storage full or off: the filter still works for this visit */ } };
+  // a panel that is not on the page (still being built, or thrown away because she left) never writes over picks made since it started
+  const remember = () => { if (!panel.isConnected && keptNow() !== keptAtStart) return; try { localStorage.setItem(FKEY, JSON.stringify({ sel, nats })); } catch (_) { /* storage full or off: the filter still works for this visit */ } };
   const keepSaved = () => { try { localStorage.setItem(SKEY, JSON.stringify(saved)); } catch (_) { /* as above */ } };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const KEY_LABEL = { lp: 'Life path', animal: 'Chinese animal', energy: 'Energy', sign: 'Star sign', element: 'Element', modality: 'Modality' };

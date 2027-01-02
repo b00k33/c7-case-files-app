@@ -3862,3 +3862,8 @@ Seen on a copy with the file slowed by 1.5 and 2.5 seconds, at 1440 and 360. Tes
 Seen on a copy: 118 to add (27 new family cases, 4 joined, 14 single people), 92 already here, 3 twice, 206 held; one
 whole import run there. The first version of the date rule also held a child named after a parent: found by comparing
 the add list before and after. Tests 82 of 82. Real sync and her folder not seen.
+
+**2027-01-02, v279: leaving Patterns while a set loads keeps the newest ticks.** Found by 22. The panel being built was
+thrown away when she left, but it still saved the older picks it was built with. A panel that is not on the page now
+saves only if nothing was picked since it started. Seen on a copy with the file slowed by 2 seconds: an untick and an
+added country both survive leaving and coming back. Tests 82 of 82. Import door and list file unchanged.
