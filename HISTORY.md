@@ -3772,3 +3772,10 @@ escape.
 - The sex pack: a download that hangs is given 4 s, then the page draws without the shares and the next open tries
   again.
 Tests 80 of 80. The import door (`js/my-list.js`) is not touched by this release.
+
+## v273 (2027-01-02): one line bright, the others dim
+
+Six lines bunch on a phone (22's check of v269). Built the idea 22 agreed: tap a country's name in the legend and its
+line stays bright while the others dim; tap it again and all come back. Nothing changes until tapped, no new colour.
+The pick survives a change of measure. Legend names are buttons, 44 high at phone width. Tests 80 of 80; seen at 360
+with six real lines. The import door is not touched.

@@ -370,6 +370,7 @@ async function occupationStatsPanel(ctx) {
   // Three lines use the look's three colours. A fourth waits for her colour pick: no colour is invented here.
   const LINE_COLOURS = ['var(--oc-lp)', 'var(--oc-energy)', 'var(--violet)', 'var(--red)', 'var(--line-lime)', 'var(--line-white)']; // her pick 2027-01-02: coral, lime, white for lines 4 to 6; lime and white are for lines only
   let lineKey = 'lp';
+  let solo = ''; // the country whose line is kept bright while the others dim (a tap on its name; tap again to restore)
   const lines = () => {
     if (!nats.length) return '';
     const [key, , values] = shown.find((m) => m[0] === lineKey) || shown[0];
@@ -382,14 +383,15 @@ async function occupationStatsPanel(ctx) {
     const W = 1000; const H = 200; const pad = 10;
     const x = (i) => (values.length > 1 ? pad + (i * (W - 2 * pad)) / (values.length - 1) : W / 2);
     const y = (s) => H - pad - (s / top) * (H - 2 * pad);
+    if (!picks.some((p) => p.name === solo)) solo = '';
     const svg = picks.map((p) => {
       const pts = values.map((v, i) => [x(i), y((p.by.get(v) || { share: 0 }).share), p.by.get(v) || { n: 0, share: 0 }, v]);
-      return `<polyline class="ol-line" style="stroke:${p.colour}" points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ')}"/>`
-        + pts.map(([a, b, c, v]) => `<line class="ol-dot" style="stroke:${p.colour}" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${a.toFixed(1)}" y2="${b.toFixed(1)}"><title>${esc(`${p.name}, ${KEY_LABEL[key]} ${v}: ${c.n} of ${p.n} people, ${pct(c.share)}`)}</title></line>`).join('');
+      return `<g class="ol-g${solo && p.name !== solo ? ' ol-dim' : ''}"><polyline class="ol-line" style="stroke:${p.colour}" points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ')}"/>`
+        + pts.map(([a, b, c, v]) => `<line class="ol-dot" style="stroke:${p.colour}" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${a.toFixed(1)}" y2="${b.toFixed(1)}"><title>${esc(`${p.name}, ${KEY_LABEL[key]} ${v}: ${c.n} of ${p.n} people, ${pct(c.share)}`)}</title></line>`).join('') + '</g>';
     }).join('');
     return `<div class="oc-title">Countries as lines</div>
       <div class="ol-bar"><span class="zd-shelf" role="group" aria-label="What the lines show">${shown.map(([k, l]) => `<button type="button" class="zb${k === key ? ' on' : ''}" data-line="${k}" aria-pressed="${k === key}">${esc(l)}</button>`).join('')}</span>
-        <span class="ol-legend">${picks.map((p) => `<span><i style="background:${p.colour}"></i>${esc(p.name)} <b>${p.n}</b></span>`).join('')}</span></div>
+        <span class="ol-legend">${picks.map((p) => `<button type="button" class="ol-name${solo && p.name !== solo ? ' ol-dim' : ''}" data-solo="${esc(p.name)}" aria-pressed="${p.name === solo}" title="Tap to keep this line bright and dim the others"><i style="background:${p.colour}"></i>${esc(p.name)} <b>${p.n}</b></button>`).join('')}</span></div>
       ${nats.length > LINE_COLOURS.length ? `<div class="ol-note">Lines show your first ${LINE_COLOURS.length} picks.</div>` : ''}
       <div class="ol-plot"><span class="ol-top">Top line ${pct(top)}, bottom line 0%</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Share of each value, one line per country">${svg}</svg></div>
       <div class="ol-x">${values.map((v, i) => `<b style="left:${((x(i) / W) * 100).toFixed(2)}%">${esc(v)}</b>`).join('')}</div>`;
@@ -537,7 +539,7 @@ async function occupationStatsPanel(ctx) {
     });
     // her words 2026-12-31: "if i want to see the actual list e.g. 81 people that are 3lp, i can open the list"
     const toggle = (row) => { const o = { k: row.dataset.k, v: row.dataset.v }; open = open && open.k === o.k && open.v === o.v ? null : o; shownMax = 100; paintCharts(); if (open) panel.querySelector('.or-list').scrollIntoView({ block: 'nearest' }); };
-    panel.querySelector('.or-lines').addEventListener('click', (e) => { const b = e.target.closest('[data-line]'); if (!b) return; lineKey = b.dataset.line; const lb = panel.querySelector('.or-lines'); lb.innerHTML = lines(); });
+    panel.querySelector('.or-lines').addEventListener('click', (e) => { const lb = panel.querySelector('.or-lines'); const so = e.target.closest('[data-solo]'); if (so) { solo = solo === so.dataset.solo ? '' : so.dataset.solo; lb.innerHTML = lines(); return; } const b = e.target.closest('[data-line]'); if (!b) return; lineKey = b.dataset.line; lb.innerHTML = lines(); });
     panel.querySelector('.or-grid').addEventListener('click', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row) toggle(row); });
     panel.querySelector('.or-grid').addEventListener('keydown', (e) => { const row = e.target.closest('.or-row[data-k]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(row); } });
     paintCharts();
